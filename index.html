@@ -188,6 +188,11 @@
   .flota-num{ position:fixed; z-index:90; font-size:34px; font-weight:800; pointer-events:none; animation:sube-num 1s ease-out forwards; }
   @keyframes sube-num{ from{ transform:translateY(0); opacity:1 } to{ transform:translateY(-90px); opacity:0 } }
 
+  .hero-top .acc + .acc{ margin-left:8px; }
+  .son{ font-size:15px !important; padding:8px 11px !important; }
+  .moneda{ cursor:pointer; }
+  .moneda img.gira{ animation: giraMoneda .8s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes giraMoneda{ 0%{ transform:rotateY(0) scale(1) } 50%{ transform:rotateY(360deg) scale(1.12) } 100%{ transform:rotateY(720deg) scale(1) } }
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i,0) * 75ms); }
   @keyframes aparece{ from{ opacity:0; transform:translateY(20px) scale(.96) } to{ opacity:1; transform:none } }
@@ -322,6 +327,103 @@ function sync(on) {
 const HIST = {};
 let seq = 0;
 
+/* ============================ SONIDOS ============================ */
+// Todos los sonidos se fabrican aquí con Web Audio: no hay archivos que descargar.
+const SON = { on: (() => { try { return localStorage.getItem('lluvi_sonido') !== 'no'; } catch (e) { return true; } })(), ctx: null, out: null };
+function ac() {
+  if (!SON.on) return null;
+  if (!SON.ctx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    SON.ctx = new C();
+    const comp = SON.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    const master = SON.ctx.createGain(); master.gain.value = 0.9;
+    // un poco de eco para que suene "mágico"
+    const eco = SON.ctx.createDelay(); eco.delayTime.value = 0.13;
+    const fb = SON.ctx.createGain(); fb.gain.value = 0.22;
+    const ecoVol = SON.ctx.createGain(); ecoVol.gain.value = 0.28;
+    master.connect(comp); master.connect(eco); eco.connect(fb); fb.connect(eco); eco.connect(ecoVol); ecoVol.connect(comp);
+    comp.connect(SON.ctx.destination); SON.out = master;
+  }
+  if (SON.ctx.state === 'suspended') SON.ctx.resume();
+  return SON.ctx;
+}
+function tono(f, t0, dur, o = {}) {
+  const c = ac(); if (!c) return;
+  const { tipo = 'sine', vol = 0.2, hasta = null, ataque = 0.006 } = o;
+  const osc = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+  osc.type = tipo; osc.frequency.setValueAtTime(f, t);
+  if (hasta) osc.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  osc.connect(g); g.connect(SON.out); osc.start(t); osc.stop(t + dur + 0.05);
+}
+function ruido(t0, dur, o = {}) {
+  const c = ac(); if (!c) return;
+  const { vol = 0.15, desde = 800, hasta = 4000, q = 1.2 } = o;
+  const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime + t0;
+  src.buffer = buf; bp.type = 'bandpass'; bp.Q.value = q;
+  bp.frequency.setValueAtTime(desde, t); bp.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp); bp.connect(g); g.connect(SON.out); src.start(t); src.stop(t + dur + 0.05);
+}
+const NOTAS = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.7, E6: 1318.5, G6: 1568, A6: 1760, C7: 2093 };
+function sonar(nombre) {
+  if (!SON.on) return;
+  try {
+    const N = NOTAS;
+    switch (nombre) {
+      case 'moneda':   // ¡cling! de moneda
+        tono(N.B5, 0, 0.09, { tipo: 'square', vol: 0.06 }); tono(N.E6, 0.08, 0.42, { tipo: 'square', vol: 0.06 });
+        tono(N.B5 * 2, 0, 0.09, { vol: 0.08 }); tono(N.E6 * 2, 0.08, 0.5, { vol: 0.07 }); break;
+      case 'vuela':    // la moneda silba por el aire
+        ruido(0, 0.45, { vol: 0.22, desde: 1200, hasta: 5000, q: 2 }); break;
+      case 'multa':    // ¡bonk! que baja
+        tono(392, 0, 0.32, { tipo: 'triangle', vol: 0.3, hasta: 130 }); tono(196, 0.04, 0.35, { tipo: 'sawtooth', vol: 0.04, hasta: 70 });
+        ruido(0, 0.08, { vol: 0.08, desde: 300, hasta: 200 }); break;
+      case 'compra':   // monedas cayendo + ¡ka-ching!
+        [N.C7, N.G6, N.E6, N.C6].forEach((f, i) => tono(f, i * 0.055, 0.12, { tipo: 'triangle', vol: 0.09 }));
+        ruido(0.27, 0.07, { vol: 0.18, desde: 2500, hasta: 3500, q: 4 });
+        tono(N.C7, 0.3, 0.6, { vol: 0.12 }); tono(N.E6 * 2, 0.3, 0.7, { vol: 0.08 }); break;
+      case 'bote':     // sube como una burbuja
+        [N.G5, N.B5, N.D6, N.G6].forEach((f, i) => tono(f, i * 0.07, 0.3, { tipo: 'triangle', vol: 0.12 }));
+        tono(N.G6 * 2, 0.3, 0.5, { vol: 0.05 }); break;
+      case 'fanfarria':// ¡ta-ta-ta-tááá!
+        [N.C5, N.E5, N.G5].forEach((f, i) => tono(f, i * 0.11, 0.16, { tipo: 'square', vol: 0.06 }));
+        [N.C6, N.E6, N.G6].forEach(f => tono(f, 0.36, 0.9, { tipo: 'triangle', vol: 0.11 }));
+        tono(N.C5, 0.36, 0.9, { tipo: 'sawtooth', vol: 0.03 });
+        [N.C7, N.E6 * 2, N.G6 * 2].forEach((f, i) => tono(f, 0.55 + i * 0.08, 0.3, { vol: 0.03 })); break;
+      case 'chispa':   // brillitos mágicos
+        [N.C6, N.E6, N.G6, N.A6, N.C7, N.E6 * 2].forEach((f, i) => tono(f, i * 0.06, 0.35, { vol: 0.08 })); break;
+      case 'cuenta':   // el saldo sube como un cohete
+        tono(300, 0, 0.9, { tipo: 'triangle', vol: 0.06, hasta: 1400, ataque: 0.1 }); break;
+      case 'tecla': tono(720, 0, 0.05, { vol: 0.09 }); tono(1440, 0, 0.03, { vol: 0.03 }); break;
+      case 'clic':  tono(1100, 0, 0.035, { vol: 0.05 }); break;
+      case 'ok':    tono(N.E5, 0, 0.12, { tipo: 'triangle', vol: 0.15 }); tono(N.A5, 0.09, 0.14, { tipo: 'triangle', vol: 0.15 }); tono(N.E6, 0.18, 0.4, { tipo: 'triangle', vol: 0.12 }); break;
+      case 'error': tono(200, 0, 0.16, { tipo: 'square', vol: 0.07 }); tono(150, 0.17, 0.28, { tipo: 'square', vol: 0.07 }); break;
+      case 'abrir': tono(420, 0, 0.12, { vol: 0.12, hasta: 980 }); ruido(0, 0.15, { vol: 0.03, desde: 600, hasta: 3000 }); break;
+      case 'cerrar':tono(900, 0, 0.12, { vol: 0.1, hasta: 380 }); break;
+      case 'deshacer': tono(1000, 0, 0.22, { tipo: 'triangle', vol: 0.12, hasta: 280 }); ruido(0, 0.2, { vol: 0.04, desde: 4000, hasta: 600 }); break;
+      case 'nfc':   tono(1250, 0, 0.08, { tipo: 'square', vol: 0.09 }); tono(1250, 0.12, 0.12, { tipo: 'square', vol: 0.09 }); break;
+      case 'grabado': [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => tono(f, i * 0.08, 0.18, { tipo: 'square', vol: 0.08 })); break;
+    }
+  } catch (e) {}
+}
+function botonSonido() { return `<button class="acc son" onclick="cambiarSonido(this)" aria-label="Sonido">${SON.on ? '🔊' : '🔇'}</button>`; }
+function cambiarSonido(btn) {
+  SON.on = !SON.on;
+  try { localStorage.setItem('lluvi_sonido', SON.on ? 'si' : 'no'); } catch (e) {}
+  document.querySelectorAll('.son').forEach(b => b.textContent = SON.on ? '🔊' : '🔇');
+  if (SON.on) sonar('ok'); else if (SON.ctx) SON.ctx.suspend();
+}
+// Los móviles no dejan sonar nada hasta el primer toque: ese toque desbloquea el audio
+let audioListo = false;
+function alPrimerToque(fn) {
+  if (audioListo) return;
+  const h = () => { audioListo = true; document.removeEventListener('pointerdown', h, true); fn && fn(); };
+  document.addEventListener('pointerdown', h, true);
+}
+
 /* ============================ ANIMACIONES ============================ */
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORES_FIESTA = ['#FFC93C','#5CC2FF','#22B573','#FF8A3D','#E5729A','#B48CFF','#FFFFFF'];
@@ -449,11 +551,11 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   $app.innerHTML = `${bannerDemo()}
   <div class="hero">${lluvia(16)}${gotasSvg}
     <div class="hero-top"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco</small>${esc(d.centro || 'Centro Lluvia')}</div>
-      ${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Abrir en el panel</button>` : ''}</div>
+      <span style="margin-left:auto"></span>${botonSonido()}${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Panel</button>` : ''}</div>
     <div class="saludo ${A}" style="--i:1"><div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
   </div>
   <div class="wrap">
-    <div class="moneda ${anim ? 'entra' : ''}" id="moneda"><img src="${LOGO}" alt="Lluvimoneda"></div>
+    <div class="moneda ${anim ? 'entra' : ''}" id="moneda" onclick="tocarMoneda()"><img src="${LOGO}" alt="Lluvimoneda"></div>
     <div class="saldo-box ${A}" style="--i:6"><div class="num" id="contador">${anim || desde !== null ? (desde ?? 0) : d.saldo}<small>LM</small></div><div class="lbl">Lluvimonedas ahorradas</div></div>
 
     <div class="card ${A}" style="--i:8"><h2>📅 Esta semana</h2>
@@ -467,7 +569,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
     <div class="card ${A}" style="--i:10"><h2>🧾 Movimientos</h2>
       <div class="filtros">
         ${[['todo','Todo'],['gana','⭐ Ganado'],['multa','⚠️ Multas'],['gasto','🛍️ Gastos']].map(([k,l]) =>
-          `<button data-k="${k}" class="${S.filtro===k?'on':''}" onclick="S.filtro='${k}';pintarFamilia('${esc(token)}',FAM,null,false,true)">${l}</button>`).join('')}
+          `<button data-k="${k}" class="${S.filtro===k?'on':''}" onclick="sonar('clic');S.filtro='${k}';pintarFamilia('${esc(token)}',FAM,null,false,true)">${l}</button>`).join('')}
       </div>
       <div id="listaFam">${listaMovs(lista, true, anim, 900)}</div>
     </div>
@@ -486,10 +588,14 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   const celebrar = () => {
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
     const [x, y] = centro(document.getElementById('moneda')); chispas(x, y, 26);
+    sonar('moneda'); setTimeout(() => sonar('chispa'), 180);
   };
   if (anim) {
     // la moneda cae, luego cuenta el saldo, se llenan las cifras y el bote
+    // el primer toque en la pantalla desbloquea el sonido y hace sonar la moneda
+    alPrimerToque(() => { if (!document.getElementById('moneda')) return; sonar('moneda'); setTimeout(() => sonar('chispa'), 180); });
     setTimeout(() => {
+      if (d.saldo > 0) sonar('cuenta');
       animarNumero(el, 0, d.saldo, ponSaldo, () => { if (d.saldo > 0) celebrar(); });
       document.querySelectorAll('.stat .v').forEach(v => { const n = +v.dataset.n, f = v.dataset.f; contar(v, 0, n, 900, x => x ? f + x : (f === '+' ? '+0' : 0)); });
       contar(document.getElementById('boteNum'), 0, d.bote, 1400, x => x + ' LM');
@@ -498,6 +604,11 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   } else if (desde !== null && desde !== d.saldo) {
     animarNumero(el, desde, d.saldo, ponSaldo, () => { if (d.saldo > desde) celebrar(); });
   }
+}
+function tocarMoneda() {
+  const m = document.querySelector('#moneda img'); if (!m) return;
+  m.classList.remove('gira'); void m.offsetWidth; m.classList.add('gira');
+  const [x, y] = centro(m); chispas(x, y, 20); sonar('moneda');
 }
 function animarNumero(el, desde, hasta, pon, fin) {
   if (QUIETO || desde === hasta) { pon(hasta); fin && fin(); return; }
@@ -511,7 +622,7 @@ function animarNumero(el, desde, hasta, pon, fin) {
 function vistaLogin(err = '') {
   let pin = '';
   $app.innerHTML = `${bannerDemo()}<div class="login ${err ? 'quieta' : ''}">${lluvia(22)}
-    <img src="${LOGO}" alt=""><h1>LLUVI<span>BANCO</span></h1><p>Panel de educadores · Escribe el PIN${DEMO ? ' (demo: 1234)' : ''}</p>
+    <img src="${LOGO}" alt=""><h1>LLUVI<span>BANCO</span></h1><p>Panel de educadores · Escribe el PIN${DEMO ? ' (demo: 1234)' : ''}</p><div style="position:absolute;top:14px;right:14px">${botonSonido()}</div>
     <div class="pin ${err ? 'mal' : ''}">${[0,1,2,3,4,5,6,7].map(() => '<div></div>').join('')}</div>
     <div class="teclado">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map((k, i) => `<button data-k="${k}" style="--i:${i}">${k}</button>`).join('')}</div>
     <div class="err">${esc(err)}</div></div>`;
@@ -519,17 +630,17 @@ function vistaLogin(err = '') {
   const pinta = () => puntos.forEach((p, i) => p.classList.toggle('on', i < pin.length));
   $app.querySelectorAll('.teclado button').forEach(b => b.onclick = () => {
     const k = b.dataset.k;
-    if (k === '⌫') pin = pin.slice(0, -1);
+    if (k === '⌫') { pin = pin.slice(0, -1); sonar('clic'); }
     else if (k === '✓') { if (pin.length) { $app.querySelector('.pin').classList.add('ok'); entrar(pin); } return; }
-    else if (pin.length < 8) pin += k;
+    else if (pin.length < 8) { pin += k; sonar('tecla'); }
     $app.querySelector('.err').textContent = ''; $app.querySelector('.pin').classList.remove('mal');
     pinta();
   });
 }
 async function entrar(pin) {
   S.pin = pin;
-  try { await api('login'); localStorage.setItem('lluvi_pin', pin); arrancarPanel(); }
-  catch (e) { S.pin = ''; vistaLogin(e.message); }
+  try { await api('login'); localStorage.setItem('lluvi_pin', pin); sonar('ok'); arrancarPanel(); }
+  catch (e) { S.pin = ''; sonar('error'); vistaLogin(e.message); }
 }
 function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; vistaLogin(); }
 
@@ -570,10 +681,10 @@ function pintarPanel(anim = true) {
   const tabs = { ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas };
   $app.innerHTML = `${bannerDemo()}
   <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco · Educadores</small>${esc(E.centro)}</div>
-    <button class="acc" onclick="salir()">Salir</button></div></div>
+    <span style="margin-left:auto"></span>${botonSonido()}<button class="acc" onclick="salir()">Salir</button></div></div>
   <div class="wrap" id="tab">${tabs[S.tab]()}</div>
   <div class="nav">${[['ninos','👧','Niños'],['sueldo','💧','Sueldo'],['resumen','📊','Resumen'],['tarjetas','💳','Tarjetas']].map(([k,i,l]) =>
-    `<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';pintarPanel()"><i>${i}</i>${l}</button>`).join('')}</div>`;
+    `<button class="${S.tab===k?'on':''}" onclick="sonar('clic');S.tab='${k}';pintarPanel()"><i>${i}</i>${l}</button>`).join('')}</div>`;
   const barra = document.querySelector('.barra-bote');
   if (barra && ANIM) setTimeout(() => barra.style.width = barra.dataset.w + '%', 350);
 }
@@ -606,7 +717,7 @@ async function pagarSueldo(btn) {
   const ids = [...document.querySelectorAll('.check input:checked:not(:disabled)')].map(c => c.value);
   if (!ids.length) return toast('No has marcado a nadie');
   btn.disabled = true; btn.textContent = 'Pagando…';
-  try { const r = await api('sueldo', { ids }); toast(`💧 Sueldo pagado a ${r.pagados.length} niños`, 'g'); confeti(90); aplicar(r); }
+  try { const r = await api('sueldo', { ids }); toast(`💧 Sueldo pagado a ${r.pagados.length} niños`, 'g'); confeti(90); sonar('fanfarria'); aplicar(r); }
   catch (e) { toast(e.message, 'r'); btn.disabled = false; }
 }
 
@@ -627,7 +738,7 @@ function tabResumen() {
     </div>`;
 }
 async function boteEdu(cantidad, concepto) {
-  try { const r = await api('bote', { cantidad, concepto }); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); if (cantidad < 0) confeti(120); else { const b = document.querySelector('.bote-bar'); if (b) { const [x, y] = centro(b); chispas(x, y, 22); } } aplicar(r); } catch (e) { toast(e.message, 'r'); }
+  try { const r = await api('bote', { cantidad, concepto }); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); if (cantidad < 0) { confeti(120); sonar('fanfarria'); } else { sonar('bote'); const b = document.querySelector('.bote-bar'); if (b) { const [x, y] = centro(b); chispas(x, y, 22); } } aplicar(r); } catch (e) { toast(e.message, 'r'); }
 }
 function canjearBote() {
   const c = Number(prompt('¿Cuántas Lluvimonedas del Bote se gastan en el premio de grupo?', '200'));
@@ -669,11 +780,12 @@ async function copiar(token) {
 /* ============================ FICHA DEL NIÑO ============================ */
 let movsAbierto = [];
 async function abrirNino(id) {
+  sonar('abrir');
   S.abierto = id; S.seg = 'plus'; movsAbierto = HIST[id] || []; ultimoSaldo = null;
   pintarNino(true);
   try { const h = (await api('historial', { id })).movimientos; HIST[id] = h; if (S.abierto === id) { movsAbierto = h; pintarNino(); } } catch (e) {}
 }
-function cerrarNino() { S.abierto = null; const sh = document.querySelector('.sheet'); if (sh && !QUIETO) { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; setTimeout(() => sh.remove(), 240); } else sh?.remove(); pintarPanel(false); }
+function cerrarNino() { sonar('cerrar'); S.abierto = null; const sh = document.querySelector('.sheet'); if (sh && !QUIETO) { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; setTimeout(() => sh.remove(), 240); } else sh?.remove(); pintarPanel(false); }
 let ultimoSaldo = null;
 function pintarNino(anim = false) {
   const E = S.estado; const n = E.ninos.find(x => x.id === S.abierto); if (!n) return;
@@ -702,7 +814,7 @@ function pintarNino(anim = false) {
       <div class="nm">${esc(n.nombre)}</div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
     <div class="wrap">
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
-        `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="S.seg='${k}';pintarNino(true)">${l}</button>`).join('')}</div>
+        `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="sonar('clic');S.seg='${k}';pintarNino(true)">${l}</button>`).join('')}</div>
       ${cuerpo}
       <div class="card"><h2>🧾 Últimos movimientos</h2>${listaMovs(movsAbierto.slice(0, 15), true, AN, 250)}
         ${movsAbierto.length ? '<button class="btn l undo" onclick="deshacer()">↩️ Deshacer el último</button>' : ''}</div>
@@ -722,7 +834,7 @@ async function enviar(datos, okMsg, tipoToast) {
     const r = await api(datos.action, datos);
     if (r.aviso) toast(r.aviso, 'o'); else if (okMsg) toast(okMsg, tipoToast);
     aplicar(r, mio);
-  } catch (e) { toast(e.message, 'r'); try { await recargar(); if (S.abierto) { const h = (await api('historial', { id: S.abierto })).movimientos; movsAbierto = h; pintarNino(); } } catch (x) {} }
+  } catch (e) { sonar('error'); toast(e.message, 'r'); try { await recargar(); if (S.abierto) { const h = (await api('historial', { id: S.abierto })).movimientos; movsAbierto = h; pintarNino(); } } catch (x) {} }
 }
 function apuntar(ev, idx) {
   const c = S.estado.catalogo[idx]; const n = S.estado.ninos.find(x => x.id === S.abierto);
@@ -731,17 +843,20 @@ function apuntar(ev, idx) {
   const [sx, sy] = sd ? centro(sd) : [innerWidth - 40, 40];
   if (c.importe > 0) {
     // la moneda vuela del botón al saldo
+    sonar('vuela');
     monedaVuela(ev.clientX, ev.clientY, sx, sy, () => {
-      chispas(sx, sy, 14, ['#FFC93C','#B8FFD6','#FFFFFF']);
+      chispas(sx, sy, 14, ['#FFC93C','#B8FFD6','#FFFFFF']); sonar('moneda');
       const b = document.getElementById('saldoNino'); if (b) { b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }
     });
     optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
   } else if (c.tipo === 'tienda') {
     // las monedas salen del saldo hacia el premio
+    sonar('compra');
     for (let k = 0; k < Math.min(5, -c.importe); k++) setTimeout(() => monedaVuela(sx, sy, ev.clientX, ev.clientY), k * 90);
     setTimeout(() => chispas(ev.clientX, ev.clientY, 16), QUIETO ? 0 : 750);
     optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
   } else {
+    sonar('multa');
     flotar(c.importe, ev.clientX, ev.clientY);
     optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
   }
@@ -753,6 +868,7 @@ async function donarBote() {
   const n = S.estado.ninos.find(x => x.id === S.abierto);
   if (n.saldo < c) return toast(`${n.nombre} solo tiene ${n.saldo} LM`, 'r');
   const btn = document.querySelector('.form .btn.o'); const sd = document.getElementById('saldoNino');
+  sonar('bote');
   if (btn && sd) { const [bx, by] = centro(btn), [sx, sy] = centro(sd); for (let k = 0; k < Math.min(5, c); k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 750); }
   optimista(n, 'bote', 'Al Bote Común', '🏆', -c);
   enviar({ action: 'bote', id: S.abierto, cantidad: c }, `🏆 ${c} LM al Bote Común`, 'g');
@@ -762,12 +878,14 @@ async function libre() {
   const imp = Math.round(Number(document.getElementById('cImporte').value)); if (!imp) return toast('Pon una cantidad');
   const n = S.estado.ninos.find(x => x.id === S.abierto);
   const tipo = imp > 0 ? 'plus' : 'ajuste', emoji = imp > 0 ? '✨' : '✏️';
+  sonar(imp > 0 ? 'moneda' : 'multa');
   optimista(n, tipo, concepto, emoji, imp);
   enviar({ action: 'movimiento', id: S.abierto, tipo, concepto, emoji, importe: imp }, `Apuntado ${sig(imp)} LM`, 'g');
 }
 async function deshacer() {
   if (!confirm('¿Deshacer el último movimiento de este niño?')) return;
   const quitado = movsAbierto[0]; const n = S.estado.ninos.find(x => x.id === S.abierto);
+  sonar('deshacer');
   if (quitado) { n.saldo -= quitado.importe; movsAbierto = movsAbierto.slice(1); pintarNino(); }
   enviar({ action: 'deshacer', id: S.abierto }, quitado ? '↩️ Deshecho: ' + quitado.concepto : '', 'o');
 }
@@ -798,9 +916,9 @@ async function escanear() {
         try { txt = new TextDecoder(rec.encoding || 'utf-8').decode(rec.data); } catch (e) {}
         const tk = tokenDe(txt);
         const n = tk && S.estado.ninos.find(x => x.token === tk);
-        if (n) { cerrarOverlay(); if (navigator.vibrate) navigator.vibrate(80); abrirNino(n.id); return; }
+        if (n) { cerrarOverlay(); sonar('nfc'); if (navigator.vibrate) navigator.vibrate(80); abrirNino(n.id); return; }
       }
-      toast('Esta tarjeta no es de ningún niño', 'r');
+      sonar('error'); toast('Esta tarjeta no es de ningún niño', 'r');
     };
   } catch (e) { cerrarOverlay(); toast('No se pudo usar el NFC: ' + e.message, 'r'); }
 }
@@ -809,7 +927,7 @@ async function grabar(token, nombre) {
   try {
     const w = new NDEFReader(); nfcAbort = new AbortController();
     await w.write({ records: [{ recordType: 'url', data: urlTarjeta(token) }] }, { signal: nfcAbort.signal });
-    cerrarOverlay(); if (navigator.vibrate) navigator.vibrate([60, 60, 60]); toast(`✅ Tarjeta de ${nombre} grabada`, 'g');
+    cerrarOverlay(); sonar('grabado'); if (navigator.vibrate) navigator.vibrate([60, 60, 60]); toast(`✅ Tarjeta de ${nombre} grabada`, 'g');
   } catch (e) { cerrarOverlay(); if (e.name !== 'AbortError') toast('No se pudo grabar: ' + e.message, 'r'); }
 }
 
