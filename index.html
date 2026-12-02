@@ -84,7 +84,7 @@
   .panel-head{ background:linear-gradient(165deg,#5CC2FF,#1E63C9); color:#fff; padding:16px 16px 18px; position:sticky; top:0; z-index:20; box-shadow:0 2px 12px rgba(20,60,130,.2); }
   .scan{ width:100%; margin-top:14px; background:var(--oro); color:#5a3900; font-weight:800; font-size:16px; padding:15px; border-radius:18px; display:flex; align-items:center; justify-content:center; gap:10px; box-shadow:0 4px 0 #C98F12; }
   .scan:active{ transform:translateY(2px); box-shadow:0 2px 0 #C98F12; }
-  .grid-ninos{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px; }
+  .grid-ninos{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; }
   .nino{ background:#fff; border-radius:18px; padding:14px 12px; text-align:left; box-shadow:0 3px 12px rgba(30,70,140,.07); display:flex; align-items:center; gap:10px; }
   .av{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:17px; flex-shrink:0; }
   .nino b{ display:block; font-size:14.5px; font-weight:700; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -112,11 +112,11 @@
   .seg button.on{ color:#fff; }
   .seg button.on[data-k=plus]{ background:var(--verde); } .seg button.on[data-k=multa]{ background:var(--rojo); }
   .seg button.on[data-k=tienda]{ background:var(--oro-osc); } .seg button.on[data-k=mas]{ background:var(--azul); }
-  .botones{ display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin-top:12px; }
+  .botones{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:12px; }
   .bt{ background:#fff; border-radius:16px; padding:11px 10px; display:flex; align-items:center; gap:9px; text-align:left; box-shadow:0 2px 8px rgba(30,70,140,.06); border:2px solid transparent; min-height:58px; }
   .bt:active{ transform:scale(.97); }
   .bt .e{ font-size:22px; }
-  .bt .c{ flex:1; font-size:12.5px; font-weight:600; line-height:1.25; }
+  .bt .c{ flex:1; min-width:0; font-size:12.5px; font-weight:600; line-height:1.25; overflow-wrap:break-word; hyphens:auto; }
   .bt .i{ font-weight:800; font-size:14px; border-radius:999px; padding:3px 8px; color:#fff; white-space:nowrap; }
   .bt.plus .i{ background:var(--verde);} .bt.plus{ border-color:var(--verde-cl); }
   .bt.multa.m1 .i{ background:#E5A800;} .bt.multa.m2 .i{ background:var(--nar);} .bt.multa.m3 .i{ background:var(--rojo);} .bt.multa{ border-color:var(--rojo-cl); }
@@ -187,6 +187,94 @@
   @keyframes gira{ to{ transform:rotateY(360deg) } }
   .flota-num{ position:fixed; z-index:90; font-size:34px; font-weight:800; pointer-events:none; animation:sube-num 1s ease-out forwards; }
   @keyframes sube-num{ from{ transform:translateY(0); opacity:1 } to{ transform:translateY(-90px); opacity:0 } }
+
+  /* ======================= ANIMACIONES ======================= */
+  .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i,0) * 75ms); }
+  @keyframes aparece{ from{ opacity:0; transform:translateY(20px) scale(.96) } to{ opacity:1; transform:none } }
+  .mov.aparece{ animation-name: desliza; animation-duration:.45s; animation-delay: calc(var(--d,0ms) + var(--i,0) * 45ms); }
+  @keyframes desliza{ from{ opacity:0; transform:translateX(-18px) } to{ opacity:1; transform:none } }
+  .pop-in{ animation: popIn .5s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--i,0) * 40ms); }
+  @keyframes popIn{ from{ opacity:0; transform:scale(.6) } to{ opacity:1; transform:scale(1) } }
+
+  /* cielo que se mueve y lluvia */
+  .hero, .login, .panel-head, .sheet-head{ background-size:220% 220%; animation: cielo 14s ease-in-out infinite; }
+  @keyframes cielo{ 0%,100%{ background-position:0% 0% } 50%{ background-position:100% 100% } }
+  .lluvia{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .lluvia i{ position:absolute; top:-40px; width:2px; height:20px; border-radius:2px; background:linear-gradient(transparent, rgba(255,255,255,.85)); animation: cae linear infinite; }
+  @keyframes cae{ from{ transform:translateY(0) } to{ transform:translateY(360px) } }
+  .login .lluvia i{ animation-name: caeLargo; }
+  @keyframes caeLargo{ from{ transform:translateY(0) } to{ transform:translateY(110vh) } }
+  .hero > *:not(.lluvia):not(.gota), .login > *:not(.lluvia){ position:relative; z-index:1; }
+  .hero .gota{ animation: balanceo 5s ease-in-out infinite; }
+  .hero .gota:nth-of-type(2){ animation-delay:-1.6s; } .hero .gota:nth-of-type(3){ animation-delay:-3.1s; }
+  @keyframes balanceo{ 0%,100%{ transform:translateY(0) rotate(0) } 50%{ transform:translateY(-9px) rotate(6deg) } }
+
+  /* la moneda: cae girando, flota, brilla y tiene un halo */
+  .moneda{ animation: flota 4s ease-in-out infinite; perspective:800px; }
+  .moneda img{ animation:none; position:relative; z-index:1; }
+  .moneda.entra img{ animation: entra 1.3s cubic-bezier(.25,1.25,.45,1) both; }
+  @keyframes entra{ 0%{ transform:translateY(-160px) scale(.45) rotateY(0); opacity:0 } 45%{ opacity:1 }
+    72%{ transform:translateY(12px) scale(1.05) rotateY(620deg) } 86%{ transform:translateY(-4px) scale(.99) rotateY(700deg) } 100%{ transform:translateY(0) scale(1) rotateY(720deg) } }
+  .moneda::before{ content:''; position:absolute; inset:-8%; border-radius:50%; background:radial-gradient(circle, rgba(255,214,90,.55), rgba(255,214,90,0) 66%); animation: halo 3s ease-in-out infinite; }
+  @keyframes halo{ 0%,100%{ transform:scale(.9); opacity:.55 } 50%{ transform:scale(1.08); opacity:1 } }
+  .moneda::after{ content:''; position:absolute; inset:6%; border-radius:50%; z-index:2; pointer-events:none;
+    background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.7) 50%, transparent 62%); background-size:300% 100%; background-position:160% 0;
+    animation: brillo 4.5s ease-in-out 1.5s infinite; mix-blend-mode:soft-light; }
+  @keyframes brillo{ 0%{ background-position:160% 0 } 30%,100%{ background-position:-60% 0 } }
+  .num.pop{ animation: pop2 .65s cubic-bezier(.3,1.7,.5,1); }
+  @keyframes pop2{ 0%{ transform:scale(1) } 40%{ transform:scale(1.28) } 100%{ transform:scale(1) } }
+
+  /* tarjetas y botones con vida */
+  .stat{ transition: transform .2s; } .stat:active{ transform:scale(.94); }
+  .filtros button{ transition: background .25s, color .25s, transform .15s; } .filtros button:active{ transform:scale(.92); }
+  .bote-bar div{ position:relative; overflow:hidden; transition: width 1.6s cubic-bezier(.2,.9,.3,1); }
+  .bote-bar div::after{ content:''; position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); transform:translateX(-100%); animation: barrido 2.6s ease-in-out 1.8s infinite; }
+  @keyframes barrido{ 0%{ transform:translateX(-100%) } 60%,100%{ transform:translateX(100%) } }
+
+  /* partículas */
+  .chispa{ position:fixed; z-index:95; pointer-events:none; border-radius:50%; animation: chispa .95s cubic-bezier(.15,.8,.3,1) forwards; }
+  @keyframes chispa{ from{ transform:translate(-50%,-50%) scale(1); opacity:1 } to{ transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15); opacity:0 } }
+  .confeti{ position:fixed; top:-24px; z-index:95; pointer-events:none; border-radius:2px; animation: confeti linear forwards; }
+  @keyframes confeti{ to{ transform:translate(var(--x), 112vh) rotate(var(--r)); } }
+  .moneda-vuela{ position:fixed; width:34px; height:34px; z-index:96; pointer-events:none; filter:drop-shadow(0 3px 4px rgba(0,0,0,.25)); }
+
+  /* login */
+  .login img{ animation: entra 1.3s cubic-bezier(.25,1.25,.45,1) both, flota 4s ease-in-out 1.3s infinite; }
+  .login h1, .login p{ animation: aparece .6s both; } .login h1{ animation-delay:.5s } .login p{ animation-delay:.62s }
+  .login.quieta img{ animation: flota 4s ease-in-out infinite; } .login.quieta h1, .login.quieta p, .login.quieta .teclado button{ animation:none; }
+  .pin div{ transition: transform .2s cubic-bezier(.3,1.8,.5,1), background .2s; } .pin div.on{ transform:scale(1.3); }
+  .pin.mal{ animation: shake .5s; } .pin.ok div{ background:#7CF0B0 !important; transform:scale(1.3); }
+  @keyframes shake{ 0%,100%{ transform:none } 15%{ transform:translateX(-12px) } 35%{ transform:translateX(11px) } 55%{ transform:translateX(-7px) } 75%{ transform:translateX(5px) } }
+  .teclado button{ transition: transform .12s, background .2s; animation: popIn .45s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(.7s + var(--i,0) * 35ms); }
+  .teclado button:active{ transform:scale(.88); }
+
+  /* panel */
+  .scan{ animation: brilla 2.8s ease-in-out infinite; }
+  @keyframes brilla{ 0%,100%{ box-shadow:0 4px 0 #C98F12, 0 0 0 0 rgba(255,201,60,.55) } 50%{ box-shadow:0 4px 0 #C98F12, 0 0 0 10px rgba(255,201,60,0) } }
+  .nino{ transition: transform .15s, box-shadow .2s; } .nino:active{ transform:scale(.94); }
+  .nav button i{ transition: transform .3s cubic-bezier(.3,1.8,.5,1); } .nav button.on i{ transform:translateY(-3px) scale(1.18); }
+  .nav button{ position:relative; } .nav button.on::after{ content:''; position:absolute; top:0; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--azul); animation: popIn .35s both; }
+  .bt{ transition: transform .12s, box-shadow .2s; }
+  .sd b{ display:inline-block; }
+  .sd b.sube{ animation: subeS .7s cubic-bezier(.3,1.7,.5,1); }
+  .sd b.baja{ animation: bajaS .55s; }
+  @keyframes subeS{ 0%{ transform:scale(1) } 35%{ transform:scale(1.4); color:#B8FFD6 } 100%{ transform:scale(1) } }
+  @keyframes bajaS{ 0%,100%{ transform:none } 20%{ transform:translateX(-6px); color:#FFC4C4 } 40%{ transform:translateX(6px); color:#FFC4C4 } 60%{ transform:translateX(-4px) } 80%{ transform:translateX(3px) } }
+  .overlay{ animation: fundido .25s both; } .overlay .box{ animation: zoomIn .4s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes fundido{ from{ opacity:0 } to{ opacity:1 } }
+  @keyframes zoomIn{ from{ opacity:0; transform:scale(.7) } to{ opacity:1; transform:scale(1) } }
+  .overlay .ondas{ position:relative; display:inline-block; }
+  .overlay .ondas::before, .overlay .ondas::after{ content:''; position:absolute; left:50%; top:50%; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; border:3px solid var(--cielo); animation: onda 1.8s ease-out infinite; }
+  .overlay .ondas::after{ animation-delay:.9s; }
+  @keyframes onda{ from{ transform:scale(.6); opacity:.9 } to{ transform:scale(2.2); opacity:0 } }
+  .toast{ animation: toastIn .45s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes toastIn{ from{ transform:translate(-50%,24px) scale(.85); opacity:0 } to{ transform:translate(-50%,0) scale(1); opacity:1 } }
+  .cargando img{ animation: gira 1.4s linear infinite, flota 2s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
+    .lluvia{ display:none; }
+  }
 </style>
 </head>
 <body>
@@ -234,6 +322,54 @@ function sync(on) {
 const HIST = {};
 let seq = 0;
 
+/* ============================ ANIMACIONES ============================ */
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLORES_FIESTA = ['#FFC93C','#5CC2FF','#22B573','#FF8A3D','#E5729A','#B48CFF','#FFFFFF'];
+function lluvia(n) {
+  if (QUIETO) return '';
+  let h = '<div class="lluvia">';
+  for (let i = 0; i < n; i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(0.8 + Math.random() * 0.9).toFixed(2)}s;animation-delay:-${(Math.random() * 2).toFixed(2)}s;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)}"></i>`;
+  return h + '</div>';
+}
+function chispas(x, y, n = 18, colores = COLORES_FIESTA) {
+  if (QUIETO) return;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'chispa';
+    const ang = Math.random() * Math.PI * 2, dist = 45 + Math.random() * 85, t = 6 + Math.random() * 7;
+    p.style.cssText = `left:${x}px;top:${y}px;width:${t}px;height:${t}px;background:${colores[i % colores.length]};--dx:${(Math.cos(ang) * dist).toFixed(0)}px;--dy:${(Math.sin(ang) * dist - 25).toFixed(0)}px`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 1000);
+  }
+}
+function confeti(n = 80) {
+  if (QUIETO) return;
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement('div'); c.className = 'confeti';
+    const dur = 1.6 + Math.random() * 1.6, w = 6 + Math.random() * 6;
+    c.style.cssText = `left:${Math.random() * 100}vw;width:${w}px;height:${w * 1.6}px;background:${COLORES_FIESTA[i % COLORES_FIESTA.length]};animation-duration:${dur}s;animation-delay:${(Math.random() * 0.5).toFixed(2)}s;--x:${(Math.random() * 160 - 80).toFixed(0)}px;--r:${(Math.random() * 1080 - 540).toFixed(0)}deg`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), (dur + 0.6) * 1000);
+  }
+}
+// Una monedita vuela de un punto a otro haciendo un arco
+function monedaVuela(x1, y1, x2, y2, alLlegar) {
+  if (QUIETO || !document.body.animate) { alLlegar && alLlegar(); return; }
+  const m = document.createElement('img'); m.src = LOGO; m.className = 'moneda-vuela';
+  m.style.left = (x1 - 17) + 'px'; m.style.top = (y1 - 17) + 'px'; document.body.appendChild(m);
+  const dx = x2 - x1, dy = y2 - y1;
+  m.animate([
+    { transform: 'translate(0,0) scale(.5) rotate(0)', opacity: 0 },
+    { transform: `translate(${dx * .45}px, ${dy * .45 - 90}px) scale(1.15) rotate(200deg)`, opacity: 1, offset: .5 },
+    { transform: `translate(${dx}px, ${dy}px) scale(.55) rotate(400deg)`, opacity: .9 }
+  ], { duration: 720, easing: 'cubic-bezier(.45,0,.4,1)' }).onfinish = () => { m.remove(); alLlegar && alLlegar(); };
+}
+function centro(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function contar(el, desde, hasta, dur = 900, fmt = v => v) {
+  if (QUIETO || desde === hasta) { el.textContent = fmt(hasta); return; }
+  const t0 = performance.now();
+  const paso = t => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmt(Math.round(desde + (hasta - desde) * e)); if (k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+
 /* ============================ UTILIDADES ============================ */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const sig = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
@@ -258,13 +394,13 @@ function diaTxt(iso) {
 }
 const hora = iso => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 const urlTarjeta = token => location.origin + location.pathname + '?t=' + token;
-function listaMovs(movs, conHora = true) {
+function listaMovs(movs, conHora = true, anim = false, retraso = 0) {
   if (!movs.length) return '<div class="vacio">Todavía no hay movimientos 💧</div>';
   let html = '', dia = '';
-  movs.forEach(m => {
+  movs.forEach((m, idx) => {
     const d = diaTxt(m.fecha);
     if (d !== dia) { html += `<div class="dia">${esc(d)}</div>`; dia = d; }
-    html += `<div class="mov t-${esc(m.tipo)}"><div class="e">${esc(m.emoji || '💧')}</div>
+    html += `<div class="mov t-${esc(m.tipo)} ${anim && idx < 14 ? 'aparece' : ''}" style="--i:${idx};--d:${retraso}ms"><div class="e">${esc(m.emoji || '💧')}</div>
       <div class="c"><b>${esc(m.concepto)}</b><small>${conHora ? hora(m.fecha) + ' · ' : ''}${nombreTipo(m.tipo)}</small></div>
       <div class="i ${clsImp(m.importe)}">${sig(m.importe)} LM</div></div>`;
   });
@@ -280,14 +416,14 @@ const bannerDemo = () => DEMO ? '<div class="demo">MODO DEMO · datos de prueba 
 let FAM = null;
 async function vistaFamilia(token) {
   const previo = leer('fam_' + token);
-  if (previo) { FAM = previo; pintarFamilia(token, previo, null); }
+  if (previo) { FAM = previo; pintarFamilia(token, previo, null, true); }
   sync(true);
   try {
     const d = await api('familia', { t: token });
     guardar('fam_' + token, d);
     const cambio = !previo || JSON.stringify(previo) !== JSON.stringify(d);
     FAM = d;
-    if (cambio) pintarFamilia(token, d, previo ? previo.saldo : 0);
+    if (cambio) pintarFamilia(token, d, previo ? previo.saldo : null, !previo);
   } catch (e) {
     if (!previo || /no reconocida/i.test(e.message)) {
       try { localStorage.removeItem('lluvi_fam_' + token); } catch (x) {}
@@ -297,72 +433,98 @@ async function vistaFamilia(token) {
   sync(false);
 }
 
-function pintarFamilia(token, d, desde) {
+function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   const filtrar = m => S.filtro === 'todo' ? true
     : S.filtro === 'gana' ? (m.tipo === 'sueldo' || m.tipo === 'plus')
     : S.filtro === 'multa' ? m.tipo === 'multa' : (m.tipo === 'tienda' || m.tipo === 'bote');
+  const lista = d.movimientos.filter(filtrar);
+  if (soloLista) {
+    document.getElementById('listaFam').innerHTML = listaMovs(lista, true, true, 0);
+    document.querySelectorAll('.filtros button').forEach(b => b.classList.toggle('on', b.dataset.k === S.filtro));
+    return;
+  }
   const pct = Math.min(100, Math.round(100 * d.bote / (d.metaBote || 400)));
   const esEdu = !!S.pin;
+  const A = anim ? 'aparece' : '';
   $app.innerHTML = `${bannerDemo()}
-  <div class="hero">${gotasSvg}
+  <div class="hero">${lluvia(16)}${gotasSvg}
     <div class="hero-top"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco</small>${esc(d.centro || 'Centro Lluvia')}</div>
       ${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Abrir en el panel</button>` : ''}</div>
-    <div class="saludo"><div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
+    <div class="saludo ${A}" style="--i:1"><div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
   </div>
   <div class="wrap">
-    <div class="moneda"><img src="${LOGO}" alt="Lluvimoneda"></div>
-    <div class="saldo-box"><div class="num" id="contador">0<small>LM</small></div><div class="lbl">Lluvimonedas ahorradas</div></div>
+    <div class="moneda ${anim ? 'entra' : ''}" id="moneda"><img src="${LOGO}" alt="Lluvimoneda"></div>
+    <div class="saldo-box ${A}" style="--i:6"><div class="num" id="contador">${anim || desde !== null ? (desde ?? 0) : d.saldo}<small>LM</small></div><div class="lbl">Lluvimonedas ahorradas</div></div>
 
-    <div class="card"><h2>📅 Esta semana</h2>
+    <div class="card ${A}" style="--i:8"><h2>📅 Esta semana</h2>
       <div class="stats">
-        <div class="stat g"><div class="v">+${d.semana.ganado}</div><div class="k">Ganado</div></div>
-        <div class="stat r"><div class="v">${d.semana.multas ? '−' + d.semana.multas : 0}</div><div class="k">Multas</div></div>
-        <div class="stat o"><div class="v">${d.semana.gastado ? '−' + d.semana.gastado : 0}</div><div class="k">Gastado</div></div>
+        <div class="stat g ${anim ? 'pop-in' : ''}" style="--i:12"><div class="v" data-n="${d.semana.ganado}" data-f="+">+${anim ? 0 : d.semana.ganado}</div><div class="k">Ganado</div></div>
+        <div class="stat r ${anim ? 'pop-in' : ''}" style="--i:14"><div class="v" data-n="${d.semana.multas}" data-f="−">${anim ? 0 : (d.semana.multas ? '−' + d.semana.multas : 0)}</div><div class="k">Multas</div></div>
+        <div class="stat o ${anim ? 'pop-in' : ''}" style="--i:16"><div class="v" data-n="${d.semana.gastado}" data-f="−">${anim ? 0 : (d.semana.gastado ? '−' + d.semana.gastado : 0)}</div><div class="k">Gastado</div></div>
       </div>
     </div>
 
-    <div class="card"><h2>🧾 Movimientos</h2>
+    <div class="card ${A}" style="--i:10"><h2>🧾 Movimientos</h2>
       <div class="filtros">
         ${[['todo','Todo'],['gana','⭐ Ganado'],['multa','⚠️ Multas'],['gasto','🛍️ Gastos']].map(([k,l]) =>
-          `<button class="${S.filtro===k?'on':''}" onclick="S.filtro='${k}';pintarFamilia('${esc(token)}',FAM,null)">${l}</button>`).join('')}
+          `<button data-k="${k}" class="${S.filtro===k?'on':''}" onclick="S.filtro='${k}';pintarFamilia('${esc(token)}',FAM,null,false,true)">${l}</button>`).join('')}
       </div>
-      ${listaMovs(d.movimientos.filter(filtrar))}
+      <div id="listaFam">${listaMovs(lista, true, anim, 900)}</div>
     </div>
 
-    <div class="card"><h2>🏆 Bote Común del grupo</h2>
-      <div style="font-size:13px;color:var(--gris)">Entre todos llevamos <b style="color:var(--azul-osc)">${d.bote} LM</b> de ${d.metaBote}</div>
-      <div class="bote-bar"><div style="width:${pct}%"></div></div>
+    <div class="card ${A}" style="--i:12"><h2>🏆 Bote Común del grupo</h2>
+      <div style="font-size:13px;color:var(--gris)">Entre todos llevamos <b style="color:var(--azul-osc)" id="boteNum">${anim ? 0 : d.bote} LM</b> de ${d.metaBote}</div>
+      <div class="bote-bar"><div id="boteBar" style="width:${anim ? 0 : pct}%"></div></div>
       <div class="bote-hitos"><span style="left:0">0</span><span style="left:50%">200 🏴‍☠️</span><span style="left:75%">300 🍰</span><span style="left:100%">400 🚌</span></div>
     </div>
 
-    <div class="pie">Lluvimonedas · ${esc(d.centro || 'Centro Lluvia')}<br>Las Lluvimonedas se ganan portándose bien y se canjean por premios en el centro.</div>
+    <div class="pie ${A}" style="--i:14">Lluvimonedas · ${esc(d.centro || 'Centro Lluvia')}<br>Las Lluvimonedas se ganan portándose bien y se canjean por premios en el centro.</div>
   </div>`;
-  // contador animado (solo cuando cambia el saldo)
-  const el = document.getElementById('contador'); const fin = d.saldo;
-  if (desde === null || desde === fin) { el.innerHTML = fin + '<small>LM</small>'; return; }
-  let i = 0; const pasos = 24;
-  const tick = () => { i++; el.innerHTML = Math.round(desde + (fin - desde) * i / pasos) + '<small>LM</small>'; if (i < pasos) requestAnimationFrame(tick); };
-  tick();
+
+  const el = document.getElementById('contador');
+  const ponSaldo = v => { el.innerHTML = v + '<small>LM</small>'; };
+  const celebrar = () => {
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    const [x, y] = centro(document.getElementById('moneda')); chispas(x, y, 26);
+  };
+  if (anim) {
+    // la moneda cae, luego cuenta el saldo, se llenan las cifras y el bote
+    setTimeout(() => {
+      animarNumero(el, 0, d.saldo, ponSaldo, () => { if (d.saldo > 0) celebrar(); });
+      document.querySelectorAll('.stat .v').forEach(v => { const n = +v.dataset.n, f = v.dataset.f; contar(v, 0, n, 900, x => x ? f + x : (f === '+' ? '+0' : 0)); });
+      contar(document.getElementById('boteNum'), 0, d.bote, 1400, x => x + ' LM');
+      document.getElementById('boteBar').style.width = pct + '%';
+    }, QUIETO ? 0 : 1050);
+  } else if (desde !== null && desde !== d.saldo) {
+    animarNumero(el, desde, d.saldo, ponSaldo, () => { if (d.saldo > desde) celebrar(); });
+  }
+}
+function animarNumero(el, desde, hasta, pon, fin) {
+  if (QUIETO || desde === hasta) { pon(hasta); fin && fin(); return; }
+  const t0 = performance.now(), dur = Math.min(1400, 500 + Math.abs(hasta - desde) * 25);
+  const paso = t => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3);
+    pon(Math.round(desde + (hasta - desde) * e)); if (k < 1) requestAnimationFrame(paso); else fin && fin(); };
+  requestAnimationFrame(paso);
 }
 
 /* ============================ LOGIN ============================ */
 function vistaLogin(err = '') {
   let pin = '';
-  const pinto = () => {
-    $app.innerHTML = `${bannerDemo()}<div class="login">
-      <img src="${LOGO}" alt=""><h1>LLUVI<span>BANCO</span></h1><p>Panel de educadores · Escribe el PIN${DEMO ? ' (demo: 1234)' : ''}</p>
-      <div class="pin">${[0,1,2,3,4,5,6,7].map(i => `<div class="${i < pin.length ? 'on' : ''}"></div>`).join('')}</div>
-      <div class="teclado">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(k => `<button data-k="${k}">${k}</button>`).join('')}</div>
-      <div class="err">${esc(err)}</div></div>`;
-    $app.querySelectorAll('.teclado button').forEach(b => b.onclick = () => tecla(b.dataset.k));
-  };
-  const tecla = async k => {
+  $app.innerHTML = `${bannerDemo()}<div class="login ${err ? 'quieta' : ''}">${lluvia(22)}
+    <img src="${LOGO}" alt=""><h1>LLUVI<span>BANCO</span></h1><p>Panel de educadores · Escribe el PIN${DEMO ? ' (demo: 1234)' : ''}</p>
+    <div class="pin ${err ? 'mal' : ''}">${[0,1,2,3,4,5,6,7].map(() => '<div></div>').join('')}</div>
+    <div class="teclado">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map((k, i) => `<button data-k="${k}" style="--i:${i}">${k}</button>`).join('')}</div>
+    <div class="err">${esc(err)}</div></div>`;
+  const puntos = [...$app.querySelectorAll('.pin div')];
+  const pinta = () => puntos.forEach((p, i) => p.classList.toggle('on', i < pin.length));
+  $app.querySelectorAll('.teclado button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
     if (k === '⌫') pin = pin.slice(0, -1);
-    else if (k === '✓') { if (pin.length) return entrar(pin); }
+    else if (k === '✓') { if (pin.length) { $app.querySelector('.pin').classList.add('ok'); entrar(pin); } return; }
     else if (pin.length < 8) pin += k;
-    err = ''; pinto();
-  };
-  pinto();
+    $app.querySelector('.err').textContent = ''; $app.querySelector('.pin').classList.remove('mal');
+    pinta();
+  });
 }
 async function entrar(pin) {
   S.pin = pin;
@@ -377,7 +539,7 @@ function aplicar(r, mio) {
   if (mio !== undefined && mio !== seq) return; // llegó una respuesta más nueva
   if (r.estado) setEstado(r.estado);
   if (r.movimientos && S.abierto) { movsAbierto = r.movimientos; HIST[S.abierto] = r.movimientos; }
-  if (S.abierto) pintarNino(); else pintarPanel();
+  if (S.abierto) pintarNino(); else pintarPanel(false);
 }
 async function arrancarPanel() {
   const previo = leer('estado');
@@ -387,7 +549,7 @@ async function arrancarPanel() {
     const e = await api('estado');
     const cambio = !previo || JSON.stringify(previo) !== JSON.stringify(e);
     setEstado(e);
-    if (cambio || !previo) { if (S.abierto) pintarNino(); else if (!document.activeElement || document.activeElement.tagName !== 'INPUT') pintarPanel(); }
+    if (cambio || !previo) { if (S.abierto) pintarNino(); else if (!document.activeElement || document.activeElement.tagName !== 'INPUT') pintarPanel(!previo); }
   } catch (e) {
     sync(false);
     if (/PIN/.test(e.message)) return salir();
@@ -398,27 +560,32 @@ async function arrancarPanel() {
   const tk = Q.get('t');
   if (tk && Q.get('edu')) { const n = S.estado.ninos.find(x => x.token === tk); if (n) abrirNino(n.id); history.replaceState(null, '', location.pathname); }
 }
-async function recargar() { setEstado(await api('estado')); if (S.abierto) pintarNino(); else pintarPanel(); }
+async function recargar() { setEstado(await api('estado')); if (S.abierto) pintarNino(); else pintarPanel(false); }
 
-function pintarPanel() {
+let ANIM = true;
+const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
+function pintarPanel(anim = true) {
+  ANIM = anim && !QUIETO;
   const E = S.estado;
   const tabs = { ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas };
   $app.innerHTML = `${bannerDemo()}
-  <div class="panel-head"><div class="hero-top"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco · Educadores</small>${esc(E.centro)}</div>
+  <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco · Educadores</small>${esc(E.centro)}</div>
     <button class="acc" onclick="salir()">Salir</button></div></div>
   <div class="wrap" id="tab">${tabs[S.tab]()}</div>
   <div class="nav">${[['ninos','👧','Niños'],['sueldo','💧','Sueldo'],['resumen','📊','Resumen'],['tarjetas','💳','Tarjetas']].map(([k,i,l]) =>
     `<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';pintarPanel()"><i>${i}</i>${l}</button>`).join('')}</div>`;
+  const barra = document.querySelector('.barra-bote');
+  if (barra && ANIM) setTimeout(() => barra.style.width = barra.dataset.w + '%', 350);
 }
 
 function avatar(n, i) { return `<div class="av" style="background:${COLORES[i % COLORES.length]}">${esc(n.nombre.trim().charAt(0).toUpperCase() || '?')}</div>`; }
 
 function tabNinos() {
   const E = S.estado;
-  return `<button class="scan" onclick="escanear()">📶 ${NFC_OK ? 'Escanear tarjeta' : 'Escanear tarjeta (solo Android)'}</button>
-    <input class="buscar" placeholder="🔎 Buscar niño…" oninput="filtrarNinos(this.value)">
+  return `<button class="scan ${A(0)}" onclick="escanear()">📶 ${NFC_OK ? 'Escanear tarjeta' : 'Escanear tarjeta (solo Android)'}</button>
+    <input class="buscar ${A(1)}" placeholder="🔎 Buscar niño…" oninput="filtrarNinos(this.value)">
     <div class="grid-ninos" id="gridNinos">${E.ninos.map((n, i) => `
-      <button class="nino" data-n="${esc(n.nombre.toLowerCase())}" onclick="abrirNino('${n.id}')">${avatar(n, i)}
+      <button class="nino ${A(i + 2, 'pop-in')}" data-n="${esc(n.nombre.toLowerCase())}" onclick="abrirNino('${n.id}')">${avatar(n, i)}
         <div class="mini"><b>${esc(n.nombre)}</b><span>${n.saldo} LM</span></div></button>`).join('')}</div>`;
 }
 function filtrarNinos(q) {
@@ -428,10 +595,10 @@ function filtrarNinos(q) {
 
 function tabSueldo() {
   const E = S.estado;
-  return `<div class="titulo">💧 Sueldo de hoy</div>
+  return `<div class="titulo ${A(0)}">💧 Sueldo de hoy</div>
     <div class="sub">Marca los niños que han venido hoy y pulsa el botón. Cada uno cobra <b>${E.sueldoDiario} LM</b>. Si alguien ya ha cobrado hoy, no se le paga dos veces.</div>
     <div style="display:flex;gap:8px;margin-top:12px"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button></div>
-    ${E.ninos.map(n => `<label class="check"><input type="checkbox" value="${n.id}" ${n.pagadoHoy ? 'disabled' : 'checked'}><b>${esc(n.nombre)}</b>${n.pagadoHoy ? '<span class="ok">✓ Ya cobró</span>' : ''}</label>`).join('')}
+    ${E.ninos.map((n, i) => `<label class="check ${A(i + 2)}"><input type="checkbox" value="${n.id}" ${n.pagadoHoy ? 'disabled' : 'checked'}><b>${esc(n.nombre)}</b>${n.pagadoHoy ? '<span class="ok">✓ Ya cobró</span>' : ''}</label>`).join('')}
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de hoy</button>`;
 }
 function marcarTodos(v) { document.querySelectorAll('.check input:not(:disabled)').forEach(c => c.checked = v); }
@@ -439,7 +606,7 @@ async function pagarSueldo(btn) {
   const ids = [...document.querySelectorAll('.check input:checked:not(:disabled)')].map(c => c.value);
   if (!ids.length) return toast('No has marcado a nadie');
   btn.disabled = true; btn.textContent = 'Pagando…';
-  try { const r = await api('sueldo', { ids }); toast(`💧 Sueldo pagado a ${r.pagados.length} niños`, 'g'); aplicar(r); }
+  try { const r = await api('sueldo', { ids }); toast(`💧 Sueldo pagado a ${r.pagados.length} niños`, 'g'); confeti(90); aplicar(r); }
   catch (e) { toast(e.message, 'r'); btn.disabled = false; }
 }
 
@@ -447,20 +614,20 @@ function tabResumen() {
   const E = S.estado;
   const pct = Math.min(100, Math.round(100 * E.bote / (E.metaBote || 400)));
   const total = E.ninos.reduce((s, n) => s + n.saldo, 0);
-  return `<div class="titulo">📊 Resumen de la semana</div>
+  return `<div class="titulo ${A(0)}">📊 Resumen de la semana</div>
     <div class="sub">Desde el lunes. Total en cuentas: <b>${total} LM</b></div>
-    <div class="card"><table class="res"><tr><th>Niño</th><th style="text-align:right">Ganado</th><th style="text-align:right">Multas</th><th style="text-align:right">Gastado</th><th style="text-align:right">Saldo</th></tr>
+    <div class="card ${A(1)}"><table class="res"><tr><th>Niño</th><th style="text-align:right">Ganado</th><th style="text-align:right">Multas</th><th style="text-align:right">Gastado</th><th style="text-align:right">Saldo</th></tr>
       ${E.ninos.map(n => `<tr onclick="abrirNino('${n.id}')"><td>${esc(n.nombre)}</td><td class="n pos">+${n.semana.ganado}</td><td class="n neg">${n.semana.multas ? '−' + n.semana.multas : 0}</td><td class="n" style="color:var(--oro-osc)">${n.semana.gastado ? '−' + n.semana.gastado : 0}</td><td class="s">${n.saldo}</td></tr>`).join('')}
     </table></div>
-    <div class="card"><h2>🏆 Bote Común: ${E.bote} LM</h2>
-      <div class="bote-bar"><div style="width:${pct}%"></div></div>
+    <div class="card ${A(2)}"><h2>🏆 Bote Común: ${E.bote} LM</h2>
+      <div class="bote-bar"><div class="barra-bote" data-w="${pct}" style="width:${ANIM ? 0 : pct}%"></div></div>
       <div class="bote-hitos"><span style="left:0">0</span><span style="left:50%">200 🏴‍☠️</span><span style="left:75%">300 🍰</span><span style="left:100%">400 🚌</span></div>
       <div class="row" style="margin-top:14px"><button class="btn g" style="flex:1" onclick="boteEdu(10,'Todo el grupo se ha portado genial')">⭐ +10 día genial</button>
         <button class="btn o" style="flex:1" onclick="canjearBote()">🎉 Canjear premio</button></div>
     </div>`;
 }
 async function boteEdu(cantidad, concepto) {
-  try { const r = await api('bote', { cantidad, concepto }); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); aplicar(r); } catch (e) { toast(e.message, 'r'); }
+  try { const r = await api('bote', { cantidad, concepto }); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); if (cantidad < 0) confeti(120); else { const b = document.querySelector('.bote-bar'); if (b) { const [x, y] = centro(b); chispas(x, y, 22); } } aplicar(r); } catch (e) { toast(e.message, 'r'); }
 }
 function canjearBote() {
   const c = Number(prompt('¿Cuántas Lluvimonedas del Bote se gastan en el premio de grupo?', '200'));
@@ -472,7 +639,7 @@ function tabTarjetas() {
   return `<div class="titulo">💳 Tarjetas y niños</div>
     <div class="sub">Cada tarjeta guarda un enlace secreto. Al acercarla a cualquier móvil se abre la cuenta del niño, sin instalar nada. ${NFC_OK ? 'Desde este móvil puedes grabarlas directamente.' : 'Para grabarlas desde iPhone o un móvil sin esta opción, copia el enlace y usa la app gratis <b>NFC Tools</b> (Escribir → URL).'}</div>
     <div class="form"><h3>➕ Añadir niño</h3><div class="row"><input id="nuevoNombre" placeholder="Nombre"><button class="btn" onclick="nuevoNino()">Añadir</button></div></div>
-    ${E.ninos.map((n, i) => `<div class="tj"><div class="top">${avatar(n, i)}<b>${esc(n.nombre)}</b></div>
+    ${E.ninos.map((n, i) => `<div class="tj ${A(i + 2)}"><div class="top">${avatar(n, i)}<b>${esc(n.nombre)}</b></div>
       <div class="url">${esc(urlTarjeta(n.token))}</div>
       <div class="acts">
         ${NFC_OK ? `<button class="btn" onclick="grabar('${n.token}','${esc(n.nombre)}')">📶 Grabar tarjeta</button>` : ''}
@@ -488,11 +655,11 @@ async function nuevoNino() {
 }
 async function renombrar(id, actual) {
   const v = prompt('Nombre del niño (solo el nombre, sin apellidos):', actual); if (!v || v === actual) return;
-  try { setEstado(await api('nino', { id, nombre: v })); toast('Nombre cambiado', 'g'); pintarPanel(); } catch (e) { toast(e.message, 'r'); }
+  try { setEstado(await api('nino', { id, nombre: v })); toast('Nombre cambiado', 'g'); pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
 }
 async function nuevoCodigo(id, nombre) {
   if (!confirm(`¿Crear un código nuevo para ${nombre}? La tarjeta antigua dejará de funcionar y habrá que grabar otra.`)) return;
-  try { setEstado(await api('nino', { id, nuevoToken: true })); toast('Código nuevo creado: graba la tarjeta otra vez', 'o'); pintarPanel(); } catch (e) { toast(e.message, 'r'); }
+  try { setEstado(await api('nino', { id, nuevoToken: true })); toast('Código nuevo creado: graba la tarjeta otra vez', 'o'); pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
 }
 async function copiar(token) {
   try { await navigator.clipboard.writeText(urlTarjeta(token)); toast('📋 Enlace copiado', 'g'); }
@@ -502,13 +669,17 @@ async function copiar(token) {
 /* ============================ FICHA DEL NIÑO ============================ */
 let movsAbierto = [];
 async function abrirNino(id) {
-  S.abierto = id; S.seg = 'plus'; movsAbierto = HIST[id] || [];
-  pintarNino();
+  S.abierto = id; S.seg = 'plus'; movsAbierto = HIST[id] || []; ultimoSaldo = null;
+  pintarNino(true);
   try { const h = (await api('historial', { id })).movimientos; HIST[id] = h; if (S.abierto === id) { movsAbierto = h; pintarNino(); } } catch (e) {}
 }
-function cerrarNino() { S.abierto = null; document.querySelector('.sheet')?.remove(); pintarPanel(); }
-function pintarNino() {
+function cerrarNino() { S.abierto = null; const sh = document.querySelector('.sheet'); if (sh && !QUIETO) { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; setTimeout(() => sh.remove(), 240); } else sh?.remove(); pintarPanel(false); }
+let ultimoSaldo = null;
+function pintarNino(anim = false) {
   const E = S.estado; const n = E.ninos.find(x => x.id === S.abierto); if (!n) return;
+  const AN = anim && !QUIETO;
+  const cambioSaldo = ultimoSaldo !== null && ultimoSaldo !== n.saldo ? (n.saldo > ultimoSaldo ? 'sube' : 'baja') : '';
+  ultimoSaldo = n.saldo;
   let sh = document.querySelector('.sheet');
   if (!sh) { sh = document.createElement('div'); sh.className = 'sheet'; document.body.appendChild(sh); }
   const items = E.catalogo.filter(c => c.tipo === S.seg);
@@ -523,17 +694,17 @@ function pintarNino() {
   } else {
     cuerpo = `<div class="botones">${items.map((c, i) => {
       const no = S.seg === 'tienda' && n.saldo < -c.importe;
-      return `<button class="bt ${c.tipo} ${c.tipo === 'multa' ? nivel(c.importe) : ''} ${no ? 'no' : ''}" onclick="apuntar(event,${E.catalogo.indexOf(c)})">
+      return `<button class="bt ${c.tipo} ${c.tipo === 'multa' ? nivel(c.importe) : ''} ${no ? 'no' : ''} ${AN ? 'pop-in' : ''}" style="--i:${i}" onclick="apuntar(event,${E.catalogo.indexOf(c)})">
         <span class="e">${esc(c.emoji)}</span><span class="c">${esc(c.concepto)}</span><span class="i">${sig(c.importe)}</span></button>`;
     }).join('')}</div>`;
   }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
-      <div class="nm">${esc(n.nombre)}</div><div class="sd"><b>${n.saldo}</b><small>LM</small></div></div></div>
+      <div class="nm">${esc(n.nombre)}</div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
     <div class="wrap">
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
-        `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="S.seg='${k}';pintarNino()">${l}</button>`).join('')}</div>
+        `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="S.seg='${k}';pintarNino(true)">${l}</button>`).join('')}</div>
       ${cuerpo}
-      <div class="card"><h2>🧾 Últimos movimientos</h2>${listaMovs(movsAbierto.slice(0, 15))}
+      <div class="card"><h2>🧾 Últimos movimientos</h2>${listaMovs(movsAbierto.slice(0, 15), true, AN, 250)}
         ${movsAbierto.length ? '<button class="btn l undo" onclick="deshacer()">↩️ Deshacer el último</button>' : ''}</div>
     </div>`;
 }
@@ -556,8 +727,24 @@ async function enviar(datos, okMsg, tipoToast) {
 function apuntar(ev, idx) {
   const c = S.estado.catalogo[idx]; const n = S.estado.ninos.find(x => x.id === S.abierto);
   if (c.tipo === 'tienda' && n.saldo < -c.importe) return toast(`${n.nombre} solo tiene ${n.saldo} LM`, 'r');
-  flotar(c.importe, ev.clientX, ev.clientY);
-  optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
+  const sd = document.getElementById('saldoNino');
+  const [sx, sy] = sd ? centro(sd) : [innerWidth - 40, 40];
+  if (c.importe > 0) {
+    // la moneda vuela del botón al saldo
+    monedaVuela(ev.clientX, ev.clientY, sx, sy, () => {
+      chispas(sx, sy, 14, ['#FFC93C','#B8FFD6','#FFFFFF']);
+      const b = document.getElementById('saldoNino'); if (b) { b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }
+    });
+    optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
+  } else if (c.tipo === 'tienda') {
+    // las monedas salen del saldo hacia el premio
+    for (let k = 0; k < Math.min(5, -c.importe); k++) setTimeout(() => monedaVuela(sx, sy, ev.clientX, ev.clientY), k * 90);
+    setTimeout(() => chispas(ev.clientX, ev.clientY, 16), QUIETO ? 0 : 750);
+    optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
+  } else {
+    flotar(c.importe, ev.clientX, ev.clientY);
+    optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
+  }
   toast(`${c.emoji} ${c.concepto} · ${sig(c.importe)} LM`, c.importe > 0 ? 'g' : 'r');
   enviar({ action: 'movimiento', id: n.id, tipo: c.tipo, concepto: c.concepto, emoji: c.emoji, importe: c.importe });
 }
@@ -565,6 +752,8 @@ async function donarBote() {
   const c = Number(document.getElementById('cBote').value); if (!(c > 0)) return toast('Pon una cantidad');
   const n = S.estado.ninos.find(x => x.id === S.abierto);
   if (n.saldo < c) return toast(`${n.nombre} solo tiene ${n.saldo} LM`, 'r');
+  const btn = document.querySelector('.form .btn.o'); const sd = document.getElementById('saldoNino');
+  if (btn && sd) { const [bx, by] = centro(btn), [sx, sy] = centro(sd); for (let k = 0; k < Math.min(5, c); k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 750); }
   optimista(n, 'bote', 'Al Bote Común', '🏆', -c);
   enviar({ action: 'bote', id: S.abierto, cantidad: c }, `🏆 ${c} LM al Bote Común`, 'g');
 }
