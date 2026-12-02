@@ -1,0 +1,394 @@
+/**
+ * LLUVIBANCO · Centro Lluvia
+ * Backend de la app de Lluvimonedas (Google Apps Script + Google Sheets).
+ *
+ * 1. Pega este archivo en Extensiones > Apps Script de tu hoja "Lluvimonedas".
+ * 2. Ejecuta la función  configurar  una vez (crea las pestañas y los 14 niños).
+ * 3. Implementar > Nueva implementación > Aplicación web
+ *      Ejecutar como: Yo   ·   Quién tiene acceso: Cualquier usuario
+ * 4. Copia la URL que termina en /exec y pégala en index.html (API_URL).
+ */
+
+const HOJA_NINOS = 'Niños';
+const HOJA_MOV   = 'Movimientos';
+const HOJA_CAT   = 'Catálogo';
+const HOJA_CONF  = 'Config';
+const ID_BOTE    = 'BOTE';
+
+/* ======================= CONFIGURACIÓN INICIAL ======================= */
+
+function configurar() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  const conf = crearHoja_(ss, HOJA_CONF, ['Clave', 'Valor', 'Para qué sirve']);
+  if (conf.getLastRow() < 2) {
+    conf.getRange(2, 1, 4, 3).setValues([
+      ['PIN', '1234', 'PIN del panel de educadores. ¡Cámbialo! (mejor 6 números)'],
+      ['SUELDO_DIARIO', 4, 'Lluvimonedas que cobra cada niño por día'],
+      ['NOMBRE_CENTRO', 'Centro Lluvia', 'Nombre que sale en la app'],
+      ['META_BOTE', 400, 'Meta final del Bote Común'],
+    ]);
+    conf.getRange('B2').setNumberFormat('@'); // el PIN como texto
+  }
+
+  const ninos = crearHoja_(ss, HOJA_NINOS, ['ID', 'Nombre', 'Código tarjeta', 'Activo']);
+  if (ninos.getLastRow() < 2) {
+    const filas = [];
+    for (let i = 1; i <= 14; i++) filas.push(['N' + i, 'Niño ' + i, nuevoToken_(), true]);
+    ninos.getRange(2, 1, filas.length, 4).setValues(filas);
+  }
+
+  crearHoja_(ss, HOJA_MOV, ['Fecha', 'ID niño', 'Nombre', 'Tipo', 'Concepto', 'Emoji', 'Importe', 'ID movimiento']);
+
+  const cat = crearHoja_(ss, HOJA_CAT, ['Tipo', 'Concepto', 'Importe', 'Emoji']);
+  if (cat.getLastRow() < 2) {
+    const c = CATALOGO_INICIAL.map(x => [x[0], x[1], x[2], x[3]]);
+    cat.getRange(2, 1, c.length, 4).setValues(c);
+  }
+
+  // Quita la "Hoja 1" vacía si existe
+  const h1 = ss.getSheetByName('Hoja 1') || ss.getSheetByName('Sheet1');
+  if (h1 && ss.getSheets().length > 1 && h1.getLastRow() === 0) ss.deleteSheet(h1);
+
+  Logger.log('¡Lluvibanco configurado! Ahora: Implementar > Nueva implementación > Aplicación web.');
+}
+
+const CATALOGO_INICIAL = [
+  // Pluses (devengos)
+  ['plus', 'Plus de limpieza', 1, '🧽'],
+  ['plus', 'Plus orden', 1, '📦'],
+  ['plus', 'Plus buenos modales', 1, '🙋'],
+  ['plus', 'Plus hacer caso a la primera', 1, '👂'],
+  ['plus', 'Plus merienda', 1, '🍎'],
+  ['plus', 'Plus compañerismo', 2, '🤝'],
+  ['plus', 'Plus esfuerzo', 3, '💪'],
+  ['plus', 'Plus semana limpia', 5, '🌈'],
+  ['plus', 'Insignia conseguida', 3, '🏅'],
+  ['plus', 'Reto de la semana', 2, '🎯'],
+  ['plus', 'Lluvi-reparación', 1, '🔄'],
+  // Multas (deducciones)
+  ['multa', 'Palabrota', -1, '🤬'],
+  ['multa', 'No cumplir una norma', -1, '📏'],
+  ['multa', 'No traer agenda o deberes', -1, '🎒'],
+  ['multa', 'Mal uso del agua', -1, '🚰'],
+  ['multa', 'No lavarse las manos con jabón', -1, '🧼'],
+  ['multa', 'Correr dentro del centro', -1, '🏃'],
+  ['multa', 'Gritar en la hora de deberes', -1, '📢'],
+  ['multa', 'Jugar con la comida o tirarla', -1, '🍞'],
+  ['multa', 'No hacer la tarea', -2, '📝'],
+  ['multa', 'Mal uso del baño', -2, '🚽'],
+  ['multa', 'Insultar a un compañero', -2, '🗯️'],
+  ['multa', 'Burlarse de un compañero', -2, '🤭'],
+  ['multa', 'Coger cosas de otro sin permiso', -2, '👜'],
+  ['multa', 'Salir de la sala sin permiso', -2, '🚪'],
+  ['multa', 'Romper material', -3, '🔨'],
+  ['multa', 'Faltar al respeto a un educador', -3, '🙅'],
+  ['multa', 'Empujar o pegar a un compañero', -4, '✋'],
+  ['multa', 'Tirar cosas a alguien', -4, '🥏'],
+  ['multa', 'Incidencia: sin sueldo hoy', -4, '🚨'],
+  // Lluvitienda (gastos)
+  ['tienda', 'Dado de la suerte', -2, '🍀'],
+  ['tienda', 'Pegatina brillante', -3, '⭐'],
+  ['tienda', 'Chuche sorpresa', -4, '🍬'],
+  ['tienda', 'Dibujo para colorear', -4, '🖍️'],
+  ['tienda', 'Vaso extra de refresco', -5, '🥤'],
+  ['tienda', 'Trae tu juguete', -5, '🧸'],
+  ['tienda', 'Elegir juego de mesa', -6, '🎲'],
+  ['tienda', 'Carta del comodín', -6, '🃏'],
+  ['tienda', 'Nota para casa', -8, '✉️'],
+  ['tienda', 'Escribir en la pizarra', -8, '🖊️'],
+  ['tienda', '10 minutos extra de juego', -10, '⏱️'],
+  ['tienda', 'Juego especial del armario', -10, '🧩'],
+  ['tienda', 'Deberes con un amigo', -10, '👥'],
+  ['tienda', 'Repartir la merienda', -12, '🧃'],
+  ['tienda', '¡El mando es tuyo!', -25, '🎮'],
+  ['tienda', 'Cofre misterioso', -35, '🎁'],
+];
+
+/* ============================ ENTRADA WEB ============================ */
+
+function doGet(e) {
+  return responder_(() => manejar_((e && e.parameter) || {}));
+}
+
+function doPost(e) {
+  let datos = {};
+  try { datos = JSON.parse(e.postData.contents); } catch (err) {}
+  return responder_(() => manejar_(datos));
+}
+
+function responder_(fn) {
+  let salida;
+  try {
+    salida = Object.assign({ ok: true }, fn());
+  } catch (err) {
+    salida = { ok: false, error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(salida))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function manejar_(d) {
+  const accion = d.action;
+
+  // Lo único que se puede pedir sin PIN: la ficha de UN niño con su código secreto.
+  if (accion === 'familia') return familia_(d.t);
+
+  comprobarPin_(d.pin);
+  switch (accion) {
+    case 'login':      return { centro: conf_('NOMBRE_CENTRO') };
+    case 'estado':     return estado_();
+    case 'historial':  return historial_(d.id);
+    case 'movimiento': return conLock_(() => movimiento_(d));
+    case 'sueldo':     return conLock_(() => sueldo_(d.ids || []));
+    case 'deshacer':   return conLock_(() => deshacer_(d.id));
+    case 'bote':       return conLock_(() => bote_(d));
+    case 'nino':       return conLock_(() => guardarNino_(d));
+  }
+  throw new Error('Acción desconocida');
+}
+
+/* ============================== SEGURIDAD ============================ */
+
+function comprobarPin_(pin) {
+  const cache = CacheService.getScriptCache();
+  const fallos = Number(cache.get('fallos') || 0);
+  if (fallos >= 10) throw new Error('Demasiados intentos. Espera 10 minutos.');
+  if (String(pin || '') !== String(conf_('PIN'))) {
+    cache.put('fallos', String(fallos + 1), 600);
+    throw new Error('PIN incorrecto');
+  }
+}
+
+function conLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+/* =============================== DATOS =============================== */
+
+function hoja_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
+
+function conf_(clave) {
+  const filas = hoja_(HOJA_CONF).getDataRange().getValues();
+  for (let i = 1; i < filas.length; i++) if (filas[i][0] === clave) return filas[i][1];
+  return null;
+}
+
+function ninos_() {
+  const filas = hoja_(HOJA_NINOS).getDataRange().getValues().slice(1);
+  return filas
+    .filter(f => f[0] !== '' && f[3] !== false && String(f[3]).toUpperCase() !== 'FALSE')
+    .map(f => ({ id: String(f[0]), nombre: String(f[1]), token: String(f[2]) }));
+}
+
+function movs_() {
+  const filas = hoja_(HOJA_MOV).getDataRange().getValues().slice(1);
+  return filas.filter(f => f[1] !== '').map(f => ({
+    fecha: f[0] instanceof Date ? f[0] : new Date(f[0]),
+    id: String(f[1]), tipo: String(f[3]), concepto: String(f[4]),
+    emoji: String(f[5]), importe: Number(f[6]) || 0, mid: String(f[7]),
+  }));
+}
+
+function saldo_(movs, id) {
+  return movs.filter(m => m.id === id).reduce((s, m) => s + m.importe, 0);
+}
+
+function lunes_() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+function hoyStr_(fecha) {
+  return Utilities.formatDate(fecha, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function semana_(movs, id) {
+  const desde = lunes_();
+  const r = { ganado: 0, multas: 0, gastado: 0 };
+  movs.filter(m => m.id === id && m.fecha >= desde).forEach(m => {
+    if (m.tipo === 'sueldo' || m.tipo === 'plus') r.ganado += m.importe;
+    else if (m.tipo === 'multa') r.multas += -m.importe;
+    else if (m.tipo === 'tienda' || m.tipo === 'bote') r.gastado += -m.importe;
+  });
+  return r;
+}
+
+function serial_(m) {
+  return { fecha: m.fecha.toISOString(), tipo: m.tipo, concepto: m.concepto, emoji: m.emoji, importe: m.importe };
+}
+
+function anotar_(id, nombre, tipo, concepto, emoji, importe, mid) {
+  mid = mid || Utilities.getUuid().slice(0, 8);
+  hoja_(HOJA_MOV).appendRow([new Date(), id, nombre, tipo, concepto, emoji, importe, mid]);
+  return mid;
+}
+
+function nuevoToken_() {
+  const c = 'abcdefghijkmnpqrstuvwxyz23456789';
+  let s = '';
+  for (let i = 0; i < 10; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+  return s;
+}
+
+function buscarNino_(id) {
+  const n = ninos_().find(x => x.id === id);
+  if (!n) throw new Error('Niño no encontrado');
+  return n;
+}
+
+/* ============================== ACCIONES ============================= */
+
+function familia_(t) {
+  const n = ninos_().find(x => x.token === String(t || ''));
+  if (!n) throw new Error('Tarjeta no reconocida');
+  const movs = movs_();
+  const propios = movs.filter(m => m.id === n.id).sort((a, b) => b.fecha - a.fecha).slice(0, 40);
+  return {
+    centro: conf_('NOMBRE_CENTRO'),
+    nombre: n.nombre,
+    saldo: saldo_(movs, n.id),
+    semana: semana_(movs, n.id),
+    movimientos: propios.map(serial_),
+    bote: saldo_(movs, ID_BOTE),
+    metaBote: Number(conf_('META_BOTE')) || 400,
+  };
+}
+
+function estado_() {
+  const movs = movs_();
+  const hoy = hoyStr_(new Date());
+  const pagadosHoy = {};
+  movs.forEach(m => { if (m.tipo === 'sueldo' && hoyStr_(m.fecha) === hoy) pagadosHoy[m.id] = true; });
+  const catalogo = hoja_(HOJA_CAT).getDataRange().getValues().slice(1)
+    .filter(f => f[1] !== '')
+    .map(f => ({ tipo: String(f[0]), concepto: String(f[1]), importe: Number(f[2]) || 0, emoji: String(f[3]) }));
+  return {
+    centro: conf_('NOMBRE_CENTRO'),
+    sueldoDiario: Number(conf_('SUELDO_DIARIO')) || 4,
+    bote: saldo_(movs, ID_BOTE),
+    metaBote: Number(conf_('META_BOTE')) || 400,
+    catalogo: catalogo,
+    ninos: ninos_().map(n => ({
+      id: n.id, nombre: n.nombre, token: n.token,
+      saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id],
+    })),
+  };
+}
+
+function historial_(id) {
+  const movs = movs_().filter(m => m.id === id).sort((a, b) => b.fecha - a.fecha).slice(0, 60);
+  return { movimientos: movs.map(serial_) };
+}
+
+function movimiento_(d) {
+  const n = buscarNino_(d.id);
+  const tipo = String(d.tipo || 'ajuste');
+  let importe = Math.round(Number(d.importe) || 0);
+  const concepto = String(d.concepto || 'Movimiento').slice(0, 80);
+  const emoji = String(d.emoji || '💧').slice(0, 8);
+  const actual = saldo_(movs_(), n.id);
+  let aviso = '';
+
+  if (importe < 0 && actual + importe < 0) {
+    if (tipo === 'tienda') throw new Error(n.nombre + ' solo tiene ' + actual + ' LM');
+    importe = -actual; // la cuenta nunca baja de 0
+    aviso = actual === 0
+      ? n.nombre + ' está a 0 LM: toca una tarea de ayuda en lugar de la multa'
+      : 'Solo se han podido quitar ' + actual + ' LM (la cuenta no baja de 0)';
+  }
+  anotar_(n.id, n.nombre, tipo, concepto, emoji, importe);
+  return { saldo: actual + importe, aviso: aviso };
+}
+
+function sueldo_(ids) {
+  const cantidad = Number(conf_('SUELDO_DIARIO')) || 4;
+  const hoy = hoyStr_(new Date());
+  const movs = movs_();
+  const pagados = [], yaPagados = [];
+  ids.forEach(id => {
+    const n = buscarNino_(id);
+    const ya = movs.some(m => m.id === id && m.tipo === 'sueldo' && hoyStr_(m.fecha) === hoy);
+    if (ya) { yaPagados.push(n.nombre); return; }
+    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo del día', '💧', cantidad);
+    pagados.push(n.nombre);
+  });
+  return { pagados: pagados, yaPagados: yaPagados };
+}
+
+function deshacer_(id) {
+  const sh = hoja_(HOJA_MOV);
+  const filas = sh.getDataRange().getValues();
+  for (let i = filas.length - 1; i >= 1; i--) {
+    if (String(filas[i][1]) === String(id)) {
+      const mid = String(filas[i][7]);
+      const concepto = String(filas[i][4]);
+      sh.deleteRow(i + 1);
+      // Si era una donación al Bote, quita también la parte del Bote
+      const vinculadas = sh.getDataRange().getValues();
+      for (let j = vinculadas.length - 1; j >= 1; j--) {
+        if (String(vinculadas[j][7]) === mid + '-b') { sh.deleteRow(j + 1); break; }
+      }
+      return { deshecho: concepto };
+    }
+  }
+  throw new Error('No hay nada que deshacer');
+}
+
+function bote_(d) {
+  const cantidad = Math.round(Number(d.cantidad) || 0);
+  if (!cantidad) throw new Error('Cantidad no válida');
+  if (d.id) {
+    // Un niño mete Lluvimonedas de su cuenta en el Bote Común
+    const n = buscarNino_(d.id);
+    if (cantidad < 0) throw new Error('Cantidad no válida');
+    const actual = saldo_(movs_(), n.id);
+    if (actual < cantidad) throw new Error(n.nombre + ' solo tiene ' + actual + ' LM');
+    const mid = anotar_(n.id, n.nombre, 'bote', 'Al Bote Común', '🏆', -cantidad);
+    anotar_(ID_BOTE, 'Bote Común', 'bote', 'Donación de ' + n.nombre, '🏆', cantidad, mid + '-b');
+    return { saldo: actual - cantidad, bote: saldo_(movs_(), ID_BOTE) };
+  }
+  // El educador suma (o canjea, con número negativo) Lluvimonedas del Bote
+  const concepto = String(d.concepto || (cantidad > 0 ? 'Extra del educador' : 'Premio de grupo')).slice(0, 80);
+  anotar_(ID_BOTE, 'Bote Común', 'bote', concepto, cantidad > 0 ? '⭐' : '🎉', cantidad);
+  return { bote: saldo_(movs_(), ID_BOTE) };
+}
+
+function guardarNino_(d) {
+  const sh = hoja_(HOJA_NINOS);
+  const filas = sh.getDataRange().getValues();
+  const nombre = String(d.nombre || '').trim().slice(0, 40);
+  if (d.id) {
+    for (let i = 1; i < filas.length; i++) {
+      if (String(filas[i][0]) === String(d.id)) {
+        if (nombre) sh.getRange(i + 1, 2).setValue(nombre);
+        if (d.nuevoToken) sh.getRange(i + 1, 3).setValue(nuevoToken_());
+        if (d.baja) sh.getRange(i + 1, 4).setValue(false);
+        return estado_();
+      }
+    }
+    throw new Error('Niño no encontrado');
+  }
+  if (!nombre) throw new Error('Escribe un nombre');
+  let max = 0;
+  filas.slice(1).forEach(f => { const k = Number(String(f[0]).replace('N', '')); if (k > max) max = k; });
+  sh.appendRow(['N' + (max + 1), nombre, nuevoToken_(), true]);
+  return estado_();
+}
+
+/* ============================== UTILIDADES =========================== */
+
+function crearHoja_(ss, nombre, cabecera) {
+  let sh = ss.getSheetByName(nombre);
+  if (!sh) {
+    sh = ss.insertSheet(nombre);
+    sh.getRange(1, 1, 1, cabecera.length).setValues([cabecera])
+      .setFontWeight('bold').setBackground('#1E63C9').setFontColor('#FFFFFF');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
