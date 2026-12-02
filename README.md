@@ -6,4 +6,4 @@ App de Lluvimonedas del Centro Lluvia.
 - **Educadores:** panel con PIN para apuntar sueldo, pluses, multas y compras de la Lluvitienda.
 
 Los datos de los niños **no están en este repositorio**: se guardan en una hoja de Google privada.
-Mientras `API_URL` esté vacío en `index.html`, la app funciona en modo demo.
+`Code.gs` es el código de Google Apps Script que guarda los datos en la hoja.
