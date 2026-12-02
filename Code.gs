@@ -23,7 +23,7 @@ function configurar() {
   const conf = crearHoja_(ss, HOJA_CONF, ['Clave', 'Valor', 'Para qué sirve']);
   if (conf.getLastRow() < 2) {
     conf.getRange(2, 1, 4, 3).setValues([
-      ['PIN', '1234', 'PIN del panel de educadores. ¡Cámbialo! (mejor 6 números)'],
+      ['PIN', '12345678', 'PIN del panel de educadores (de 4 a 8 números)'],
       ['SUELDO_DIARIO', 4, 'Lluvimonedas que cobra cada niño por día'],
       ['NOMBRE_CENTRO', 'Centro Lluvia', 'Nombre que sale en la app'],
       ['META_BOTE', 400, 'Meta final del Bote Común'],
@@ -139,14 +139,48 @@ function manejar_(d) {
     case 'login':      return { centro: conf_('NOMBRE_CENTRO') };
     case 'estado':     return estado_();
     case 'historial':  return historial_(d.id);
-    case 'movimiento': return conLock_(() => movimiento_(d));
-    case 'sueldo':     return conLock_(() => sueldo_(d.ids || []));
-    case 'deshacer':   return conLock_(() => deshacer_(d.id));
-    case 'bote':       return conLock_(() => bote_(d));
-    case 'nino':       return conLock_(() => guardarNino_(d));
+    case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
+    case 'sueldo':     return conLock_(() => tras_(sueldo_(d.ids || []), null));
+    case 'deshacer':   return conLock_(() => tras_(deshacer_(d.id), d.id));
+    case 'bote':       return conLock_(() => tras_(bote_(d), d.id));
+    case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
   }
   throw new Error('Acción desconocida');
 }
+
+/* ======================== VELOCIDAD (CACHÉ) ======================== */
+// Cada respuesta se guarda unos minutos en la caché de Google. Cualquier cambio
+// (desde la app o editando la hoja a mano) cambia la "versión" y la caché se renueva.
+
+const MEMO = {};   // lecturas de la hoja dentro de una misma petición
+
+function version_() { return CacheService.getScriptCache().get('ver') || '0'; }
+
+function invalidar_() {
+  CacheService.getScriptCache().put('ver', Date.now() + '-' + Math.random().toString(36).slice(2, 8), 21600);
+  delete MEMO.ninos; delete MEMO.movs; delete MEMO.conf; delete MEMO.cat;
+}
+
+function conCache_(clave, fn) {
+  const c = CacheService.getScriptCache();
+  const k = clave + '_' + version_();
+  const guardado = c.get(k);
+  if (guardado) return JSON.parse(guardado);
+  const valor = fn();
+  try { c.put(k, JSON.stringify(valor), 300); } catch (e) {}
+  return valor;
+}
+
+// Tras apuntar algo, devuelve también el estado y el historial: así la app hace una sola llamada.
+function tras_(resultado, id) {
+  invalidar_();
+  const r = Object.assign({}, resultado, { estado: estado_() });
+  if (id) r.movimientos = historial_(id).movimientos;
+  return r;
+}
+
+// Si alguien edita la hoja a mano (precios, nombres...), la app lo ve al momento.
+function onEdit(e) { invalidar_(); }
 
 /* ============================== SEGURIDAD ============================ */
 
@@ -171,21 +205,25 @@ function conLock_(fn) {
 function hoja_(n) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(n); }
 
 function conf_(clave) {
-  const filas = hoja_(HOJA_CONF).getDataRange().getValues();
-  for (let i = 1; i < filas.length; i++) if (filas[i][0] === clave) return filas[i][1];
-  return null;
+  if (!MEMO.conf) {
+    MEMO.conf = {};
+    hoja_(HOJA_CONF).getDataRange().getValues().slice(1).forEach(f => { MEMO.conf[f[0]] = f[1]; });
+  }
+  return MEMO.conf.hasOwnProperty(clave) ? MEMO.conf[clave] : null;
 }
 
 function ninos_() {
+  if (MEMO.ninos) return MEMO.ninos;
   const filas = hoja_(HOJA_NINOS).getDataRange().getValues().slice(1);
-  return filas
+  return MEMO.ninos = filas
     .filter(f => f[0] !== '' && f[3] !== false && String(f[3]).toUpperCase() !== 'FALSE')
     .map(f => ({ id: String(f[0]), nombre: String(f[1]), token: String(f[2]) }));
 }
 
 function movs_() {
+  if (MEMO.movs) return MEMO.movs;
   const filas = hoja_(HOJA_MOV).getDataRange().getValues().slice(1);
-  return filas.filter(f => f[1] !== '').map(f => ({
+  return MEMO.movs = filas.filter(f => f[1] !== '').map(f => ({
     fecha: f[0] instanceof Date ? f[0] : new Date(f[0]),
     id: String(f[1]), tipo: String(f[3]), concepto: String(f[4]),
     emoji: String(f[5]), importe: Number(f[6]) || 0, mid: String(f[7]),
@@ -225,6 +263,7 @@ function serial_(m) {
 function anotar_(id, nombre, tipo, concepto, emoji, importe, mid) {
   mid = mid || Utilities.getUuid().slice(0, 8);
   hoja_(HOJA_MOV).appendRow([new Date(), id, nombre, tipo, concepto, emoji, importe, mid]);
+  delete MEMO.movs;
   return mid;
 }
 
@@ -244,8 +283,17 @@ function buscarNino_(id) {
 /* ============================== ACCIONES ============================= */
 
 function familia_(t) {
-  const n = ninos_().find(x => x.token === String(t || ''));
-  if (!n) throw new Error('Tarjeta no reconocida');
+  t = String(t || '');
+  if (!/^[a-z0-9]{6,20}$/i.test(t)) throw new Error('Tarjeta no reconocida');
+  const r = conCache_('fam_' + t, () => {
+    const n = ninos_().find(x => x.token === t);
+    return n ? familiaDatos_(n) : { noExiste: true };
+  });
+  if (r.noExiste) throw new Error('Tarjeta no reconocida');
+  return r;
+}
+
+function familiaDatos_(n) {
   const movs = movs_();
   const propios = movs.filter(m => m.id === n.id).sort((a, b) => b.fecha - a.fecha).slice(0, 40);
   return {
@@ -260,6 +308,10 @@ function familia_(t) {
 }
 
 function estado_() {
+  return conCache_('estado', estadoDatos_);
+}
+
+function estadoDatos_() {
   const movs = movs_();
   const hoy = hoyStr_(new Date());
   const pagadosHoy = {};
@@ -281,8 +333,10 @@ function estado_() {
 }
 
 function historial_(id) {
-  const movs = movs_().filter(m => m.id === id).sort((a, b) => b.fecha - a.fecha).slice(0, 60);
-  return { movimientos: movs.map(serial_) };
+  return conCache_('his_' + id, () => {
+    const movs = movs_().filter(m => m.id === String(id)).sort((a, b) => b.fecha - a.fecha).slice(0, 60);
+    return { movimientos: movs.map(serial_) };
+  });
 }
 
 function movimiento_(d) {
@@ -328,6 +382,7 @@ function deshacer_(id) {
       const mid = String(filas[i][7]);
       const concepto = String(filas[i][4]);
       sh.deleteRow(i + 1);
+      delete MEMO.movs;
       // Si era una donación al Bote, quita también la parte del Bote
       const vinculadas = sh.getDataRange().getValues();
       for (let j = vinculadas.length - 1; j >= 1; j--) {
@@ -368,7 +423,7 @@ function guardarNino_(d) {
         if (nombre) sh.getRange(i + 1, 2).setValue(nombre);
         if (d.nuevoToken) sh.getRange(i + 1, 3).setValue(nuevoToken_());
         if (d.baja) sh.getRange(i + 1, 4).setValue(false);
-        return estado_();
+        return {};
       }
     }
     throw new Error('Niño no encontrado');
@@ -377,7 +432,7 @@ function guardarNino_(d) {
   let max = 0;
   filas.slice(1).forEach(f => { const k = Number(String(f[0]).replace('N', '')); if (k > max) max = k; });
   sh.appendRow(['N' + (max + 1), nombre, nuevoToken_(), true]);
-  return estado_();
+  return {};
 }
 
 /* ============================== UTILIDADES =========================== */
