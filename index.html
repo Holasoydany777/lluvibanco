@@ -378,6 +378,20 @@
     html.apple .card, html.apple .nino, html.apple .bt, html.apple .form, html.apple .check, html.apple .tj, html.apple .seg, html.apple .stat{ background:rgba(255,255,255,.92) !important; }
   }
 
+
+  /* cambiar nombre en la ficha */
+  .nm-box{ min-width:0; flex:1; }
+  .nm-box .nm{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cambiar-nombre{ margin-top:5px; background:rgba(255,255,255,.22); color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:999px; padding:4px 11px; font-size:12px; font-weight:700; transition: background .2s, transform .12s; }
+  .cambiar-nombre:hover{ background:rgba(255,255,255,.34); } .cambiar-nombre:active{ transform:scale(.94); }
+  .nm-edit{ display:flex; gap:6px; align-items:center; animation: popIn .3s cubic-bezier(.3,1.6,.5,1) both; }
+  .nm-edit input{ flex:1; min-width:0; font-size:18px; font-weight:700; padding:8px 12px; border-radius:12px; border:2px solid rgba(255,255,255,.8); background:rgba(255,255,255,.95); color:var(--tinta); }
+  .nm-edit button{ width:40px; height:40px; border-radius:50%; font-size:18px; font-weight:800; color:#fff; flex-shrink:0; }
+  .nm-edit .ok{ background:var(--verde); box-shadow:0 3px 0 #137a4c; } .nm-edit .no{ background:rgba(255,255,255,.25); }
+  .nm-ayuda{ display:block; font-size:11px; opacity:.85; margin-top:4px; }
+  html.apple .cambiar-nombre{ -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+  html.apple .nm-edit input{ background:rgba(255,255,255,.75); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i,0) * 75ms); }
   @keyframes aparece{ from{ opacity:0; transform:translateY(20px) scale(.96) } to{ opacity:1; transform:none } }
@@ -701,6 +715,7 @@ const bannerDemo = () => DEMO ? '<div class="demo">MODO DEMO · datos de prueba 
 
 /* ============================ VISTA FAMILIA ============================ */
 let FAM = null;
+let abrirAlEntrar = null; // token del niño que hay que abrir UNA vez al entrar desde su tarjeta
 async function vistaFamilia(token) {
   document.body.classList.remove('panel');
   const previo = leer('fam_' + token);
@@ -737,7 +752,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   $app.innerHTML = `${bannerDemo()}
   <div class="hero">${lluvia(16)}${gotasSvg}
     <div class="hero-top"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco</small>${esc(d.centro || 'Centro Lluvia')}</div>
-      <span style="margin-left:auto"></span>${botonSonido()}${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Panel</button>` : ''}</div>
+      <span style="margin-left:auto"></span>${botonSonido()}${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Apuntar</button>` : ''}</div>
     <div class="saludo ${A}" style="--i:1"><div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
   </div>
   <div class="wrap fam-grid"><div class="fam-izq">
@@ -856,8 +871,11 @@ async function arrancarPanel() {
     toast('Sin conexión: datos guardados', 'o');
   }
   sync(false);
-  const tk = Q.get('t');
-  if (tk && Q.get('edu')) { const n = S.estado.ninos.find(x => x.token === tk); if (n) abrirNino(n.id); history.replaceState(null, '', location.pathname); }
+  if (abrirAlEntrar) {
+    const n = S.estado.ninos.find(x => x.token === abrirAlEntrar);
+    abrirAlEntrar = null;
+    if (n && !S.abierto) abrirNino(n.id);
+  }
 }
 async function recargar() { setEstado(await api('estado')); if (S.abierto) pintarNino(); else pintarPanel(false); }
 
@@ -953,9 +971,30 @@ async function nuevoNino() {
   const v = document.getElementById('nuevoNombre').value.trim(); if (!v) return toast('Escribe un nombre');
   try { setEstado(await api('nino', { nombre: v })); toast('Añadido ' + v, 'g'); pintarPanel(); } catch (e) { toast(e.message, 'r'); }
 }
+function editarNombre() {
+  const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
+  sonar('clic');
+  const box = document.getElementById('nmBox');
+  box.innerHTML = `<form class="nm-edit" onsubmit="event.preventDefault();guardarNombre()">
+      <input id="nmInput" maxlength="40" value="${esc(n.nombre)}" autocomplete="off" aria-label="Nombre del niño">
+      <button type="submit" class="ok" aria-label="Guardar">✓</button><button type="button" class="no" onclick="pintarNino()" aria-label="Cancelar">✕</button>
+    </form><small class="nm-ayuda">Solo el nombre, sin apellidos</small>`;
+  const inp = document.getElementById('nmInput'); inp.focus(); inp.select();
+  inp.onkeydown = e => { if (e.key === 'Escape') pintarNino(); };
+}
+async function guardarNombre() {
+  const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
+  const v = document.getElementById('nmInput').value.trim();
+  if (!v) return toast('Escribe un nombre', 'r');
+  if (v === n.nombre) return pintarNino();
+  const viejo = n.nombre;
+  n.nombre = v; pintarNino(); sonar('ok'); toast('✏️ Ahora se llama ' + v, 'g');
+  try { setEstado(await api('nino', { id: n.id, nombre: v })); if (S.abierto) pintarNino(); }
+  catch (e) { n.nombre = viejo; pintarNino(); sonar('error'); toast(e.message, 'r'); }
+}
 async function renombrar(id, actual) {
   const v = prompt('Nombre del niño (solo el nombre, sin apellidos):', actual); if (!v || v === actual) return;
-  try { setEstado(await api('nino', { id, nombre: v })); toast('Nombre cambiado', 'g'); pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
+  try { setEstado(await api('nino', { id, nombre: v })); toast('Nombre cambiado', 'g'); if (S.abierto) pintarNino(); else pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
 }
 async function nuevoCodigo(id, nombre) {
   if (!confirm(`¿Crear un código nuevo para ${nombre}? La tarjeta antigua dejará de funcionar y habrá que grabar otra.`)) return;
@@ -1003,7 +1042,7 @@ function pintarNino(anim = false) {
     }).join('')}</div>`;
   }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
-      <div class="nm">${esc(n.nombre)}</div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
+      <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
     <div class="wrap">
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
         `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="sonar('clic');S.seg='${k}';pintarNino(true)">${l}</button>`).join('')}</div>
@@ -1096,7 +1135,7 @@ function tokenDe(texto) {
 }
 async function escanear() {
   if (!NFC_OK) {
-    return overlay(`<div class="ondas">📱</div><h3>Escanear solo en Android</h3><p>En iPhone acerca la tarjeta a la parte de arriba del móvil: se abrirá la cuenta del niño y, como estás conectado, saldrá el botón <b>«Abrir en el panel»</b>.</p><button class="btn" onclick="cerrarOverlay()">Entendido</button>`);
+    return overlay(`<div class="ondas">📱</div><h3>Escanear solo en Android</h3><p>En iPhone acerca la tarjeta a la parte de arriba del móvil: se abrirá la cuenta del niño y, como estás conectado, saldrá el botón <b>«✏️ Apuntar»</b>.</p><button class="btn" onclick="cerrarOverlay()">Entendido</button>`);
   }
   overlay(`<div class="ondas">📶</div><h3>Acerca la tarjeta</h3><p>Pon la tarjeta del niño en la parte de atrás del móvil.</p><button class="btn l" onclick="cerrarOverlay()">Cancelar</button>`);
   try {
@@ -1196,6 +1235,7 @@ if (document.documentElement.classList.contains('apple') && matchMedia('(hover:h
 (function inicio() {
   const t = Q.get('t');
   if (t && !Q.get('edu')) return vistaFamilia(t);
+  if (t && Q.get('edu')) { abrirAlEntrar = t; Q.delete('t'); Q.delete('edu'); history.replaceState(null, '', location.pathname); }
   if (S.pin) return arrancarPanel();
   vistaLogin();
 })();
