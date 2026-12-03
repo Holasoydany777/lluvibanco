@@ -746,6 +746,77 @@
   @keyframes toastIn{ from{ transform:translate(-50%,24px) scale(.85); opacity:0 } to{ transform:translate(-50%,0) scale(1); opacity:1 } }
   .cargando img{ animation: gira 1.4s linear infinite, flota 2s ease-in-out infinite; }
 
+
+  /* ===================== ANIMACIONES DE ORDENADOR ===================== */
+  /* control segmentado con luz que se desliza (ficha del niño y ayuda) */
+  .sheet.cerrando, .velo.cerrando{ pointer-events:none; }
+  .seg.con-luz{ position:relative; }
+  .seg.con-luz button{ position:relative; z-index:1; transition: color .25s; }
+  .seg.con-luz button.on{ background:transparent !important; box-shadow:none !important; }
+  .seg-luz{ position:absolute; top:4px; bottom:4px; left:0; border-radius:12px; background:var(--azul); z-index:0; pointer-events:none;
+    transition: transform .5s cubic-bezier(.3,1.4,.45,1), width .35s ease, background-color .35s; box-shadow:0 4px 12px rgba(30,70,140,.18); }
+  .seg-luz.sin-trans{ transition:none !important; }
+  .seg-luz.estira{ animation: segEstira .5s cubic-bezier(.3,1.4,.45,1); }
+  @keyframes segEstira{ 35%{ scale:1.08 .9 } 70%{ scale:.98 1.04 } }
+  .seg-luz[data-k=plus]{ background:var(--verde); } .seg-luz[data-k=multa]{ background:var(--rojo); }
+  .seg-luz[data-k=tienda]{ background:var(--oro-osc); } .seg-luz[data-k=mas]{ background:var(--azul); }
+  html.apple .seg-luz{ box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 4px 12px rgba(0,0,0,.12); }
+
+  @media (min-width: 900px){
+    /* menú lateral: la pastilla se desliza de arriba abajo como la lupa del móvil */
+    body.panel .nav-pill{ display:block; top:0; bottom:auto; left:14px; right:14px; width:auto; height:var(--h,46px); border-radius:14px;
+      transform:translateY(var(--y,0)); transition: transform .55s cubic-bezier(.3,1.45,.45,1), height .35s ease; }
+    body.panel .nav-pill.arrastrando{ transform:translateY(var(--y,0)) scale(1.05, 1.12); transition: height .2s; }
+    body.panel .nav-pill.boing{ animation: boingV .55s cubic-bezier(.3,1.5,.5,1); }
+    @keyframes boingV{ 0%{ scale:1 } 30%{ scale:.94 1.14 } 60%{ scale:1.03 .96 } 100%{ scale:1 } }
+    html:not(.apple) body.panel .nav-pill::after{ content:''; position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:0 4px 4px 0; background:var(--azul); }
+    html.apple body.panel .nav-pill{ left:12px; right:12px; border-radius:16px; }
+    body.panel .nav button.on, body.panel .nav button:hover{ background:transparent !important; }
+    body.panel .nav button.on::after{ display:none !important; }
+    body.panel .nav button{ cursor:pointer; }
+    /* sombra que sigue al ratón por el menú */
+    .nav-fantasma{ display:none; }
+    body.panel .nav-fantasma{ display:block; position:absolute; top:0; left:14px; right:14px; height:var(--h,46px); border-radius:14px; background:#F2F6FD; z-index:0; pointer-events:none;
+      opacity:0; transform:translateY(var(--y,0)) scale(.96); transition: transform .38s cubic-bezier(.3,1.3,.5,1), opacity .25s, height .3s; }
+    body.panel .nav-fantasma.ver{ opacity:1; transform:translateY(var(--y,0)) scale(1); }
+    body.panel .nav-fantasma.sin-trans{ transition: opacity .25s !important; }
+    html.apple body.panel .nav-fantasma{ left:12px; right:12px; border-radius:16px; background:rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.7); }
+    body.panel .nav button i{ transition: transform .3s cubic-bezier(.3,1.8,.5,1); }
+    body.panel .nav button:hover i{ transform:scale(1.18) rotate(-8deg); }
+    body.panel .nav button.on i{ animation: iconoOn .6s cubic-bezier(.3,1.8,.5,1); }
+    @keyframes iconoOn{ 0%{ transform:scale(.6) rotate(-20deg) } 60%{ transform:scale(1.3) rotate(8deg) } 100%{ transform:scale(1.12) } }
+
+    /* el contenido entra de arriba o de abajo, siguiendo al menú */
+    #tab.desde-abajo{ animation: desdeAbajo .45s cubic-bezier(.2,.9,.3,1); }
+    #tab.desde-arriba{ animation: desdeArriba .45s cubic-bezier(.2,.9,.3,1); }
+    @keyframes desdeAbajo{ from{ transform:translateY(34px); opacity:0; filter:blur(6px) } to{ transform:none; opacity:1; filter:none } }
+    @keyframes desdeArriba{ from{ transform:translateY(-34px); opacity:0; filter:blur(6px) } to{ transform:none; opacity:1; filter:none } }
+
+    /* ficha del niño: entra con rebote y sale hacia la derecha */
+    .velo{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); animation: fundido .35s both; transition: opacity .3s; }
+    .velo.cerrando{ opacity:0; pointer-events:none; }
+    .sheet{ animation: entraDerPC .55s cubic-bezier(.2,1,.3,1); }
+    @keyframes entraDerPC{ 0%{ transform:translateX(100%); } 65%{ transform:translateX(-10px); } 100%{ transform:none; } }
+    .sheet.entrando .sheet-head .fila > *{ animation: aparece .45s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.18s + var(--i,0) * 60ms + var(--ya,0ms)); }
+    .sheet.entrando .sheet-head .fila > :nth-child(2){ --i:1; } .sheet.entrando .sheet-head .fila > :nth-child(3){ --i:2; }
+    .sheet.entrando .seg{ animation: aparece .45s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.26s + var(--ya,0ms)); }
+    .sheet.entrando .ficha-der{ animation: desdeDer .6s cubic-bezier(.2,.9,.3,1) both; animation-delay:calc(.3s + var(--ya,0ms)); }
+
+    /* botones con imán y avatares que saltan */
+    .btn, .scan{ translate: var(--mgx,0) var(--mgy,0); transition: translate .25s cubic-bezier(.3,1.5,.5,1), transform .15s, background .2s, box-shadow .2s; }
+    .nino:hover .av{ animation: saltito .5s cubic-bezier(.3,1.8,.5,1); }
+    .tj:hover .av, .stat:hover b{ animation: saltito .5s cubic-bezier(.3,1.8,.5,1); }
+  }
+
+  /* luz que sigue al ratón también fuera de Apple */
+  @media (hover:hover) and (min-width: 900px){
+    html:not(.apple) .card, html:not(.apple) .nino, html:not(.apple) .tj, html:not(.apple) .stat, html:not(.apple) .check{ position:relative; isolation:isolate; }
+    html:not(.apple) .card::after, html:not(.apple) .nino::after, html:not(.apple) .tj::after, html:not(.apple) .stat::after, html:not(.apple) .check::after{
+      content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; opacity:0; transition:opacity .3s;
+      background: radial-gradient(280px circle at var(--mx,50%) var(--my,0%), rgba(92,194,255,.16), transparent 65%); }
+    html:not(.apple) .card:hover::after, html:not(.apple) .nino:hover::after, html:not(.apple) .tj:hover::after, html:not(.apple) .stat:hover::after, html:not(.apple) .check:hover::after{ opacity:1; }
+  }
+
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
     .lluvia{ display:none; }
@@ -1179,7 +1250,7 @@ function pintarPanel(anim = true) {
   <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco · Educadores</small>${esc(E.centro)}</div>
     <span style="margin-left:auto"></span>${botonSonido()}<button class="acc" onclick="salir()">Salir</button></div></div>
   <div class="wrap" id="tab">${tabHTML(S.tab)}</div>
-  <nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>Lluvibanco</b></div>${TABS.map(k =>
+  <nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-fantasma" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>Lluvibanco</b></div>${TABS.map(k =>
     `<button role="tab" data-tab="${k}" class="${S.tab===k?'on':''}" onclick="cambiarTab('${k}')"><i>${TAB_INFO[k][0]}</i>${TAB_INFO[k][1]}</button>`).join('')}</nav>`;
   despuesDeTab();
   montarNav();
@@ -1197,6 +1268,7 @@ function despuesDeTab() {
   }
   if (S.tab === 'ayuda') guardar('vioAyuda', true);
   if (S.tab === 'papelera') cargarPapelera();
+  if (S.tab === 'ayuda') { delete SEGLUZ.ayuda; montarSegLuz(document.querySelector('.ay-modo'), 'ayuda'); }
 }
 function saludoHora() {
   const h = new Date().getHours();
@@ -1214,8 +1286,8 @@ function cambiarTab(k, dir) {
   if (!tab) return pintarPanel();
   ANIM = !QUIETO;
   tab.innerHTML = tabHTML(k);
-  tab.classList.remove('desde-der', 'desde-izq'); void tab.offsetWidth;
-  if (!QUIETO) tab.classList.add(dir > 0 ? 'desde-der' : 'desde-izq');
+  tab.classList.remove('desde-der', 'desde-izq', 'desde-abajo', 'desde-arriba'); void tab.offsetWidth;
+  if (!QUIETO) tab.classList.add(esMovilNav() ? (dir > 0 ? 'desde-der' : 'desde-izq') : (dir > 0 ? 'desde-abajo' : 'desde-arriba'));
   document.querySelectorAll('.nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
   moverPill(nuevo);
   despuesDeTab();
@@ -1226,40 +1298,63 @@ function cambiarTab(k, dir) {
 let navIgnorarClic = false;
 const esMovilNav = () => innerWidth < 900;
 function botonesNav() { return [...document.querySelectorAll('.nav button[data-tab]')]; }
-function colocarPill(x, w, instantaneo) {
-  const pill = document.querySelector('.nav-pill'); if (!pill) return;
+// En el móvil la lupa va de lado a lado; en el ordenador, por el menú lateral de arriba abajo
+const ejeNav = () => esMovilNav() ? { pos: 'offsetLeft', tam: 'offsetWidth', cp: 'clientX', vp: '--x', vt: '--w' } : { pos: 'offsetTop', tam: 'offsetHeight', cp: 'clientY', vp: '--y', vt: '--h' };
+function colocarPill(p, t, instantaneo, el) {
+  const pill = el || document.querySelector('.nav-pill'); if (!pill) return;
+  const ej = ejeNav();
   if (instantaneo) pill.classList.add('sin-trans');
-  pill.style.setProperty('--x', x + 'px'); pill.style.setProperty('--w', w + 'px');
+  pill.style.setProperty(ej.vp, p + 'px'); pill.style.setProperty(ej.vt, t + 'px');
   if (instantaneo) { void pill.offsetWidth; pill.classList.remove('sin-trans'); }
 }
 function moverPill(i, instantaneo) {
   const b = botonesNav()[i]; if (!b) return;
-  colocarPill(b.offsetLeft, b.offsetWidth, instantaneo);
+  const ej = ejeNav();
+  colocarPill(b[ej.pos], b[ej.tam], instantaneo);
   const pill = document.querySelector('.nav-pill');
   if (pill && !instantaneo && !QUIETO) { pill.classList.remove('boing'); void pill.offsetWidth; pill.classList.add('boing'); }
+  const f = document.querySelector('.nav-fantasma'); if (f && b.matches(':hover')) f.classList.remove('ver');
 }
 function montarNav() {
   const nav = document.querySelector('.nav'); const pill = document.querySelector('.nav-pill');
   if (!nav || !pill) return;
   moverPill(TABS.indexOf(S.tab), true);
+  // ordenador: una sombra suave sigue al ratón por el menú
+  const fantasma = nav.querySelector('.nav-fantasma');
+  if (fantasma) {
+    nav.addEventListener('pointerover', e => {
+      if (esMovilNav() || e.pointerType === 'touch') return;
+      const b = e.target.closest('button[data-tab]');
+      if (!b || b.classList.contains('on')) { fantasma.classList.remove('ver'); return; }
+      const nuevo = !fantasma.classList.contains('ver');
+      if (nuevo) fantasma.classList.add('sin-trans');
+      colocarPill(b.offsetTop, b.offsetHeight, false, fantasma);
+      if (nuevo) { void fantasma.offsetWidth; fantasma.classList.remove('sin-trans'); }
+      fantasma.classList.add('ver');
+    });
+    nav.addEventListener('pointerleave', () => fantasma.classList.remove('ver'));
+  }
   let d = null;
-  const masCercano = cx => { let mejor = 0, dist = 1e9; botonesNav().forEach((b, i) => { const c = b.offsetLeft + b.offsetWidth / 2, dd = Math.abs(c - cx); if (dd < dist) { dist = dd; mejor = i; } }); return mejor; };
+  const masCercano = c => { const ej = ejeNav(); let mejor = 0, dist = 1e9; botonesNav().forEach((b, i) => { const m = b[ej.pos] + b[ej.tam] / 2, dd = Math.abs(m - c); if (dd < dist) { dist = dd; mejor = i; } }); return mejor; };
   nav.addEventListener('pointerdown', e => {
-    if (!esMovilNav()) return;
-    const r = nav.getBoundingClientRect();
+    if (e.button > 0) return;
+    const ej = ejeNav();
     const actual = botonesNav()[TABS.indexOf(S.tab)];
-    d = { x0: e.clientX, left: r.left, start: actual.offsetLeft, w: actual.offsetWidth, movido: false, id: e.pointerId, ultimo: TABS.indexOf(S.tab) };
+    // en el ordenador solo se arrastra si coges la pastilla
+    if (!esMovilNav() && e.target.closest('button[data-tab]') !== actual) return;
+    d = { c0: e[ej.cp], start: actual[ej.pos], t: actual[ej.tam], movido: false, id: e.pointerId, ultimo: TABS.indexOf(S.tab) };
   });
   nav.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
-    const dx = e.clientX - d.x0;
-    if (!d.movido && Math.abs(dx) < 6) return;
-    if (!d.movido) { d.movido = true; nav.setPointerCapture(e.pointerId); pill.classList.add('arrastrando'); nav.classList.add('arrastrando'); sonar('abrir'); }
-    const btns = botonesNav(), min = btns[0].offsetLeft, max = btns[btns.length - 1].offsetLeft;
-    // la lupa sigue al dedo (y se resiste un poco al pasarse del borde)
-    let x = d.start + dx; if (x < min) x = min - Math.sqrt(min - x) * 3; if (x > max) x = max + Math.sqrt(x - max) * 3;
-    colocarPill(x, d.w, true);
-    const i = masCercano(x + d.w / 2);
+    const ej = ejeNav();
+    const dc = e[ej.cp] - d.c0;
+    if (!d.movido && Math.abs(dc) < 6) return;
+    if (!d.movido) { d.movido = true; nav.setPointerCapture(e.pointerId); pill.classList.add('arrastrando'); nav.classList.add('arrastrando'); fantasma?.classList.remove('ver'); sonar('abrir'); }
+    const btns = botonesNav(), min = btns[0][ej.pos], max = btns[btns.length - 1][ej.pos];
+    // la lupa sigue al dedo o al ratón (y se resiste un poco al pasarse del borde)
+    let p = d.start + dc; if (p < min) p = min - Math.sqrt(min - p) * 3; if (p > max) p = max + Math.sqrt(p - max) * 3;
+    colocarPill(p, d.t, true);
+    const i = masCercano(p + d.t / 2);
     btns.forEach((b, k) => b.classList.toggle('cerca', k === i));
     if (i !== d.ultimo) { d.ultimo = i; sonar('clic'); if (navigator.vibrate) navigator.vibrate(8); }
   });
@@ -1475,6 +1570,7 @@ const AYUDA = [
       p: 'Están en el menú de la izquierda: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.' },
     { ic: '🫧', t: 'Arrastrar la barra', solo: 'm', d: 'Pon el dedo sobre la pastilla de la pestaña elegida y deslízalo por la barra: la lupa te sigue y al soltar cambia de pestaña.', demo: 'drag' },
     { ic: '↔️', t: 'Deslizar la pantalla', solo: 'm', d: 'Desliza el dedo a la izquierda o a la derecha en cualquier parte para pasar a la pestaña de al lado.', demo: 'swipe' },
+    { ic: '🫧', t: 'Arrastrar el menú', solo: 'p', d: 'Haz clic sobre la pestaña marcada del menú de la izquierda, mantén y arrastra arriba o abajo: la pastilla te sigue y al soltar cambia de pestaña. También puedes hacer clic directamente en la que quieras.' },
     { ic: '⌨️', t: 'Atajos de teclado', solo: 'p', d: '<b>1 a 6</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
     { ic: '🔄', t: 'Actualizar',
       m: 'Arriba del todo, arrastra la pantalla hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', dm: 'pull',
@@ -1585,6 +1681,7 @@ function cambiarAyuda(m) {
   const lista = document.getElementById('ayudaLista');
   if (!QUIETO && lista) { lista.classList.remove('ay-cambia'); void lista.offsetWidth; lista.classList.add('ay-cambia'); }
   if (q) { const inp = tab.querySelector('.buscar-ayuda'); inp.value = q; filtrarAyuda(q); }
+  montarSegLuz(tab.querySelector('.ay-modo'), 'ayuda');
 }
 function filtrarAyuda(q) {
   q = q.toLowerCase().trim(); let hay = 0;
@@ -1663,7 +1760,18 @@ async function abrirNino(id) {
   pintarNino(true);
   try { const h = (await api('historial', { id })).movimientos; HIST[id] = h; if (S.abierto === id) { movsAbierto = h; pintarNino(); } } catch (e) {}
 }
-function cerrarNino() { sonar('cerrar'); Object.keys(LIMPIADO).forEach(k => delete LIMPIADO[k]); S.abierto = null; document.querySelector('.velo')?.remove(); const sh = document.querySelector('.sheet'); if (sh && !QUIETO) { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; setTimeout(() => sh.remove(), 240); } else sh?.remove(); pintarPanel(false); }
+function cerrarNino() {
+  sonar('cerrar'); Object.keys(LIMPIADO).forEach(k => delete LIMPIADO[k]); S.abierto = null;
+  const velo = document.querySelector('.velo:not(.cerrando)'), sh = document.querySelector('.sheet:not(.cerrando)');
+  if (velo) { if (QUIETO) velo.remove(); else { velo.classList.add('cerrando'); setTimeout(() => velo.remove(), 320); } }
+  if (sh && !QUIETO) {
+    sh.classList.add('cerrando'); sh.style.animation = 'none';
+    if (innerWidth >= 900) { sh.style.transition = 'transform .32s cubic-bezier(.5,0,.75,0), opacity .32s'; sh.style.transform = 'translateX(105%)'; }
+    else { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; }
+    setTimeout(() => sh.remove(), 330);
+  } else sh?.remove();
+  pintarPanel(false);
+}
 let ultimoSaldo = null;
 function pintarNino(anim = false) {
   const E = S.estado; const n = E.ninos.find(x => x.id === S.abierto); if (!n) return;
@@ -1671,12 +1779,15 @@ function pintarNino(anim = false) {
   const cambioSaldo = ultimoSaldo !== null && ultimoSaldo !== n.saldo ? (n.saldo > ultimoSaldo ? 'sube' : 'baja') : '';
   const saldoAntes = ultimoSaldo;
   ultimoSaldo = n.saldo;
-  let sh = document.querySelector('.sheet');
+  let sh = document.querySelector('.sheet:not(.cerrando)');
   if (!sh) {
     const velo = document.createElement('div'); velo.className = 'velo'; velo.onclick = cerrarNino; document.body.appendChild(velo);
-    sh = document.createElement('div'); sh.className = 'sheet'; document.body.appendChild(sh);
+    sh = document.createElement('div'); sh.className = 'sheet' + (QUIETO ? '' : ' entrando'); document.body.appendChild(sh);
+    delete SEGLUZ.ficha;
+    sh._t0 = performance.now();
+    if (!QUIETO) setTimeout(() => sh.classList.remove('entrando'), 1000);
     montarCerrarDeslizando(sh);
-  }
+  } else if (sh.classList.contains('entrando')) sh.style.setProperty('--ya', -Math.round(performance.now() - sh._t0) + 'ms'); // sigue la animación por donde iba
   const cat = E.catalogo;
   const nivel = c => esIncidencia(c.concepto) ? 'm3' : c.importe >= -5 ? 'm1' : c.importe >= -10 ? 'm2' : 'm3';
   let k = 0;
@@ -1744,6 +1855,22 @@ function pintarNino(anim = false) {
     </div>`;
   if (cambioSaldo) { const el = document.getElementById('saldoNino'); animarNumero(el, saldoAntes, n.saldo, v => { el.textContent = v; }); }
   montarMantener(document.getElementById('btnLimpiar'), limpiarNino);
+  montarSegLuz(sh.querySelector('.seg'), 'ficha');
+}
+/* ---------- control segmentado: la luz de color se desliza al botón elegido ---------- */
+const SEGLUZ = {};
+function montarSegLuz(seg, clave) {
+  if (!seg) return;
+  const on = seg.querySelector('button.on'); if (!on) return;
+  const k = on.dataset.k || '';
+  const luz = document.createElement('span'); luz.className = 'seg-luz';
+  seg.classList.add('con-luz'); seg.prepend(luz);
+  const fin = { x: on.offsetLeft, w: on.offsetWidth, k };
+  const ini = SEGLUZ[clave]; SEGLUZ[clave] = fin;
+  const poner = p => { luz.style.transform = `translateX(${p.x}px)`; luz.style.width = p.w + 'px'; luz.dataset.k = p.k; };
+  if (!ini || QUIETO || (ini.x === fin.x && ini.w === fin.w)) { poner(fin); return; }
+  luz.classList.add('sin-trans'); poner(ini); void luz.offsetWidth;
+  luz.classList.remove('sin-trans'); poner(fin); luz.classList.add('estira');
 }
 // Apunta al instante en pantalla y lo guarda en Google por detrás
 function optimista(n, tipo, concepto, emoji, importe) {
@@ -2124,13 +2251,30 @@ function montarCerrarDeslizando(sh) {
 }
 
 /* ============================ LIQUID GLASS ============================ */
-if (document.documentElement.classList.contains('apple') && matchMedia('(hover:hover)').matches) {
+if (matchMedia('(hover:hover)').matches) {
   document.addEventListener('pointermove', e => {
-    const el = e.target.closest && e.target.closest('.card, .nino, .bt, .tj, .check');
+    const el = e.target.closest && e.target.closest('.card, .nino, .bt, .tj, .check, .stat');
     if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
     el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+}
+
+/* ============================ IMÁN EN LOS BOTONES (ordenador) ============================ */
+if (matchMedia('(hover:hover)').matches && !QUIETO) {
+  document.addEventListener('pointermove', e => {
+    if (innerWidth < 900 || e.pointerType !== 'mouse') return;
+    const el = e.target.closest && e.target.closest('.btn, .scan');
+    if (!el || el.disabled) return;
+    const r = el.getBoundingClientRect();
+    const fx = Math.min(1, 140 / r.width), fy = Math.min(1, 50 / r.height);
+    el.style.setProperty('--mgx', (((e.clientX - r.left) / r.width - .5) * 8 * fx).toFixed(1) + 'px');
+    el.style.setProperty('--mgy', (((e.clientY - r.top) / r.height - .5) * 6 * fy).toFixed(1) + 'px');
+  }, { passive: true });
+  document.addEventListener('pointerout', e => {
+    const el = e.target.closest && e.target.closest('.btn, .scan');
+    if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--mgx'); el.style.removeProperty('--mgy'); }
   }, { passive: true });
 }
 
