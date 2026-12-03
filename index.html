@@ -294,7 +294,7 @@
       radial-gradient(40% 34% at 78% 78%, rgba(160,110,255,.85), transparent 70%),
       radial-gradient(34% 34% at 18% 86%, rgba(40,205,140,.78), transparent 70%),
       radial-gradient(30% 26% at 52% 50%, rgba(255,120,180,.5), transparent 70%), #E4F0FF;
-    animation: manchas 26s ease-in-out infinite alternate; }
+    animation: manchas 26s ease-in-out infinite alternate; will-change:transform; }
   @keyframes manchas{ 0%{ transform:translate(0,0) rotate(0) scale(1) } 50%{ transform:translate(-5%,4%) rotate(9deg) scale(1.08) } 100%{ transform:translate(4%,-3%) rotate(-6deg) scale(1.04) } }
 
   /* el material de cristal */
@@ -313,7 +313,7 @@
   /* luz que sigue al ratón en Mac */
   html.apple .card::after, html.apple .nino::after, html.apple .bt::after, html.apple .tj::after, html.apple .check::after{
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; opacity:0; transition:opacity .3s;
-    background: radial-gradient(220px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,.55), transparent 60%); }
+    background: radial-gradient(220px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,.55), transparent 60%); --mx:inherit; --my:inherit; }
   @media (hover:hover){ html.apple .card:hover::after, html.apple .nino:hover::after, html.apple .bt:hover::after, html.apple .tj:hover::after, html.apple .check:hover::after{ opacity:1; } }
   html.apple .stat.g{ background:rgba(34,181,115,.12) !important; } html.apple .stat.r{ background:rgba(239,75,75,.1) !important; } html.apple .stat.o{ background:rgba(255,201,60,.14) !important; }
   html.apple .mov{ border-bottom-color:rgba(255,255,255,.55); }
@@ -672,8 +672,11 @@
   @keyframes popIn{ from{ opacity:0; transform:scale(.6) } to{ opacity:1; transform:scale(1) } }
 
   /* cielo que se mueve y lluvia */
-  .hero, .login, .panel-head, .sheet-head{ background-size:220% 220%; animation: cielo 14s ease-in-out infinite; }
-  @keyframes cielo{ 0%,100%{ background-position:0% 0% } 50%{ background-position:100% 100% } }
+  /* el cielo se mueve con una luz que se desplaza (transform = va por la tarjeta gráfica, no repinta) */
+  .lluvia::before{ content:''; position:absolute; left:-50%; top:-50%; width:200%; height:200%; pointer-events:none;
+    background:radial-gradient(30% 30% at 35% 40%, rgba(255,255,255,.22), transparent 70%), radial-gradient(28% 28% at 70% 65%, rgba(20,60,160,.22), transparent 70%);
+    animation: cieloLuz 14s ease-in-out infinite alternate; will-change:transform; }
+  @keyframes cieloLuz{ from{ transform:translate(-12%,-8%) } to{ transform:translate(12%,8%) } }
   .lluvia{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
   .lluvia i{ position:absolute; top:-40px; width:2px; height:20px; border-radius:2px; background:linear-gradient(transparent, rgba(255,255,255,.85)); animation: cae linear infinite; }
   @keyframes cae{ from{ transform:translateY(0) } to{ transform:translateY(360px) } }
@@ -724,8 +727,10 @@
   .teclado button:active{ transform:scale(.88); }
 
   /* panel */
-  .scan{ animation: brilla 2.8s ease-in-out infinite; }
-  @keyframes brilla{ 0%,100%{ box-shadow:0 4px 0 #C98F12, 0 0 0 0 rgba(255,201,60,.55) } 50%{ box-shadow:0 4px 0 #C98F12, 0 0 0 10px rgba(255,201,60,0) } }
+  .scan{ position:relative; }
+  .scan::after{ content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; box-shadow:0 0 0 8px rgba(255,201,60,.45);
+    opacity:0; animation: brilla 2.8s ease-out infinite; }
+  @keyframes brilla{ 0%{ opacity:.9; transform:scale(.97) } 70%,100%{ opacity:0; transform:scale(1.04,1.12) } }
   .nino{ transition: transform .15s, box-shadow .2s; } .nino:active{ transform:scale(.94); }
   .nav button i{ transition: transform .3s cubic-bezier(.3,1.8,.5,1); } .nav button.on i{ transform:translateY(-3px) scale(1.18); }
   .nav button{ position:relative; } .nav button.on::after{ content:''; position:absolute; top:0; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--azul); animation: popIn .35s both; }
@@ -789,11 +794,11 @@
     /* el contenido entra de arriba o de abajo, siguiendo al menú */
     #tab.desde-abajo{ animation: desdeAbajo .45s cubic-bezier(.2,.9,.3,1); }
     #tab.desde-arriba{ animation: desdeArriba .45s cubic-bezier(.2,.9,.3,1); }
-    @keyframes desdeAbajo{ from{ transform:translateY(34px); opacity:0; filter:blur(6px) } to{ transform:none; opacity:1; filter:none } }
-    @keyframes desdeArriba{ from{ transform:translateY(-34px); opacity:0; filter:blur(6px) } to{ transform:none; opacity:1; filter:none } }
+    @keyframes desdeAbajo{ from{ transform:translateY(34px); opacity:0 } to{ transform:none; opacity:1 } }
+    @keyframes desdeArriba{ from{ transform:translateY(-34px); opacity:0 } to{ transform:none; opacity:1 } }
 
     /* ficha del niño: entra con rebote y sale hacia la derecha */
-    .velo{ -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); animation: fundido .35s both; transition: opacity .3s; }
+    .velo{ animation: fundido .35s both; transition: opacity .3s; }
     .velo.cerrando{ opacity:0; pointer-events:none; }
     .sheet{ animation: entraDerPC .55s cubic-bezier(.2,1,.3,1); }
     @keyframes entraDerPC{ 0%{ transform:translateX(100%); } 65%{ transform:translateX(-10px); } 100%{ transform:none; } }
@@ -813,10 +818,31 @@
     html:not(.apple) .card, html:not(.apple) .nino, html:not(.apple) .tj, html:not(.apple) .stat, html:not(.apple) .check{ position:relative; isolation:isolate; }
     html:not(.apple) .card::after, html:not(.apple) .nino::after, html:not(.apple) .tj::after, html:not(.apple) .stat::after, html:not(.apple) .check::after{
       content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; opacity:0; transition:opacity .3s;
-      background: radial-gradient(280px circle at var(--mx,50%) var(--my,0%), rgba(92,194,255,.16), transparent 65%); }
+      background: radial-gradient(280px circle at var(--mx,50%) var(--my,0%), rgba(92,194,255,.16), transparent 65%); --mx:inherit; --my:inherit; }
     html:not(.apple) .card:hover::after, html:not(.apple) .nino:hover::after, html:not(.apple) .tj:hover::after, html:not(.apple) .stat:hover::after, html:not(.apple) .check:hover::after{ opacity:1; }
   }
 
+
+  /* ===================== FLUIDEZ ===================== */
+  /* variables del ratón que no se heredan: al mover el ratón solo se recalcula la tarjeta, no todo lo de dentro */
+  @property --mx{ syntax:'<length-percentage>'; inherits:false; initial-value:50%; }
+  @property --my{ syntax:'<length-percentage>'; inherits:false; initial-value:0%; }
+  @property --rx{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  @property --ry{ syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  @property --mgx{ syntax:'<length>'; inherits:false; initial-value:0px; }
+  @property --mgy{ syntax:'<length>'; inherits:false; initial-value:0px; }
+  /* en el móvil las manchas de colores del cristal se quedan quietas: así el cristal no se recalcula en cada fotograma */
+  @media (hover:none), (max-width:899px){ html.apple body::before{ animation:none; } }
+  /* con la ficha abierta, lo de detrás se pausa */
+  body.ficha-abierta .lluvia::before, body.ficha-abierta .lluvia i, body.ficha-abierta .scan::after, body.ficha-abierta .hero .gota,
+  body.ficha-abierta .bote-bar div::after, body.ficha-abierta::before{ animation-play-state:paused !important; }
+  /* lo que está fuera de la pantalla no se dibuja hasta que llegas */
+  .ay-sec{ content-visibility:auto; contain-intrinsic-size:auto 700px; }
+  .mov{ content-visibility:auto; contain-intrinsic-size:auto 64px; }
+  /* capas propias para lo que se mueve mucho */
+  .sheet, .nav-pill, .seg-luz, .nav-fantasma{ will-change:transform; }
+  .lluvia i{ will-change:transform; }
+  .moneda-vuela, .chispa, .confeti{ will-change:transform, opacity; }
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
     .lluvia{ display:none; }
@@ -1773,7 +1799,7 @@ function cerrarNino() {
   pintarPanel(false);
 }
 let ultimoSaldo = null;
-function pintarNino(anim = false) {
+function pintarNino(anim = false, soloCuerpo = false) {
   const E = S.estado; const n = E.ninos.find(x => x.id === S.abierto); if (!n) return;
   const AN = anim && !QUIETO;
   const cambioSaldo = ultimoSaldo !== null && ultimoSaldo !== n.saldo ? (n.saldo > ultimoSaldo ? 'sube' : 'baja') : '';
@@ -1844,11 +1870,19 @@ function pintarNino(anim = false) {
         ${LIMPIADO[n.id] ? `<button class="btn g" style="width:100%" onclick="recuperarNino()">↩️ Recuperar lo que se borró</button>` : `<button class="btn-mantener" id="btnLimpiar" ${movsAbierto.length ? '' : 'disabled'}><span class="relleno"></span><span class="txt">${movsAbierto.length ? '🧹 Mantén pulsado para limpiar todo' : 'No tiene nada que limpiar'}</span></button>`}
       </div>`;
   }
+  // al cambiar entre Pluses / Multas / Tienda / Más solo se cambia esa parte (no toda la ficha)
+  if (soloCuerpo && sh.querySelector('.ficha-izq')) {
+    sh.querySelector('.ficha-izq').innerHTML = cuerpo;
+    sh.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.k === S.seg));
+    sh.querySelector('.seg .seg-luz')?.remove(); montarSegLuz(sh.querySelector('.seg'), 'ficha');
+    montarMantener(document.getElementById('btnLimpiar'), limpiarNino);
+    return;
+  }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
       <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
     <div class="wrap">
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
-        `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="sonar('clic');S.seg='${k}';pintarNino(true)">${l}</button>`).join('')}</div>
+        `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="sonar('clic');S.seg='${k}';pintarNino(true,true)">${l}</button>`).join('')}</div>
       <div class="ficha-grid"><div class="ficha-izq">${cuerpo}</div>
       <div class="ficha-der"><div class="card"><h2>🧾 Últimos movimientos</h2>${listaMovs(movsAbierto.slice(0, 15), true, AN, 250)}
         ${movsAbierto.length ? '<button class="btn l undo" onclick="deshacer()">↩️ Deshacer el último</button>' : ''}</div></div></div>
@@ -2183,20 +2217,6 @@ document.addEventListener('pointerdown', e => {
   if (navigator.vibrate && e.pointerType === 'touch') navigator.vibrate(6);
 }, { passive: true });
 
-/* ============================ INCLINACIÓN 3D (ratón) ============================ */
-if (matchMedia('(hover:hover)').matches && !QUIETO) {
-  document.addEventListener('pointermove', e => {
-    const el = e.target.closest && e.target.closest('.nino, .stat, .tj');
-    if (!el) return;
-    const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-    el.style.setProperty('--ry', (px * 10).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-py * 10).toFixed(2) + 'deg');
-  }, { passive: true });
-  document.addEventListener('pointerout', e => {
-    const el = e.target.closest && e.target.closest('.nino, .stat, .tj');
-    if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); }
-  }, { passive: true });
-}
-
 /* ============================ TIRAR PARA ACTUALIZAR (móvil) ============================ */
 (function () {
   let y0 = null, dy = 0, ind = null, ocupado = false;
@@ -2250,33 +2270,39 @@ function montarCerrarDeslizando(sh) {
   });
 }
 
-/* ============================ LIQUID GLASS ============================ */
+/* ============================ EFECTOS DEL RATÓN (un solo cálculo por fotograma) ============================ */
+// Inclinación 3D, luz que sigue al ratón e imán: se calculan juntos y como mucho 1 vez por fotograma
 if (matchMedia('(hover:hover)').matches) {
+  let ultimoEv = null, pendiente = false, imanAnt = null, tiltAnt = null, luzAnt = null;
+  const limpiar = (el, ...props) => { if (el) props.forEach(p => el.style.removeProperty(p)); };
+  const procesar = () => {
+    pendiente = false; const e = ultimoEv; if (!e || !e.target.closest) return;
+    const t = e.target;
+    const luz = t.closest('.card, .nino, .bt, .tj, .check, .stat');
+    if (luz !== luzAnt) luzAnt = luz;
+    if (luz) { const r = luz.getBoundingClientRect(); luz.style.setProperty('--mx', (e.clientX - r.left) + 'px'); luz.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+    if (QUIETO) return;
+    const tilt = t.closest('.nino, .stat, .tj');
+    if (tilt !== tiltAnt) { limpiar(tiltAnt, '--rx', '--ry'); tiltAnt = tilt; }
+    if (tilt) { const r = tilt.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+      tilt.style.setProperty('--ry', (px * 10).toFixed(2) + 'deg'); tilt.style.setProperty('--rx', (-py * 10).toFixed(2) + 'deg'); }
+    const iman = innerWidth >= 900 && e.pointerType === 'mouse' ? t.closest('.btn, .scan') : null;
+    if (iman !== imanAnt) { limpiar(imanAnt, '--mgx', '--mgy'); imanAnt = iman; }
+    if (iman && !iman.disabled) { const r = iman.getBoundingClientRect(), fx = Math.min(1, 140 / r.width), fy = Math.min(1, 50 / r.height);
+      iman.style.setProperty('--mgx', (((e.clientX - r.left) / r.width - .5) * 8 * fx).toFixed(1) + 'px');
+      iman.style.setProperty('--mgy', (((e.clientY - r.top) / r.height - .5) * 6 * fy).toFixed(1) + 'px'); }
+  };
   document.addEventListener('pointermove', e => {
-    const el = e.target.closest && e.target.closest('.card, .nino, .bt, .tj, .check, .stat');
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.pointerType === 'touch') return;
+    ultimoEv = e; if (!pendiente) { pendiente = true; requestAnimationFrame(procesar); }
   }, { passive: true });
+  document.addEventListener('pointerleave', () => { limpiar(tiltAnt, '--rx', '--ry'); limpiar(imanAnt, '--mgx', '--mgy'); tiltAnt = imanAnt = null; }, { passive: true });
 }
 
-/* ============================ IMÁN EN LOS BOTONES (ordenador) ============================ */
-if (matchMedia('(hover:hover)').matches && !QUIETO) {
-  document.addEventListener('pointermove', e => {
-    if (innerWidth < 900 || e.pointerType !== 'mouse') return;
-    const el = e.target.closest && e.target.closest('.btn, .scan');
-    if (!el || el.disabled) return;
-    const r = el.getBoundingClientRect();
-    const fx = Math.min(1, 140 / r.width), fy = Math.min(1, 50 / r.height);
-    el.style.setProperty('--mgx', (((e.clientX - r.left) / r.width - .5) * 8 * fx).toFixed(1) + 'px');
-    el.style.setProperty('--mgy', (((e.clientY - r.top) / r.height - .5) * 6 * fy).toFixed(1) + 'px');
-  }, { passive: true });
-  document.addEventListener('pointerout', e => {
-    const el = e.target.closest && e.target.closest('.btn, .scan');
-    if (el && !el.contains(e.relatedTarget)) { el.style.removeProperty('--mgx'); el.style.removeProperty('--mgy'); }
-  }, { passive: true });
-}
+/* ============================ PAUSAR LO QUE NO SE VE ============================ */
+// Con la ficha abierta, lo de detrás deja de animarse (así el cristal no se recalcula sin parar)
+new MutationObserver(() => document.body.classList.toggle('ficha-abierta', !!document.querySelector('.sheet:not(.cerrando)')))
+  .observe(document.body, { childList: true });
 
 /* ============================ ARRANQUE ============================ */
 (function inicio() {
