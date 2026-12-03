@@ -615,6 +615,32 @@
   @keyframes rellena{ 0%,15%{ width:0 } 70%{ width:100% } 80%,100%{ width:100%; opacity:0 } }
   @keyframes pulsa{ 0%,10%{ transform:translateY(6px); opacity:0 } 15%,70%{ transform:translateY(0) scale(.92); opacity:1 } 80%,100%{ opacity:0 } }
 
+
+  /* ======== papelera ======== */
+  .pap-resumen{ margin-top:14px; font-size:13px; font-weight:700; color:var(--gris); }
+  .pap-lista{ display:grid; gap:12px; margin-top:6px; }
+  .pap{ margin-top:6px; }
+  .pap-cab{ display:flex; align-items:center; gap:12px; }
+  .pap-tit{ flex:1; min-width:0; } .pap-tit b{ display:block; font-size:16px; } .pap-tit small{ font-size:12px; color:var(--gris); }
+  .pap-saldo{ font-size:22px; font-weight:800; color:var(--oro-osc); } .pap-saldo.neg{ color:var(--rojo); } .pap-saldo small{ font-size:11px; }
+  .pap-info{ font-size:12.5px; color:var(--gris); margin:8px 0 4px; }
+  .pap-det summary{ cursor:pointer; font-size:13px; font-weight:700; color:var(--azul); padding:6px 0; list-style:none; }
+  .pap-det summary::before{ content:'▸ '; display:inline-block; transition: transform .2s; }
+  .pap-det[open] summary::before{ transform:rotate(90deg); }
+  .pap-det[open] > :not(summary){ animation: aparece .35s backwards; }
+  .pap-acts{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .pap-acts .btn{ flex:1; min-width:150px; }
+  .btn-mantener.pequeno{ width:auto; flex:1; min-width:150px; padding:11px 14px; font-size:13px; }
+  .pap-aviso{ flex:1; font-size:12px; color:var(--gris); align-self:center; }
+  .pap-vacia{ text-align:center; padding:50px 20px; color:var(--gris); }
+  .pap-vacia .cubo{ font-size:64px; position:relative; display:inline-block; animation: flota 3s ease-in-out infinite; }
+  .pap-vacia .cubo span{ position:absolute; top:-6px; right:-14px; font-size:26px; animation: brilloCubo 2s ease-in-out infinite; }
+  @keyframes brilloCubo{ 0%,100%{ transform:scale(.7) rotate(0); opacity:.5 } 50%{ transform:scale(1.15) rotate(20deg); opacity:1 } }
+  .pap-vacia b{ display:block; font-size:17px; color:var(--azul-osc); margin-top:8px; } .pap-vacia small{ font-size:13px; }
+  @media (min-width: 900px){ .pap-lista{ grid-template-columns:repeat(auto-fill, minmax(420px,1fr)); align-items:start; } }
+  /* barra de 6 pestañas en móvil */
+  @media (max-width: 899px){ .nav button{ font-size:10px; padding-left:0; padding-right:0; } .nav button i{ font-size:19px; } }
+
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--i,0) * 75ms); }
   @keyframes aparece{ from{ opacity:0; transform:translateY(20px) scale(.96) } to{ opacity:1; transform:none } }
@@ -1120,9 +1146,9 @@ async function recargar() { setEstado(await api('estado')); if (S.abierto) pinta
 
 let ANIM = true;
 const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
-const TABS = ['ninos', 'sueldo', 'resumen', 'tarjetas', 'ayuda'];
-const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], tarjetas: ['💳', 'Tarjetas'], ayuda: ['❓', 'Ayuda'] };
-const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas, ayuda: tabAyuda })[k]();
+const TABS = ['ninos', 'sueldo', 'resumen', 'tarjetas', 'papelera', 'ayuda'];
+const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'] };
+const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda })[k]();
 function pintarPanel(anim = true) {
   document.body.classList.add('panel');
   ANIM = anim && !QUIETO;
@@ -1148,6 +1174,7 @@ function despuesDeTab() {
     document.querySelectorAll('#tab .mini-barra > div').forEach((b, i) => setTimeout(() => b.style.width = b.dataset.w + '%', 300 + i * 40));
   }
   if (S.tab === 'ayuda') guardar('vioAyuda', true);
+  if (S.tab === 'papelera') cargarPapelera();
 }
 function saludoHora() {
   const h = new Date().getHours();
@@ -1384,7 +1411,7 @@ const AYUDA = [
     { ic: '🔊', t: 'Sonido', d: 'El botón 🔊 / 🔇 de arriba quita o pone los sonidos. Cada móvil recuerda lo que elijas.' },
   ]},
   { s: '🧭 Moverse por el panel', items: [
-    { ic: '👆', t: 'Las pestañas de abajo', d: '<b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar el día, <b>📊 Resumen</b> para ver la semana, <b>💳 Tarjetas</b> para los niños y las tarjetas, y <b>❓ Ayuda</b>, que es esta página.' },
+    { ic: '👆', t: 'Las pestañas de abajo', d: '<b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar el día, <b>📊 Resumen</b> para ver la semana, <b>💳 Tarjetas</b> para los niños y las tarjetas, <b>🗑️ Papelera</b> para lo que se ha limpiado y <b>❓ Ayuda</b>, que es esta página.' },
     { ic: '🫧', t: 'Arrastrar la barra', d: 'Pon el dedo sobre la pastilla de la pestaña elegida y deslízalo por la barra: la lupa te sigue y al soltar cambia de pestaña.', demo: 'drag' },
     { ic: '↔️', t: 'Deslizar la pantalla', d: 'Desliza el dedo a la izquierda o a la derecha en cualquier parte para pasar a la pestaña de al lado.', demo: 'swipe' },
     { ic: '🔄', t: 'Tirar para actualizar', d: 'Arriba del todo, arrastra hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', demo: 'pull' },
@@ -1402,7 +1429,7 @@ const AYUDA = [
     { ic: '🎁', t: 'Premio especial', d: 'En la Tienda: un premio puntual con el precio que decidáis en el momento. Escribe el premio, la cantidad y pulsa <b>Cobrar</b>.' },
     { ic: '✏️', t: 'Más', d: '<b>Meter en el Bote Común</b>: el niño pasa monedas de su cuenta al bote del grupo. <b>Movimiento libre</b>: para lo que no está en la lista (número positivo suma, negativo resta).', demo: 'bote' },
     { ic: '↩️', t: 'Deshacer el último', d: '¿Te has equivocado? Abajo, en los movimientos del niño, pulsa <b>Deshacer el último</b> y se borra lo último que le apuntaste.', demo: 'deshacer' },
-    { ic: '🧹', t: 'Empezar de cero', d: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén pulsado</b> el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>; y siempre queda copia en la pestaña <b>Papelera</b> de la hoja.', demo: 'mantener' },
+    { ic: '🧹', t: 'Empezar de cero', d: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén pulsado</b> el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>, y todo queda guardado en la pestaña <b>🗑️ Papelera</b>.', demo: 'mantener' },
     { ic: '🏷️', t: 'Cambiar nombre', d: 'En la ficha, debajo del nombre, pulsa <b>✏️ Cambiar nombre</b>, escríbelo y pulsa ✓. Solo el nombre, sin apellidos.' },
     { ic: '⬇️', t: 'Cerrar la ficha', d: 'Pulsa ✕, desliza la cabecera hacia abajo o, en el ordenador, pulsa Esc o haz clic fuera.', demo: 'close' },
   ]},
@@ -1415,10 +1442,11 @@ const AYUDA = [
     { ic: '➕', t: 'Añadir niño', d: 'En <b>Tarjetas</b> escribe el nombre y pulsa Añadir. Se le crea su código secreto.' },
     { ic: '📲', t: 'Grabar una tarjeta', d: '<b>Android</b>: pulsa 📶 Grabar tarjeta y acerca una tarjeta en blanco. <b>iPhone</b>: pulsa 📋 Copiar enlace y grábalo con la app NFC Tools (Escribir → URL).' },
     { ic: '👀', t: 'Ver', d: 'Abre la página que ven los padres al pasar la tarjeta de ese niño.' },
+    { ic: '🗑️', t: 'Papelera', d: 'Pestaña debajo de Tarjetas. Salen todas las limpiezas con su fecha y lo que tenía el niño. <b>↩️ Devolver</b> se lo vuelve a poner; <b>🔥 Mantén para borrar</b> lo elimina para siempre.' },
     { ic: '🔄', t: 'Tarjeta perdida', d: 'Crea un código nuevo: la tarjeta vieja deja de funcionar y hay que grabar otra. Las Lluvimonedas del niño no se pierden.' },
   ]},
   { s: '⌨️ Trucos del ordenador', items: [
-    { ic: '⌨️', t: 'Atajos de teclado', d: '<b>1–5</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
+    { ic: '⌨️', t: 'Atajos de teclado', d: '<b>1–6</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
     { ic: '📱', t: 'Instalar como app', d: 'En iPhone: Compartir → <b>Añadir a pantalla de inicio</b>. En Android: menú ⋮ → <b>Instalar app</b>. Queda con su icono de la Lluvimoneda.' },
   ]},
 ];
@@ -1433,7 +1461,7 @@ function demoHTML(k) {
     case 'sueldo':   return `<div class="demo-zona"><button class="btn g demo-bt" style="padding:13px 18px" onclick="demoAccion(this,'sueldo')">💧 Pagar sueldo de hoy</button>${pruebalo}</div>`;
     case 'mantener': return `<div class="demo-anim d-mantener"><div class="bm"><span></span><b>🧹 Mantén pulsado</b></div><span class="dedo">👆</span></div>`;
     case 'pin':      return `<div class="demo-anim d-pin">${'<i></i>'.repeat(8)}</div>`;
-    case 'drag':     return `<div class="demo-anim d-drag"><div class="barrita"><span class="lupa"></span><em>👧</em><em>💧</em><em>📊</em><em>💳</em><em>❓</em></div><span class="dedo">👆</span></div>`;
+    case 'drag':     return `<div class="demo-anim d-drag"><div class="barrita"><span class="lupa"></span><em>👧</em><em>💧</em><em>📊</em><em>💳</em><em>🗑️</em><em>❓</em></div><span class="dedo">👆</span></div>`;
     case 'swipe':    return `<div class="demo-anim d-swipe"><div class="pantallas"><div>👧</div><div>💧</div><div>📊</div></div><span class="dedo">👆</span></div>`;
     case 'pull':     return `<div class="demo-anim d-pull"><div class="movil"><img src="${LOGO}" alt=""><div class="lineas"><i></i><i></i><i></i></div></div><span class="dedo">👆</span></div>`;
     case 'close':    return `<div class="demo-anim d-close"><div class="movil"><div class="hoja"><span></span></div></div><span class="dedo">👆</span></div>`;
@@ -1478,6 +1506,65 @@ function filtrarAyuda(q) {
     sec.classList.toggle('hidden', !visibles); hay += visibles;
   });
   document.getElementById('ayudaVacia').classList.toggle('hidden', hay > 0);
+}
+
+
+/* ============================ PAPELERA ============================ */
+let PAPELERA = null, PAP_CARGANDO = false;
+async function cargarPapelera() {
+  if (PAP_CARGANDO) return; PAP_CARGANDO = true;
+  try { PAPELERA = (await api('papelera')).limpiezas; } catch (e) { toast(e.message, 'r'); }
+  PAP_CARGANDO = false;
+  if (S.tab === 'papelera' && !S.abierto) { const tab = document.getElementById('tab'); if (tab) { ANIM = !QUIETO; tab.innerHTML = tabPapelera(); montarPapelera(); } }
+}
+function fechaLarga(iso) { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + hora(iso); }
+function tabPapelera() {
+  const cab = `<div class="titulo ${A(0)}">🗑️ Papelera</div>
+    <div class="sub">Aquí se guarda todo lo que se borra con <b>🧹 Empezar de cero</b>. Puedes devolvérselo al niño o borrarlo para siempre.</div>`;
+  if (!PAPELERA) return cab + `<div class="esq" style="height:120px;border-radius:22px;margin-top:16px"></div><div class="esq" style="height:120px;border-radius:22px;margin-top:12px;animation-delay:.15s"></div>`;
+  if (!PAPELERA.length) return cab + `<div class="pap-vacia ${A(1)}"><div class="cubo">🗑️<span>✨</span></div><b>La papelera está vacía</b><small>Cuando limpies a un niño, lo borrado aparecerá aquí.</small></div>`;
+  const total = PAPELERA.reduce((a, g) => a + g.cantidad, 0);
+  return cab + `<div class="pap-resumen ${A(1)}">${PAPELERA.length} ${PAPELERA.length === 1 ? 'limpieza' : 'limpiezas'} · ${total} movimientos guardados</div>
+    <div class="pap-lista">${PAPELERA.map((g, i) => {
+      const n = S.estado.ninos.find(x => x.id === g.id); const idx = S.estado.ninos.indexOf(n);
+      return `<div class="card pap ${A(i + 2)}" data-l="${esc(g.limpieza)}">
+        <div class="pap-cab">${n ? avatar(n, idx) : '<div class="av" style="background:#9AA6C0">?</div>'}<div class="pap-tit"><b>${esc(g.nombre)}</b><small>Limpiado el ${esc(fechaLarga(g.borrado))}</small></div>
+          <div class="pap-saldo ${g.total < 0 ? 'neg' : ''}">${g.total} <small>LM</small></div></div>
+        <div class="pap-info">${g.cantidad} movimientos · tenía ${g.total} LM</div>
+        <details class="pap-det"><summary>Ver movimientos</summary>${listaMovs(g.movimientos, true, false)}${g.cantidad > g.movimientos.length ? `<div class="vacio">…y ${g.cantidad - g.movimientos.length} más</div>` : ''}</details>
+        <div class="pap-acts">
+          ${g.existe ? `<button class="btn g" onclick="recuperarDePapelera(event,'${esc(g.limpieza)}','${esc(g.id)}')">↩️ Devolver a ${esc(g.nombre)}</button>` : '<span class="pap-aviso">Este niño ya no está en la lista</span>'}
+          <button class="btn-mantener pequeno" data-vaciar="${esc(g.limpieza)}"><span class="relleno"></span><span class="txt">🔥 Mantén para borrar</span></button>
+        </div></div>`;
+    }).join('')}</div>`;
+}
+function montarPapelera() {
+  document.querySelectorAll('[data-vaciar]').forEach(b => montarMantener(b, () => vaciarPapelera(b.dataset.vaciar)));
+}
+async function recuperarDePapelera(ev, limpieza, id) {
+  const g = (PAPELERA || []).find(x => x.limpieza === limpieza); if (!g) return;
+  const n = S.estado.ninos.find(x => x.id === id);
+  if (n && n.saldo !== 0 && !confirm(`${n.nombre} ya tiene ${n.saldo} LM ahora. Se le sumará lo recuperado (${g.total} LM). ¿Seguir?`)) return;
+  const card = document.querySelector(`.pap[data-l="${limpieza}"]`);
+  sonar('abrir');
+  if (card && !QUIETO) { card.style.transition = 'transform .45s cubic-bezier(.5,-0.4,.7,1), opacity .45s'; card.style.transform = 'translateY(-30px) scale(.9)'; card.style.opacity = '.3'; }
+  try {
+    const r = await api('recuperar', { id, limpieza });
+    setEstado(r.estado); sonar('moneda'); confeti(50);
+    toast(`↩️ ${r.recuperados} movimientos devueltos a ${g.nombre}`, 'g');
+    PAPELERA = null; cargarPapelera();
+  } catch (e) { sonar('error'); toast(e.message, 'r'); if (card) { card.style.transform = ''; card.style.opacity = ''; } }
+}
+async function vaciarPapelera(limpieza) {
+  const g = (PAPELERA || []).find(x => x.limpieza === limpieza); if (!g) return;
+  if (!confirm(`🔥 ¿Borrar PARA SIEMPRE los ${g.cantidad} movimientos de ${g.nombre}?\n\nEsto ya no se puede deshacer.`)) return;
+  const card = document.querySelector(`.pap[data-l="${limpieza}"]`);
+  sonar('deshacer'); setTimeout(() => sonar('vuela'), 100);
+  if (card) { const [x, y] = centro(card); chispas(x, y, 30, ['#FF8A3D', '#EF4B4B', '#FFC93C', '#6B7590']); if (!QUIETO) { card.style.transition = 'transform .5s ease-in, opacity .5s, filter .5s'; card.style.transform = 'scale(.6) rotate(-6deg)'; card.style.opacity = '0'; card.style.filter = 'blur(6px)'; } }
+  try {
+    PAPELERA = (await api('vaciar', { limpieza })).limpiezas;
+    setTimeout(() => { toast('🔥 Borrado para siempre', 'o'); if (S.tab === 'papelera') { ANIM = false; document.getElementById('tab').innerHTML = tabPapelera(); montarPapelera(); } }, QUIETO ? 0 : 480);
+  } catch (e) { sonar('error'); toast(e.message, 'r'); PAPELERA = null; cargarPapelera(); }
 }
 
 /* ============================ FICHA DEL NIÑO ============================ */
@@ -1661,7 +1748,7 @@ async function limpiarNino() {
   const mio = ++seq;
   try {
     const r = await api('limpiar', { id: n.id });
-    LIMPIADO[n.id] = true;
+    LIMPIADO[n.id] = true; PAPELERA = null;
     setTimeout(() => { aplicar(r, mio); sonar('ok'); toast(`🧹 ${n.nombre} empieza de cero (${r.limpiados} movimientos a la Papelera)`, 'g'); }, QUIETO ? 0 : 500);
   } catch (e) { sonar('error'); toast(e.message, 'r'); await recargar(); if (S.abierto) { movsAbierto = (await api('historial', { id: S.abierto })).movimientos; pintarNino(); } }
 }
@@ -1671,7 +1758,7 @@ async function recuperarNino() {
   const mio = ++seq;
   try {
     const r = await api('recuperar', { id: n.id });
-    delete LIMPIADO[n.id];
+    delete LIMPIADO[n.id]; PAPELERA = null;
     aplicar(r, mio); sonar('moneda'); confeti(40);
     toast(`↩️ Recuperados ${r.recuperados} movimientos de ${n.nombre}`, 'g');
   } catch (e) { sonar('error'); toast(e.message, 'r'); }
@@ -1814,8 +1901,10 @@ function demoApi(action, d) {
     case 'estado': return { centro: 'Centro Lluvia', sueldoDiario: 4, bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
       ninos: DB.ninos.map(n => ({ ...n, saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) };
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
-    case 'limpiar': { const fuera = DB.movs.filter(m => m.id === d.id); if (!fuera.length) throw new Error('No tiene nada que limpiar'); DB.papelera = (DB.papelera || []).concat([{ id: d.id, movs: fuera }]); DB.movs = DB.movs.filter(m => m.id !== d.id); return { limpiados: fuera.length, estado: demoApi('estado', {}), movimientos: [] }; }
-    case 'recuperar': { const pap = DB.papelera || []; let j = -1; for (let i = pap.length - 1; i >= 0; i--) if (pap[i].id === d.id) { j = i; break; } if (j < 0) throw new Error('No hay nada que recuperar'); const v = pap.splice(j, 1)[0]; DB.movs = DB.movs.concat(v.movs); return { recuperados: v.movs.length, estado: demoApi('estado', {}), movimientos: propios(d.id).slice(0, 60) }; }
+    case 'limpiar': { const fuera = DB.movs.filter(m => m.id === d.id); if (!fuera.length) throw new Error('No tiene nada que limpiar'); DB.papelera = (DB.papelera || []).concat([{ id: d.id, movs: fuera, lid: 'L' + Math.random().toString(36).slice(2, 8), borrado: new Date().toISOString() }]); DB.movs = DB.movs.filter(m => m.id !== d.id); return { limpiados: fuera.length, estado: demoApi('estado', {}), movimientos: [] }; }
+    case 'papelera': return { limpiezas: (DB.papelera || []).slice().reverse().map(g => ({ limpieza: g.lid, id: g.id, nombre: (DB.ninos.find(n => n.id === g.id) || {}).nombre || '?', existe: true, borrado: g.borrado, total: g.movs.reduce((a, m) => a + m.importe, 0), cantidad: g.movs.length, movimientos: g.movs.slice().sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 40) })) };
+    case 'vaciar': { const pap = DB.papelera || []; const j = pap.findIndex(g => g.lid === d.limpieza); if (j < 0) throw new Error('No encuentro eso'); pap.splice(j, 1); return demoBase('papelera', {}); }
+    case 'recuperar': { const pap = DB.papelera || []; let j = -1; for (let i = pap.length - 1; i >= 0; i--) if (pap[i].id === d.id && (!d.limpieza || pap[i].lid === d.limpieza)) { j = i; break; } if (j < 0) throw new Error('No hay nada que recuperar'); const v = pap.splice(j, 1)[0]; DB.movs = DB.movs.concat(v.movs); return { recuperados: v.movs.length, estado: demoApi('estado', {}), movimientos: propios(d.id).slice(0, 60) }; }
     case 'catalogo': { if (d.op === 'add') DB.cat.push({ tipo: 'salida', concepto: d.concepto, importe: -Math.abs(d.importe), emoji: d.emoji || '🚌' }); else { const i = DB.cat.findIndex(c => c.tipo === 'salida' && c.concepto === d.concepto); if (i >= 0) DB.cat.splice(i, 1); } return demoApi('estado', {}); }
     case 'movimiento': { let imp = d.importe; const a = saldo(d.id); let aviso = '';
       if (d.tipo === 'multa' && /^incidencia/i.test(d.concepto)) { imp = -DB.movs.filter(m => m.id === d.id && m.tipo === 'sueldo' && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0); aviso = 'Sin sueldo toda la semana'; }
@@ -1863,7 +1952,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (S.abierto) return;
-  if (['1', '2', '3', '4', '5'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
+  if (['1', '2', '3', '4', '5', '6'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
   if (e.key === '?') { cambiarTab('ayuda'); return; }
   if (e.key === '/') { e.preventDefault(); if (S.tab !== 'ninos') cambiarTab('ninos'); setTimeout(() => document.querySelector('.buscar')?.focus(), 60); }
 });

@@ -164,7 +164,9 @@ function manejar_(d) {
     case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
     case 'catalogo':   return conLock_(() => { catalogo_(d); invalidar_(); return estado_(); });
     case 'limpiar':    return conLock_(() => tras_(limpiar_(d.id), d.id));
-    case 'recuperar':  return conLock_(() => tras_(recuperar_(d.id), d.id));
+    case 'recuperar':  return conLock_(() => tras_(recuperar_(d.id, d.limpieza), d.id));
+    case 'papelera':   return papelera_();
+    case 'vaciar':     return conLock_(() => { vaciar_(d.limpieza); invalidar_(); return papelera_(); });
   }
   throw new Error('Acción desconocida');
 }
@@ -473,12 +475,12 @@ function limpiar_(id) {
   return { limpiados: fuera.length, limpieza: lid };
 }
 // Devuelve a Movimientos lo último que se limpió de ese niño
-function recuperar_(id) {
+function recuperar_(id, limpieza) {
   const n = buscarNino_(id);
   const pap = hoja_(HOJA_PAPELERA);
   if (!pap) throw new Error('No hay nada que recuperar');
   const filas = pap.getDataRange().getValues().slice(1).filter(f => f[1] !== '');
-  const deEse = filas.filter(f => String(f[1]) === String(id));
+  const deEse = filas.filter(f => String(f[1]) === String(id) && (!limpieza || String(f[9]) === String(limpieza)));
   if (!deEse.length) throw new Error('No hay nada que recuperar de ' + n.nombre);
   const lid = String(deEse[deEse.length - 1][9]);
   const volver = deEse.filter(f => String(f[9]) === lid).map(f => f.slice(0, 8));
@@ -491,6 +493,36 @@ function recuperar_(id) {
   reescribir_(pap, filas.filter(f => String(f[9]) !== lid).map(f => f.slice(0, 10)), 10);
   return { recuperados: volver.length };
 }
+// Lista de limpiezas guardadas en la Papelera, de la más nueva a la más vieja
+function papelera_() {
+  return conCache_('papelera', () => {
+    const pap = hoja_(HOJA_PAPELERA);
+    if (!pap) return { limpiezas: [] };
+    const nombres = {}; ninos_().forEach(n => nombres[n.id] = n.nombre);
+    const grupos = {};
+    pap.getDataRange().getValues().slice(1).filter(f => f[1] !== '').forEach(f => {
+      const lid = String(f[9]);
+      if (!grupos[lid]) grupos[lid] = { limpieza: lid, id: String(f[1]), nombre: nombres[String(f[1])] || String(f[2]), existe: !!nombres[String(f[1])], borrado: f[8] instanceof Date ? f[8].toISOString() : String(f[8]), total: 0, movimientos: [] };
+      const g = grupos[lid];
+      g.total += Number(f[6]) || 0;
+      g.movimientos.push({ fecha: f[0] instanceof Date ? f[0].toISOString() : String(f[0]), tipo: String(f[3]), concepto: String(f[4]), emoji: String(f[5]), importe: Number(f[6]) || 0 });
+    });
+    const lista = Object.keys(grupos).map(k => grupos[k]);
+    lista.forEach(g => { g.cantidad = g.movimientos.length; g.movimientos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)); g.movimientos = g.movimientos.slice(0, 40); });
+    lista.sort((a, b) => new Date(b.borrado) - new Date(a.borrado));
+    return { limpiezas: lista };
+  });
+}
+// Borra para siempre una limpieza de la Papelera
+function vaciar_(limpieza) {
+  const pap = hoja_(HOJA_PAPELERA);
+  if (!pap || !limpieza) throw new Error('No encuentro eso en la Papelera');
+  const filas = pap.getDataRange().getValues().slice(1).filter(f => f[1] !== '');
+  const quedan = filas.filter(f => String(f[9]) !== String(limpieza));
+  if (quedan.length === filas.length) throw new Error('No encuentro eso en la Papelera');
+  reescribir_(pap, quedan.map(f => f.slice(0, 10)), 10);
+}
+
 function reescribir_(sh, filas, cols) {
   cols = cols || 8;
   const ultima = sh.getLastRow();
