@@ -108,7 +108,7 @@
   .buscar{ width:100%; margin-top:14px; padding:12px 16px; border-radius:14px; border:2px solid #DCE5F3; font-size:15px; background:#fff; }
 
   .nav{ position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex; justify-content:center; box-shadow:0 -4px 18px rgba(30,70,140,.1); padding-bottom:env(safe-area-inset-bottom); z-index:30; }
-  .nav button{ flex:1; max-width:140px; background:none; padding:9px 4px 10px; font-size:11px; font-weight:700; color:var(--gris); display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .nav button{ flex:1; max-width:120px; background:none; padding:9px 4px 10px; font-size:11px; font-weight:700; color:var(--gris); display:flex; flex-direction:column; align-items:center; gap:2px; }
   .nav button i{ font-style:normal; font-size:21px; }
   .nav button.on{ color:var(--azul); }
 
@@ -486,6 +486,100 @@
   @media (min-width: 900px){
     .buscar::placeholder{ color:#9AA6C0; }
   }
+
+
+  /* ======== panel: saludo, resumen rápido, sueldo, resumen ======== */
+  .saludo-panel{ margin-top:16px; font-size:20px; font-weight:800; color:var(--azul-osc); display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .saludo-panel small{ font-size:12.5px; font-weight:600; color:var(--gris); text-transform:capitalize; }
+  .saludo-panel .mano{ display:inline-block; transform-origin:70% 80%; animation: saluda 2.2s ease-in-out 0.4s 2; }
+  @keyframes saluda{ 0%,60%,100%{ transform:rotate(0) } 10%,30%{ transform:rotate(16deg) } 20%,40%{ transform:rotate(-8deg) } 50%{ transform:rotate(10deg) } }
+  .aviso-ayuda{ width:100%; margin-top:12px; display:flex; align-items:center; gap:12px; text-align:left; background:linear-gradient(135deg,#FFF5D6,#FFE7A3); color:#6b4300; padding:12px 14px; border-radius:16px; font-size:13px; line-height:1.35; box-shadow:0 3px 12px rgba(201,143,18,.18); }
+  .aviso-ayuda span{ font-size:26px; animation: flota 2.5s ease-in-out infinite; } .aviso-ayuda b{ display:block; font-size:14px; } .aviso-ayuda div{ flex:1; } .aviso-ayuda i{ font-style:normal; font-size:24px; font-weight:800; }
+  .rapido{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+  .rapido > div{ background:#fff; border-radius:16px; padding:11px 10px; box-shadow:0 3px 12px rgba(30,70,140,.07); text-align:center; }
+  .rapido b{ display:block; font-size:19px; font-weight:800; color:var(--azul-osc); line-height:1.15; font-variant-numeric:tabular-nums; }
+  .rapido small{ font-size:11px; font-weight:600; color:var(--gris); }
+  html.apple .rapido > div, html.apple .aviso-ayuda{ background:rgba(255,255,255,.17) !important; -webkit-backdrop-filter:blur(14px) saturate(210%); backdrop-filter:blur(14px) saturate(210%); border:1px solid rgba(255,255,255,.62); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), 0 10px 30px rgba(31,60,120,.12); }
+  html.apple .aviso-ayuda{ background:rgba(255,214,90,.3) !important; }
+  .check input{ appearance:none; -webkit-appearance:none; width:26px; height:26px; border-radius:9px; border:2px solid #C9D3E6; background:#fff; display:grid; place-content:center; transition: background .2s, border-color .2s, transform .15s; flex-shrink:0; }
+  .check input::after{ content:'✓'; color:#fff; font-weight:800; font-size:15px; transform:scale(0); transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
+  .check input:checked{ background:var(--verde); border-color:var(--verde); }
+  .check input:checked::after{ transform:scale(1); }
+  .check input:disabled{ background:#EEF2F8; border-color:#E0E6F0; }
+  .check input:active{ transform:scale(.88); }
+  .marcados{ font-size:13px; color:var(--gris); font-weight:600; margin-left:auto; }
+  .marcados b{ display:inline-block; color:var(--verde); font-size:16px; }
+  .marcados b.pop{ animation: pop2 .45s cubic-bezier(.3,1.7,.5,1); }
+  .mini-barra{ height:5px; border-radius:999px; background:#EEF3FB; margin-top:5px; overflow:hidden; max-width:160px; }
+  .mini-barra > div{ height:100%; border-radius:999px; background:linear-gradient(90deg,var(--oro),var(--oro-osc)); transition: width 1s cubic-bezier(.2,.9,.3,1); }
+  @media (min-width: 900px){ .saludo-panel{ font-size:24px; margin-top:22px; } .rapido{ grid-template-columns:repeat(3, minmax(0,220px)); } .rapido b{ font-size:22px; } .aviso-ayuda{ max-width:520px; } }
+
+  /* ======== AYUDA ======== */
+  .buscar-ayuda{ margin-top:14px; }
+  .ay-tit{ font-size:15px; font-weight:800; color:var(--azul-osc); margin:22px 0 2px; }
+  .ay-grid{ display:grid; gap:10px; }
+  .ay-item{ margin-top:10px; }
+  .ay-cab{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .ay-cab b{ font-size:15px; font-weight:800; }
+  .ay-ic{ width:38px; height:38px; border-radius:12px; background:var(--cielo-cl); display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .ay-item p{ font-size:13.2px; line-height:1.5; color:#3a4560; }
+  .ay-item:hover .ay-ic{ animation: saltito .5s cubic-bezier(.3,1.8,.5,1); }
+  @keyframes saltito{ 50%{ transform:translateY(-5px) rotate(-8deg) scale(1.1) } }
+  .ay-pie{ display:flex; gap:12px; align-items:center; margin-top:24px; font-size:12.5px; color:var(--gris); line-height:1.45; }
+  .ay-pie img{ width:44px; height:44px; animation: flota 3s ease-in-out infinite; }
+  .ay-sec.hidden{ display:none; }
+  @media (min-width: 900px){ .ay-grid{ grid-template-columns:repeat(auto-fill, minmax(330px,1fr)); } .ay-item{ margin-top:0; } .ay-tit{ margin:26px 0 12px; } .buscar-ayuda{ max-width:560px; } }
+  html.apple .ay-ic{ background:rgba(255,255,255,.4); box-shadow: inset 0 1px 0 #fff; }
+
+  /* demos que se pueden tocar */
+  .demo-zona{ margin-top:12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#F5F8FD; border-radius:14px; padding:10px 12px; position:relative; }
+  html.apple .demo-zona{ background:rgba(255,255,255,.25); }
+  .demo-saldo{ background:linear-gradient(165deg,#5CC2FF,#1E63C9); color:#fff; border-radius:12px; padding:6px 12px; text-align:center; min-width:64px; }
+  .demo-saldo b{ display:block; font-size:22px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; }
+  .demo-saldo small{ font-size:10px; font-weight:700; opacity:.85; }
+  .demo-saldo.sube{ animation: subeS .7s cubic-bezier(.3,1.7,.5,1); } .demo-saldo.baja{ animation: bajaS .55s; }
+  .demo-bt{ min-height:46px; flex:1; max-width:250px; }
+  .pruebalo{ font-size:11.5px; font-weight:700; color:var(--azul); animation: tocame 1.4s ease-in-out infinite; }
+  .pruebalo.hecho{ animation:none; opacity:.4; }
+  @keyframes tocame{ 0%,100%{ transform:translateX(0) } 50%{ transform:translateX(-5px) } }
+
+  /* demos animadas de gestos */
+  .demo-anim{ margin-top:12px; height:86px; border-radius:14px; background:#F5F8FD; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  html.apple .demo-anim{ background:rgba(255,255,255,.25); }
+  .dedo{ position:absolute; font-size:26px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.2)); }
+  .d-pin{ gap:8px; } .d-pin i{ width:12px; height:12px; border-radius:50%; background:#D6DFEE; animation: punto 3.2s infinite; }
+  .d-pin i:nth-child(1){ animation-delay:0s } .d-pin i:nth-child(2){ animation-delay:.25s } .d-pin i:nth-child(3){ animation-delay:.5s } .d-pin i:nth-child(4){ animation-delay:.75s }
+  .d-pin i:nth-child(5){ animation-delay:1s } .d-pin i:nth-child(6){ animation-delay:1.25s } .d-pin i:nth-child(7){ animation-delay:1.5s } .d-pin i:nth-child(8){ animation-delay:1.75s }
+  @keyframes punto{ 0%,5%{ background:#D6DFEE; transform:scale(1) } 10%,80%{ background:var(--oro); transform:scale(1.25) } 90%,100%{ background:#D6DFEE; transform:scale(1) } }
+  .d-drag .barrita{ position:relative; display:flex; gap:0; background:#fff; border-radius:20px; padding:4px; box-shadow:0 3px 10px rgba(30,70,140,.12); }
+  .d-drag em{ font-style:normal; width:40px; text-align:center; font-size:17px; position:relative; z-index:1; line-height:30px; }
+  .d-drag .lupa{ position:absolute; top:3px; left:4px; width:40px; height:32px; border-radius:16px; background:rgba(92,194,255,.25); border:1px solid rgba(92,194,255,.6); animation: lupa 3.4s cubic-bezier(.5,0,.3,1) infinite; }
+  .d-drag .dedo{ top:44px; left:50%; margin-left:-92px; animation: dedoDrag 3.4s cubic-bezier(.5,0,.3,1) infinite; }
+  @keyframes lupa{ 0%,15%{ transform:translateX(0) scale(1) } 25%{ transform:translateX(0) scale(1.15,1.2) } 65%{ transform:translateX(120px) scale(1.15,1.2) } 75%,100%{ transform:translateX(120px) scale(1) } }
+  @keyframes dedoDrag{ 0%,15%{ transform:translateX(0); opacity:.9 } 65%{ transform:translateX(120px) } 75%{ transform:translateX(120px); opacity:.9 } 90%,100%{ transform:translateX(120px); opacity:0 } }
+  .d-swipe .pantallas{ display:flex; width:180px; overflow:hidden; border-radius:10px; background:#fff; box-shadow:0 3px 10px rgba(30,70,140,.12); }
+  .d-swipe .pantallas div{ flex:0 0 60px; height:60px; display:flex; align-items:center; justify-content:center; font-size:22px; animation: pantallas 3.6s ease-in-out infinite; }
+  .d-swipe .dedo{ bottom:4px; animation: dedoSwipe 3.6s ease-in-out infinite; }
+  @keyframes pantallas{ 0%,25%{ transform:translateX(60px) } 45%,70%{ transform:translateX(0) } 90%,100%{ transform:translateX(-60px) } }
+  @keyframes dedoSwipe{ 0%,10%{ transform:translateX(60px); opacity:0 } 15%{ opacity:1 } 40%{ transform:translateX(-50px); opacity:1 } 45%,100%{ opacity:0; transform:translateX(-50px) } }
+  .d-pull .movil, .d-close .movil{ width:64px; height:78px; border-radius:12px; background:#fff; border:2px solid #D6DFEE; position:relative; overflow:hidden; margin-top:6px; }
+  .d-pull img{ position:absolute; left:50%; top:-24px; width:22px; height:22px; margin-left:-11px; animation: tirarDemo 3s ease-in-out infinite; }
+  .d-pull .lineas{ position:absolute; left:8px; right:8px; top:12px; display:grid; gap:6px; animation: lineasDemo 3s ease-in-out infinite; }
+  .d-pull .lineas i, .d-close .hoja span{ display:block; height:7px; border-radius:4px; background:#E3EAF6; }
+  .d-pull .dedo{ top:6px; animation: dedoPull 3s ease-in-out infinite; }
+  @keyframes tirarDemo{ 0%,15%{ transform:translateY(0) rotate(0) } 50%{ transform:translateY(34px) rotate(360deg) } 70%{ transform:translateY(34px) rotate(720deg) } 85%,100%{ transform:translateY(0) rotate(720deg) } }
+  @keyframes lineasDemo{ 0%,15%{ transform:translateY(0) } 50%,70%{ transform:translateY(22px) } 85%,100%{ transform:translateY(0) } }
+  @keyframes dedoPull{ 0%,10%{ transform:translateY(0); opacity:0 } 15%{ opacity:1 } 50%{ transform:translateY(40px); opacity:1 } 60%,100%{ transform:translateY(40px); opacity:0 } }
+  .d-close .hoja{ position:absolute; inset:10px 0 0 0; background:linear-gradient(180deg,#5CC2FF 0 18px,#fff 18px); border-radius:10px 10px 0 0; padding:26px 8px 0; display:grid; gap:6px; align-content:start; animation: hojaDemo 3s ease-in infinite; }
+  .d-close .dedo{ top:10px; animation: dedoClose 3s ease-in infinite; }
+  @keyframes hojaDemo{ 0%,20%{ transform:translateY(0); opacity:1 } 60%{ transform:translateY(80px); opacity:0 } 61%{ transform:translateY(0); opacity:0 } 80%,100%{ opacity:1 } }
+  @keyframes dedoClose{ 0%,15%{ transform:translateY(0); opacity:0 } 20%{ opacity:1 } 60%{ transform:translateY(48px); opacity:1 } 70%,100%{ opacity:0; transform:translateY(48px) } }
+  .d-scan{ gap:0; } .d-scan .movil-e{ font-size:40px; } .d-scan .tarjeta-e{ font-size:32px; animation: tarjetaDemo 2.8s ease-in-out infinite; }
+  .d-scan .ondas-e{ width:30px; height:30px; border-radius:50%; border:3px solid var(--cielo); animation: onda 1.4s ease-out infinite; }
+  @keyframes tarjetaDemo{ 0%,10%{ transform:translateX(40px) rotate(10deg) } 45%,70%{ transform:translateX(-18px) rotate(-6deg) } 90%,100%{ transform:translateX(40px) rotate(10deg) } }
+  .d-teclas{ gap:6px; flex-wrap:wrap; padding:0 10px; }
+  .d-teclas kbd{ font-family:inherit; font-size:12px; font-weight:700; background:#fff; border:1px solid #D6DFEE; border-bottom-width:3px; border-radius:7px; padding:4px 8px; color:var(--azul-osc); animation: tecla 3.6s infinite; animation-delay:calc(var(--i) * .35s); }
+  @keyframes tecla{ 0%,8%{ transform:translateY(0); border-bottom-width:3px; background:#fff } 4%{ transform:translateY(2px); border-bottom-width:1px; background:var(--cielo-cl) } }
 
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--i,0) * 75ms); }
@@ -992,9 +1086,9 @@ async function recargar() { setEstado(await api('estado')); if (S.abierto) pinta
 
 let ANIM = true;
 const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
-const TABS = ['ninos', 'sueldo', 'resumen', 'tarjetas'];
-const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], tarjetas: ['💳', 'Tarjetas'] };
-const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas })[k]();
+const TABS = ['ninos', 'sueldo', 'resumen', 'tarjetas', 'ayuda'];
+const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], tarjetas: ['💳', 'Tarjetas'], ayuda: ['❓', 'Ayuda'] };
+const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas, ayuda: tabAyuda })[k]();
 function pintarPanel(anim = true) {
   document.body.classList.add('panel');
   ANIM = anim && !QUIETO;
@@ -1012,6 +1106,18 @@ function pintarPanel(anim = true) {
 function despuesDeTab() {
   const barra = document.querySelector('.barra-bote');
   if (barra && ANIM) setTimeout(() => barra.style.width = barra.dataset.w + '%', 350);
+  if (ANIM) {
+    document.querySelectorAll('#tab [data-contar]').forEach((el, i) => {
+      const fin = +el.dataset.contar, suf = el.dataset.suf || '';
+      el.textContent = '0' + suf; setTimeout(() => contar(el, 0, fin, 1000, v => v + suf), 200 + i * 120);
+    });
+    document.querySelectorAll('#tab .mini-barra > div').forEach((b, i) => setTimeout(() => b.style.width = b.dataset.w + '%', 300 + i * 40));
+  }
+  if (S.tab === 'ayuda') guardar('vioAyuda', true);
+}
+function saludoHora() {
+  const h = new Date().getHours();
+  return h < 6 ? '¡Buenas noches!' : h < 14 ? '¡Buenos días!' : h < 21 ? '¡Buenas tardes!' : '¡Buenas noches!';
 }
 // Cambia de pestaña sin repintar la barra: así la "lupa" de cristal puede deslizarse
 function cambiarTab(k, dir) {
@@ -1114,7 +1220,15 @@ function tabNinos() {
   const E = S.estado;
   const cambio = n => SALDOS_PREV[n.id] === undefined || SALDOS_PREV[n.id] === n.saldo ? '' : (n.saldo > SALDOS_PREV[n.id] ? 'sube' : 'baja');
   const clases = {}; E.ninos.forEach(n => { clases[n.id] = cambio(n); SALDOS_PREV[n.id] = n.saldo; });
-  return `<div class="barra-ninos"><button class="scan ${A(0)}" onclick="escanear()">📶 ${NFC_OK ? 'Escanear tarjeta' : 'Escanear tarjeta (solo Android)'}</button>
+  const total = E.ninos.reduce((a, n) => a + n.saldo, 0), cobrados = E.ninos.filter(n => n.pagadoHoy).length;
+  return `<div class="saludo-panel ${A(0)}"><span class="mano">👋</span> ${saludoHora()} <small>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</small></div>
+    ${leer('vioAyuda') ? '' : `<button class="aviso-ayuda ${A(0)}" onclick="cambiarTab('ayuda')"><span>📖</span><div><b>¿Primera vez por aquí?</b>Mira la Ayuda: te explica cada botón</div><i>›</i></button>`}
+    <div class="rapido">
+      <div class="${A(1, 'pop-in')}"><b data-contar="${total}" data-suf=" LM">${total} LM</b><small>en las cuentas</small></div>
+      <div class="${A(2, 'pop-in')}"><b data-contar="${E.bote}" data-suf=" LM">${E.bote} LM</b><small>en el Bote</small></div>
+      <div class="${A(3, 'pop-in')}"><b>${cobrados}/${E.ninos.length}</b><small>cobraron hoy</small></div>
+    </div>
+    <div class="barra-ninos"><button class="scan ${A(0)}" onclick="escanear()">📶 ${NFC_OK ? 'Escanear tarjeta' : 'Escanear tarjeta (solo Android)'}</button>
     <input class="buscar ${A(1)}" placeholder="🔎 Buscar niño…${matchMedia('(hover:hover)').matches ? '   (pulsa / )' : ''}" oninput="filtrarNinos(this.value)"></div>
     <div class="grid-ninos" id="gridNinos">${E.ninos.map((n, i) => `
       <button class="nino ${A(i + 2, 'pop-in')}" data-n="${esc(n.nombre.toLowerCase())}" onclick="abrirNino('${n.id}')">${avatar(n, i)}
@@ -1129,11 +1243,18 @@ function tabSueldo() {
   const E = S.estado;
   return `<div class="titulo ${A(0)}">💧 Sueldo de hoy</div>
     <div class="sub">Marca los niños que han venido hoy y pulsa el botón. Cada uno cobra <b>${E.sueldoDiario} LM</b>. Si alguien ya ha cobrado hoy, no se le paga dos veces.</div>
-    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button></div>
-    <div class="checks">${E.ninos.map((n, i) => `<label class="check ${A(i + 2)}"><input type="checkbox" value="${n.id}" ${n.pagadoHoy ? 'disabled' : 'checked'}><b>${esc(n.nombre)}</b>${n.pagadoHoy ? '<span class="ok">✓ Ya cobró</span>' : ''}</label>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
+      <span class="marcados"><b id="numMarcados">${E.ninos.filter(n => !n.pagadoHoy).length}</b> marcados · ${E.ninos.filter(n => !n.pagadoHoy).length * E.sueldoDiario} LM</span></div>
+    <div class="checks">${E.ninos.map((n, i) => `<label class="check ${A(i + 2)}"><input type="checkbox" onchange="contarMarcados()" value="${n.id}" ${n.pagadoHoy ? 'disabled' : 'checked'}><b>${esc(n.nombre)}</b>${n.pagadoHoy ? '<span class="ok">✓ Ya cobró</span>' : ''}</label>`).join('')}</div>
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de hoy</button>`;
 }
-function marcarTodos(v) { document.querySelectorAll('.check input:not(:disabled)').forEach(c => c.checked = v); }
+function marcarTodos(v) { sonar('clic'); document.querySelectorAll('.check input:not(:disabled)').forEach((c, i) => setTimeout(() => { c.checked = v; contarMarcados(); }, QUIETO ? 0 : i * 25)); }
+function contarMarcados() {
+  const n = document.querySelectorAll('.check input:checked:not(:disabled)').length, el = document.getElementById('numMarcados');
+  if (!el) return;
+  el.textContent = n; el.parentElement.lastChild.textContent = ` marcados · ${n * S.estado.sueldoDiario} LM`;
+  el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+}
 async function pagarSueldo(btn) {
   const ids = [...document.querySelectorAll('.check input:checked:not(:disabled)')].map(c => c.value);
   if (!ids.length) return toast('No has marcado a nadie');
@@ -1146,10 +1267,11 @@ function tabResumen() {
   const E = S.estado;
   const pct = Math.min(100, Math.round(100 * E.bote / (E.metaBote || 400)));
   const total = E.ninos.reduce((s, n) => s + n.saldo, 0);
+  const maxSaldo = Math.max(1, ...E.ninos.map(n => n.saldo));
   return `<div class="titulo ${A(0)}">📊 Resumen de la semana</div>
     <div class="sub">Desde el lunes. Total en cuentas: <b>${total} LM</b></div>
     <div class="res-grid"><div class="card ${A(1)}"><table class="res"><tr><th>Niño</th><th style="text-align:right">Ganado</th><th style="text-align:right">Multas</th><th style="text-align:right">Gastado</th><th style="text-align:right">Saldo</th></tr>
-      ${E.ninos.map(n => `<tr onclick="abrirNino('${n.id}')"><td>${esc(n.nombre)}</td><td class="n pos">+${n.semana.ganado}</td><td class="n neg">${n.semana.multas ? '−' + n.semana.multas : 0}</td><td class="n" style="color:var(--oro-osc)">${n.semana.gastado ? '−' + n.semana.gastado : 0}</td><td class="s">${n.saldo}</td></tr>`).join('')}
+      ${E.ninos.map((n, i) => `<tr class="${A(i + 2)}" onclick="abrirNino('${n.id}')"><td>${esc(n.nombre)}<div class="mini-barra"><div data-w="${Math.round(100 * n.saldo / maxSaldo)}" style="width:${ANIM ? 0 : Math.round(100 * n.saldo / maxSaldo)}%"></div></div></td><td class="n pos">+${n.semana.ganado}</td><td class="n neg">${n.semana.multas ? '−' + n.semana.multas : 0}</td><td class="n" style="color:var(--oro-osc)">${n.semana.gastado ? '−' + n.semana.gastado : 0}</td><td class="s">${n.saldo}</td></tr>`).join('')}
     </table></div>
     <div class="card ${A(2)}"><h2>🏆 Bote Común: ${E.bote} LM</h2>
       <div class="bote-bar"><div class="barra-bote" data-w="${pct}" style="width:${ANIM ? 0 : pct}%"></div></div>
@@ -1217,6 +1339,103 @@ async function nuevoCodigo(id, nombre) {
 async function copiar(token) {
   try { await navigator.clipboard.writeText(urlTarjeta(token)); toast('📋 Enlace copiado', 'g'); }
   catch (e) { prompt('Copia este enlace:', urlTarjeta(token)); }
+}
+
+
+/* ============================ AYUDA / INSTRUCCIONES ============================ */
+const AYUDA = [
+  { s: '🚀 Lo básico', items: [
+    { ic: '🔢', t: 'Entrar con el PIN', d: 'Escribe el PIN en el teclado de la pantalla y pulsa ✓. En el ordenador también puedes usar las teclas numéricas y Enter. Si fallas, los puntitos tiemblan.', demo: 'pin' },
+    { ic: '🚪', t: 'Salir', d: 'El botón <b>Salir</b> de arriba a la derecha cierra la sesión en ese móvil u ordenador. Úsalo si el dispositivo es compartido.' },
+    { ic: '🔊', t: 'Sonido', d: 'El botón 🔊 / 🔇 de arriba quita o pone los sonidos. Cada móvil recuerda lo que elijas.' },
+  ]},
+  { s: '🧭 Moverse por el panel', items: [
+    { ic: '👆', t: 'Las pestañas de abajo', d: '<b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar el día, <b>📊 Resumen</b> para ver la semana, <b>💳 Tarjetas</b> para los niños y las tarjetas, y <b>❓ Ayuda</b>, que es esta página.' },
+    { ic: '🫧', t: 'Arrastrar la barra', d: 'Pon el dedo sobre la pastilla de la pestaña elegida y deslízalo por la barra: la lupa te sigue y al soltar cambia de pestaña.', demo: 'drag' },
+    { ic: '↔️', t: 'Deslizar la pantalla', d: 'Desliza el dedo a la izquierda o a la derecha en cualquier parte para pasar a la pestaña de al lado.', demo: 'swipe' },
+    { ic: '🔄', t: 'Tirar para actualizar', d: 'Arriba del todo, arrastra hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', demo: 'pull' },
+  ]},
+  { s: '👧 Apuntar a un niño', items: [
+    { ic: '📶', t: 'Abrir su ficha', d: 'Toca su nombre en la lista o pulsa <b>Escanear tarjeta</b> y acércala al móvil (solo Android con Chrome). En iPhone acerca la tarjeta al móvil y pulsa <b>✏️ Apuntar</b>.', demo: 'scan' },
+    { ic: '⭐', t: 'Pluses', d: 'Suman Lluvimonedas: limpieza, orden, buenos modales, compañerismo… Un toque y la moneda vuela al saldo. ¡Pruébalo!', demo: 'plus' },
+    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">amarillo −1</span>, <span style="color:#D9661F;font-weight:700">naranja −2/−3</span> y <span style="color:#C73636;font-weight:700">rojo −4</span>. La cuenta nunca baja de 0: si está a 0, toca una tarea de ayuda.', demo: 'multa' },
+    { ic: '🛍️', t: 'Tienda', d: 'Los premios de la Lluvitienda. Si al niño no le llega, el botón sale apagado y no deja comprarlo.', demo: 'tienda' },
+    { ic: '✏️', t: 'Más', d: '<b>Meter en el Bote Común</b>: el niño pasa monedas de su cuenta al bote del grupo. <b>Movimiento libre</b>: para lo que no está en la lista (número positivo suma, negativo resta).', demo: 'bote' },
+    { ic: '↩️', t: 'Deshacer el último', d: '¿Te has equivocado? Abajo, en los movimientos del niño, pulsa <b>Deshacer el último</b> y se borra lo último que le apuntaste.', demo: 'deshacer' },
+    { ic: '🏷️', t: 'Cambiar nombre', d: 'En la ficha, debajo del nombre, pulsa <b>✏️ Cambiar nombre</b>, escríbelo y pulsa ✓. Solo el nombre, sin apellidos.' },
+    { ic: '⬇️', t: 'Cerrar la ficha', d: 'Pulsa ✕, desliza la cabecera hacia abajo o, en el ordenador, pulsa Esc o haz clic fuera.', demo: 'close' },
+  ]},
+  { s: '💧 Sueldo y Bote', items: [
+    { ic: '💧', t: 'Pagar el sueldo', d: 'En <b>Sueldo</b> marca quién ha venido hoy y pulsa <b>Pagar sueldo de hoy</b>. Cada uno cobra 4 LM y nadie puede cobrar dos veces el mismo día.', demo: 'sueldo' },
+    { ic: '⭐', t: '+10 día genial', d: 'En <b>Resumen</b>: cuando todo el grupo se porta genial, suma 10 LM al Bote Común.' },
+    { ic: '🎉', t: 'Canjear premio de grupo', d: 'Cuando el Bote llega a una meta (200, 300 o 400), pulsa <b>Canjear premio</b> y escribe cuánto se gasta.' },
+  ]},
+  { s: '💳 Tarjetas', items: [
+    { ic: '➕', t: 'Añadir niño', d: 'En <b>Tarjetas</b> escribe el nombre y pulsa Añadir. Se le crea su código secreto.' },
+    { ic: '📲', t: 'Grabar una tarjeta', d: '<b>Android</b>: pulsa 📶 Grabar tarjeta y acerca una tarjeta en blanco. <b>iPhone</b>: pulsa 📋 Copiar enlace y grábalo con la app NFC Tools (Escribir → URL).' },
+    { ic: '👀', t: 'Ver', d: 'Abre la página que ven los padres al pasar la tarjeta de ese niño.' },
+    { ic: '🔄', t: 'Tarjeta perdida', d: 'Crea un código nuevo: la tarjeta vieja deja de funcionar y hay que grabar otra. Las Lluvimonedas del niño no se pierden.' },
+  ]},
+  { s: '⌨️ Trucos del ordenador', items: [
+    { ic: '⌨️', t: 'Atajos de teclado', d: '<b>1–5</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
+    { ic: '📱', t: 'Instalar como app', d: 'En iPhone: Compartir → <b>Añadir a pantalla de inicio</b>. En Android: menú ⋮ → <b>Instalar app</b>. Queda con su icono de la Lluvimoneda.' },
+  ]},
+];
+function demoHTML(k) {
+  const pruebalo = '<span class="pruebalo">👆 Pruébalo</span>';
+  switch (k) {
+    case 'plus':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt plus demo-bt" onclick="demoAccion(this,'plus')"><span class="e">🧽</span><span class="c">Plus de limpieza</span><span class="i">+1</span></button>${pruebalo}</div>`;
+    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−1</span></button>${pruebalo}</div>`;
+    case 'tienda':   return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt tienda demo-bt" onclick="demoAccion(this,'tienda')"><span class="e">🥤</span><span class="c">Vaso extra de refresco</span><span class="i">−5</span></button>${pruebalo}</div>`;
+    case 'bote':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="btn o demo-bt" onclick="demoAccion(this,'bote')">🏆 Meter 2 en el Bote</button>${pruebalo}</div>`;
+    case 'deshacer': return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>11</b><small>LM</small></div><button class="btn l demo-bt" onclick="demoAccion(this,'deshacer')">↩️ Deshacer el último</button>${pruebalo}</div>`;
+    case 'sueldo':   return `<div class="demo-zona"><button class="btn g demo-bt" style="padding:13px 18px" onclick="demoAccion(this,'sueldo')">💧 Pagar sueldo de hoy</button>${pruebalo}</div>`;
+    case 'pin':      return `<div class="demo-anim d-pin">${'<i></i>'.repeat(8)}</div>`;
+    case 'drag':     return `<div class="demo-anim d-drag"><div class="barrita"><span class="lupa"></span><em>👧</em><em>💧</em><em>📊</em><em>💳</em><em>❓</em></div><span class="dedo">👆</span></div>`;
+    case 'swipe':    return `<div class="demo-anim d-swipe"><div class="pantallas"><div>👧</div><div>💧</div><div>📊</div></div><span class="dedo">👆</span></div>`;
+    case 'pull':     return `<div class="demo-anim d-pull"><div class="movil"><img src="${LOGO}" alt=""><div class="lineas"><i></i><i></i><i></i></div></div><span class="dedo">👆</span></div>`;
+    case 'close':    return `<div class="demo-anim d-close"><div class="movil"><div class="hoja"><span></span></div></div><span class="dedo">👆</span></div>`;
+    case 'scan':     return `<div class="demo-anim d-scan"><span class="movil-e">📱</span><span class="ondas-e"></span><span class="tarjeta-e">💳</span></div>`;
+    case 'teclas':   return `<div class="demo-anim d-teclas">${['1','2','3','4','5','/','Enter','Esc','?'].map((k, i) => `<kbd style="--i:${i}">${k}</kbd>`).join('')}</div>`;
+  }
+  return '';
+}
+function demoAccion(btn, tipo) {
+  const zona = btn.closest('.demo-zona'), sd = zona.querySelector('[data-demo-saldo]');
+  const [bx, by] = centro(btn);
+  const pon = (v, cls) => { if (!sd) return; const antes = +sd.textContent; animarNumero(sd, antes, v, x => sd.textContent = x); sd.parentElement.classList.remove('sube', 'baja'); void sd.offsetWidth; sd.parentElement.classList.add(cls); };
+  const v = sd ? +sd.textContent : 0;
+  const [sx, sy] = sd ? centro(sd) : [bx, by];
+  if (tipo === 'plus') { sonar('vuela'); monedaVuela(bx, by, sx, sy, () => { sonar('moneda'); chispas(sx, sy, 14); pon(v + 1, 'sube'); }); }
+  else if (tipo === 'multa') { sonar('multa'); flotar(-1, bx, by); pon(Math.max(0, v - 1), 'baja'); }
+  else if (tipo === 'tienda') { if (v < 5) { sonar('error'); toast('En la app real no te dejaría: no le llega 😉', 'o'); return; } sonar('compra'); for (let k = 0; k < 5; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 700); pon(v - 5, 'baja'); }
+  else if (tipo === 'bote') { if (v < 2) { sonar('error'); return; } sonar('bote'); for (let k = 0; k < 2; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); pon(v - 2, 'baja'); }
+  else if (tipo === 'deshacer') { sonar('deshacer'); pon(v > 10 ? v - 1 : 11, v > 10 ? 'baja' : 'sube'); }
+  else if (tipo === 'sueldo') { sonar('fanfarria'); confeti(70); }
+  const p = zona.querySelector('.pruebalo'); if (p) p.classList.add('hecho');
+}
+function tabAyuda() {
+  let i = 0;
+  return `<div class="titulo ${A(0)}">❓ Ayuda</div>
+    <div class="sub">Todo lo que hace cada botón, por si se te olvida. Los botones de prueba no cambian nada de verdad.</div>
+    <input class="buscar buscar-ayuda ${A(1)}" placeholder="🔎 Buscar en la ayuda (ej. multa, tarjeta, bote…)" oninput="filtrarAyuda(this.value)">
+    <div id="ayudaLista">${AYUDA.map(sec => `<section class="ay-sec">
+      <h3 class="ay-tit ${A(++i)}">${sec.s}</h3>
+      <div class="ay-grid">${sec.items.map(it => `<div class="card ay-item ${A(++i)}" data-txt="${esc((it.t + ' ' + it.d).toLowerCase().replace(/<[^>]+>/g, ''))}">
+        <div class="ay-cab"><span class="ay-ic">${it.ic}</span><b>${it.t}</b></div>
+        <p>${it.d}</p>${it.demo ? demoHTML(it.demo) : ''}</div>`).join('')}</div></section>`).join('')}
+      <div class="vacio hidden" id="ayudaVacia">No encuentro nada con esa palabra 🤔</div>
+    </div>
+    <div class="ay-pie ${A(++i)}"><img src="${LOGO}" alt=""><div><b>Lluvibanco · Centro Lluvia</b><br>Si algo no funciona, tira hacia abajo para actualizar o vuelve a entrar con el PIN.</div></div>`;
+}
+function filtrarAyuda(q) {
+  q = q.toLowerCase().trim(); let hay = 0;
+  document.querySelectorAll('.ay-sec').forEach(sec => {
+    let visibles = 0;
+    sec.querySelectorAll('.ay-item').forEach(it => { const ok = !q || it.dataset.txt.includes(q); it.classList.toggle('hidden', !ok); if (ok) visibles++; });
+    sec.classList.toggle('hidden', !visibles); hay += visibles;
+  });
+  document.getElementById('ayudaVacia').classList.toggle('hidden', hay > 0);
 }
 
 /* ============================ FICHA DEL NIÑO ============================ */
@@ -1470,7 +1689,8 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (S.abierto) return;
-  if (['1', '2', '3', '4'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
+  if (['1', '2', '3', '4', '5'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
+  if (e.key === '?') { cambiarTab('ayuda'); return; }
   if (e.key === '/') { e.preventDefault(); if (S.tab !== 'ninos') cambiarTab('ninos'); setTimeout(() => document.querySelector('.buscar')?.focus(), 60); }
 });
 
