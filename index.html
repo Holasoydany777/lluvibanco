@@ -527,6 +527,10 @@
   @keyframes saltito{ 50%{ transform:translateY(-5px) rotate(-8deg) scale(1.1) } }
   .ay-pie{ display:flex; gap:12px; align-items:center; margin-top:24px; font-size:12.5px; color:var(--gris); line-height:1.45; }
   .ay-pie img{ width:44px; height:44px; animation: flota 3s ease-in-out infinite; }
+  .ay-modo{ max-width:420px; }
+  .ay-modo button.on{ background:var(--azul); }
+  .ay-cambia{ animation: ayCambia .35s cubic-bezier(.2,.9,.3,1); }
+  @keyframes ayCambia{ from{ opacity:0; transform:translateY(10px) } }
   .ay-sec.hidden{ display:none; }
   @media (min-width: 900px){ .ay-grid{ grid-template-columns:repeat(auto-fill, minmax(330px,1fr)); } .ay-item{ margin-top:0; } .ay-tit{ margin:26px 0 12px; } .buscar-ayuda{ max-width:560px; } }
   html.apple .ay-ic{ background:rgba(255,255,255,.4); box-shadow: inset 0 1px 0 #fff; }
@@ -1453,20 +1457,33 @@ async function copiar(token) {
 
 
 /* ============================ AYUDA / INSTRUCCIONES ============================ */
+// Cada punto puede tener texto común (d) o uno para móvil (m) y otro para ordenador (p).
+// solo:'m' / solo:'p' = sale solo en esa ayuda. dm / dp = demo distinta en cada una.
 const AYUDA = [
   { s: '🚀 Lo básico', items: [
-    { ic: '🔢', t: 'Entrar con el PIN', d: 'Escribe el PIN en el teclado de la pantalla y pulsa ✓. En el ordenador también puedes usar las teclas numéricas y Enter. Si fallas, los puntitos tiemblan.', demo: 'pin' },
-    { ic: '🚪', t: 'Salir', d: 'El botón <b>Salir</b> de arriba a la derecha cierra la sesión en ese móvil u ordenador. Úsalo si el dispositivo es compartido.' },
-    { ic: '🔊', t: 'Sonido', d: 'El botón 🔊 / 🔇 de arriba quita o pone los sonidos. Cada móvil recuerda lo que elijas.' },
+    { ic: '🔢', t: 'Entrar con el PIN',
+      m: 'Toca los números del teclado de la pantalla y pulsa ✓. Si fallas, los puntitos tiemblan y se borran.',
+      p: 'Escribe el PIN con las <b>teclas numéricas</b> (también las de la derecha del teclado) y pulsa <b>Enter</b>. <b>Retroceso</b> borra un número y <b>Esc</b> lo borra todo. También puedes hacer clic en los números de la pantalla.', demo: 'pin' },
+    { ic: '🚪', t: 'Salir', m: 'El botón <b>Salir</b> de arriba a la derecha cierra la sesión en ese móvil. Úsalo si el móvil no es tuyo.', p: 'El botón <b>Salir</b> de arriba a la derecha cierra la sesión en ese ordenador. Úsalo si el ordenador es compartido.' },
+    { ic: '🔊', t: 'Sonido', m: 'El botón 🔊 / 🔇 de arriba quita o pone los sonidos. El móvil recuerda lo que elijas. Si no suena nada, mira que el móvil no esté en silencio.', p: 'El botón 🔊 / 🔇 de arriba quita o pone los sonidos. El ordenador recuerda lo que elijas.' },
+    { ic: '📲', t: 'Tenerla como una app', solo: 'm', d: '<b>iPhone</b>: abre la web en Safari → botón Compartir → <b>Añadir a pantalla de inicio</b>. <b>Android</b>: menú ⋮ de Chrome → <b>Instalar app</b>. Queda con el icono de la Lluvimoneda y se abre a pantalla completa.' },
+    { ic: '⭐', t: 'Tenerla a mano', solo: 'p', d: 'Guárdala en <b>Favoritos</b> con <b>Ctrl + D</b> (en Mac <b>Cmd + D</b>). En Chrome o Edge también puedes instalarla: icono de la barra de direcciones → <b>Instalar</b>, y se abre en su propia ventana.' },
   ]},
   { s: '🧭 Moverse por el panel', items: [
-    { ic: '👆', t: 'Las pestañas de abajo', d: '<b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar el día, <b>📊 Resumen</b> para ver la semana, <b>💳 Tarjetas</b> para los niños y las tarjetas, <b>🗑️ Papelera</b> para lo que se ha limpiado y <b>❓ Ayuda</b>, que es esta página.' },
-    { ic: '🫧', t: 'Arrastrar la barra', d: 'Pon el dedo sobre la pastilla de la pestaña elegida y deslízalo por la barra: la lupa te sigue y al soltar cambia de pestaña.', demo: 'drag' },
-    { ic: '↔️', t: 'Deslizar la pantalla', d: 'Desliza el dedo a la izquierda o a la derecha en cualquier parte para pasar a la pestaña de al lado.', demo: 'swipe' },
-    { ic: '🔄', t: 'Tirar para actualizar', d: 'Arriba del todo, arrastra hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', demo: 'pull' },
+    { ic: '👆', t: 'Las pestañas',
+      m: 'Están en la barra de abajo: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.',
+      p: 'Están en el menú de la izquierda: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.' },
+    { ic: '🫧', t: 'Arrastrar la barra', solo: 'm', d: 'Pon el dedo sobre la pastilla de la pestaña elegida y deslízalo por la barra: la lupa te sigue y al soltar cambia de pestaña.', demo: 'drag' },
+    { ic: '↔️', t: 'Deslizar la pantalla', solo: 'm', d: 'Desliza el dedo a la izquierda o a la derecha en cualquier parte para pasar a la pestaña de al lado.', demo: 'swipe' },
+    { ic: '⌨️', t: 'Atajos de teclado', solo: 'p', d: '<b>1 a 6</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
+    { ic: '🔄', t: 'Actualizar',
+      m: 'Arriba del todo, arrastra la pantalla hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', dm: 'pull',
+      p: 'Pulsa <b>F5</b> (en Mac <b>Cmd + R</b>) para traer lo último que hayan apuntado otros monitores desde el móvil o desde otro ordenador.' },
   ]},
   { s: '👧 Apuntar a un niño', items: [
-    { ic: '📶', t: 'Abrir su ficha', d: 'Toca su nombre en la lista o pulsa <b>Escanear tarjeta</b> y acércala al móvil (solo Android con Chrome). En iPhone acerca la tarjeta al móvil y pulsa <b>✏️ Apuntar</b>.', demo: 'scan' },
+    { ic: '📶', t: 'Abrir su ficha',
+      m: 'Toca su nombre en la lista o pulsa <b>Escanear tarjeta</b> y acércala a la parte de atrás del móvil (solo Android con Chrome). En iPhone acerca la tarjeta al móvil, se abre su página y pulsa <b>✏️ Apuntar</b>.', dm: 'scan',
+      p: 'Haz clic en su nombre en la lista. Para ir rápido pulsa <b>/</b>, escribe las primeras letras del nombre y pulsa <b>Enter</b>. La ficha se abre a la derecha. Las tarjetas no se pueden leer desde el ordenador.' },
     { ic: '⭐', t: 'Pluses', d: 'Suman Lluvimonedas: limpieza, orden, buenos modales, compañerismo… Un toque y la moneda vuela al saldo. ¡Pruébalo!', demo: 'plus' },
     { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">amarillas −5</span>, <span style="color:#D9661F;font-weight:700">naranjas −10</span> y <span style="color:#C73636;font-weight:700">roja −15</span>. Quedan a criterio del profe presente. La cuenta nunca baja de 0.', demo: 'multa' },
     { ic: '🚨', t: 'Incidencia', d: 'Está en las multas rojas. El niño se queda <b>sin sueldo toda la semana</b>: se le quita lo que cobró desde el lunes y no cobra más hasta el lunes siguiente. En la pestaña Sueldo sale marcado.' },
@@ -1478,9 +1495,13 @@ const AYUDA = [
     { ic: '🎁', t: 'Premio especial', d: 'En la Tienda: un premio puntual con el precio que decidáis en el momento. Escribe el premio, la cantidad y pulsa <b>Cobrar</b>.' },
     { ic: '✏️', t: 'Más', d: '<b>Meter en el Bote Común</b>: el niño pasa monedas de su cuenta al bote del grupo. <b>Movimiento libre</b>: para lo que no está en la lista (número positivo suma, negativo resta).', demo: 'bote' },
     { ic: '↩️', t: 'Deshacer el último', d: '¿Te has equivocado? Abajo, en los movimientos del niño, pulsa <b>Deshacer el último</b> y se borra lo último que le apuntaste.', demo: 'deshacer' },
-    { ic: '🧹', t: 'Empezar de cero', d: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén pulsado</b> el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>, y todo queda guardado en la pestaña <b>🗑️ Papelera</b>.', demo: 'mantener' },
+    { ic: '🧹', t: 'Empezar de cero',
+      m: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén el dedo</b> sobre el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>, y todo queda guardado en la pestaña <b>🗑️ Papelera</b>.',
+      p: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén pulsado el clic</b> sobre el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>, y todo queda guardado en la pestaña <b>🗑️ Papelera</b>.', demo: 'mantener' },
     { ic: '🏷️', t: 'Cambiar nombre', d: 'En la ficha, debajo del nombre, pulsa <b>✏️ Cambiar nombre</b>, escríbelo y pulsa ✓. Solo el nombre, sin apellidos.' },
-    { ic: '⬇️', t: 'Cerrar la ficha', d: 'Pulsa ✕, desliza la cabecera hacia abajo o, en el ordenador, pulsa Esc o haz clic fuera.', demo: 'close' },
+    { ic: '⬇️', t: 'Cerrar la ficha',
+      m: 'Pulsa la ✕ de arriba o desliza la cabecera azul hacia abajo.', dm: 'close',
+      p: 'Pulsa <b>Esc</b>, haz clic en la ✕ o haz clic fuera de la ficha.' },
   ]},
   { s: '💧 Sueldo y Bote', items: [
     { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b>: 20 LM por cada día que viene el niño (5 días = 100, 3 días = 60, 2 días = 40). En <b>Sueldo</b> ajusta los días de cada niño con − y + (se recuerdan para la semana siguiente) y pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
@@ -1489,14 +1510,14 @@ const AYUDA = [
   ]},
   { s: '💳 Tarjetas', items: [
     { ic: '➕', t: 'Añadir niño', d: 'En <b>Tarjetas</b> escribe el nombre y pulsa Añadir. Se le crea su código secreto.' },
-    { ic: '📲', t: 'Grabar una tarjeta', d: '<b>Android</b>: pulsa 📶 Grabar tarjeta y acerca una tarjeta en blanco. <b>iPhone</b>: pulsa 📋 Copiar enlace y grábalo con la app NFC Tools (Escribir → URL).' },
+    { ic: '📲', t: 'Grabar una tarjeta',
+      m: '<b>Android</b>: pulsa 📶 Grabar tarjeta y acerca una tarjeta en blanco a la parte de atrás del móvil. <b>iPhone</b>: pulsa 📋 Copiar enlace y grábalo con la app NFC Tools (Escribir → Añadir registro → URL).',
+      p: 'Desde el ordenador no se pueden grabar tarjetas. Pulsa <b>📋 Copiar enlace</b> y mándatelo al móvil, o abre el panel en el móvil y grábala desde allí.' },
     { ic: '👀', t: 'Ver', d: 'Abre la página que ven los padres al pasar la tarjeta de ese niño.' },
-    { ic: '🗑️', t: 'Papelera', d: 'Pestaña debajo de Tarjetas. Salen todas las limpiezas con su fecha y lo que tenía el niño. <b>↩️ Devolver</b> se lo vuelve a poner; <b>🔥 Mantén para borrar</b> lo elimina para siempre.' },
+    { ic: '🗑️', t: 'Papelera',
+      m: 'Pestaña al lado de Tarjetas. Salen todas las limpiezas con su fecha y lo que tenía el niño. <b>↩️ Devolver</b> se lo vuelve a poner; <b>🔥 Mantén para borrar</b> (deja el dedo encima) lo elimina para siempre.',
+      p: 'Pestaña debajo de Tarjetas. Salen todas las limpiezas con su fecha y lo que tenía el niño. <b>↩️ Devolver</b> se lo vuelve a poner; <b>🔥 Mantén para borrar</b> (deja pulsado el clic) lo elimina para siempre.' },
     { ic: '🔄', t: 'Tarjeta perdida', d: 'Crea un código nuevo: la tarjeta vieja deja de funcionar y hay que grabar otra. Las Lluvimonedas del niño no se pierden.' },
-  ]},
-  { s: '⌨️ Trucos del ordenador', items: [
-    { ic: '⌨️', t: 'Atajos de teclado', d: '<b>1–6</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
-    { ic: '📱', t: 'Instalar como app', d: 'En iPhone: Compartir → <b>Añadir a pantalla de inicio</b>. En Android: menú ⋮ → <b>Instalar app</b>. Queda con su icono de la Lluvimoneda.' },
   ]},
 ];
 function demoHTML(k) {
@@ -1533,19 +1554,37 @@ function demoAccion(btn, tipo) {
   else if (tipo === 'sueldo') { sonar('fanfarria'); confeti(70); }
   const p = zona.querySelector('.pruebalo'); if (p) p.classList.add('hecho');
 }
+let ayudaModo = leer('ayuda_modo') || (matchMedia('(hover:hover)').matches && innerWidth >= 900 ? 'p' : 'm');
 function tabAyuda() {
   let i = 0;
+  const md = ayudaModo;
+  const secs = AYUDA.map(sec => ({ s: sec.s, items: sec.items.filter(it => !it.solo || it.solo === md) })).filter(sec => sec.items.length);
   return `<div class="titulo ${A(0)}">❓ Ayuda</div>
     <div class="sub">Todo lo que hace cada botón, por si se te olvida. Los botones de prueba no cambian nada de verdad.</div>
-    <input class="buscar buscar-ayuda ${A(1)}" placeholder="🔎 Buscar en la ayuda (ej. multa, tarjeta, bote…)" oninput="filtrarAyuda(this.value)">
-    <div id="ayudaLista">${AYUDA.map(sec => `<section class="ay-sec">
+    <div class="seg ay-modo ${A(1)}">
+      <button data-m="p" class="${md === 'p' ? 'on' : ''}" onclick="cambiarAyuda('p')">💻 Ayuda Ordenador</button>
+      <button data-m="m" class="${md === 'm' ? 'on' : ''}" onclick="cambiarAyuda('m')">📱 Ayuda Móvil</button>
+    </div>
+    <input class="buscar buscar-ayuda ${A(2)}" placeholder="🔎 Buscar en la ayuda (ej. multa, tarjeta, bote…)" oninput="filtrarAyuda(this.value)">
+    <div id="ayudaLista">${secs.map(sec => `<section class="ay-sec">
       <h3 class="ay-tit ${A(++i)}">${sec.s}</h3>
-      <div class="ay-grid">${sec.items.map(it => `<div class="card ay-item ${A(++i)}" data-txt="${esc((it.t + ' ' + it.d).toLowerCase().replace(/<[^>]+>/g, ''))}">
+      <div class="ay-grid">${sec.items.map(it => { const txt = it[md] || it.d, demo = it['d' + md] || it.demo; return `<div class="card ay-item ${A(++i)}" data-txt="${esc((it.t + ' ' + txt).toLowerCase().replace(/<[^>]+>/g, ''))}">
         <div class="ay-cab"><span class="ay-ic">${it.ic}</span><b>${it.t}</b></div>
-        <p>${it.d}</p>${it.demo ? demoHTML(it.demo) : ''}</div>`).join('')}</div></section>`).join('')}
+        <p>${txt}</p>${demo ? demoHTML(demo) : ''}</div>`; }).join('')}</div></section>`).join('')}
       <div class="vacio hidden" id="ayudaVacia">No encuentro nada con esa palabra 🤔</div>
     </div>
-    <div class="ay-pie ${A(++i)}"><img src="${LOGO}" alt=""><div><b>Lluvibanco · Centro Lluvia</b><br>Si algo no funciona, tira hacia abajo para actualizar o vuelve a entrar con el PIN.</div></div>`;
+    <div class="ay-pie ${A(++i)}"><img src="${LOGO}" alt=""><div><b>Lluvibanco · Centro Lluvia</b><br>Si algo no funciona, ${md === 'p' ? 'pulsa F5 para actualizar' : 'tira hacia abajo para actualizar'} o vuelve a entrar con el PIN.</div></div>`;
+}
+function cambiarAyuda(m) {
+  if (m === ayudaModo) return;
+  ayudaModo = m; guardar('ayuda_modo', m); sonar('clic');
+  const tab = document.getElementById('tab'); if (!tab) return;
+  const q = (tab.querySelector('.buscar-ayuda') || {}).value || '';
+  ANIM = false;
+  tab.innerHTML = tabAyuda();
+  const lista = document.getElementById('ayudaLista');
+  if (!QUIETO && lista) { lista.classList.remove('ay-cambia'); void lista.offsetWidth; lista.classList.add('ay-cambia'); }
+  if (q) { const inp = tab.querySelector('.buscar-ayuda'); inp.value = q; filtrarAyuda(q); }
 }
 function filtrarAyuda(q) {
   q = q.toLowerCase().trim(); let hay = 0;
