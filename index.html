@@ -296,10 +296,10 @@
   /* el material de cristal */
   html.apple .card, html.apple .nino, html.apple .bt, html.apple .form, html.apple .check, html.apple .tj,
   html.apple .seg, html.apple .buscar, html.apple .stat, html.apple .ticket{
-    background:rgba(255,255,255,.34) !important;
-    -webkit-backdrop-filter:blur(24px) saturate(190%); backdrop-filter:blur(24px) saturate(190%);
-    border:1px solid rgba(255,255,255,.7) !important;
-    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(255,255,255,.35), inset 0 0 18px rgba(255,255,255,.18), 0 10px 34px rgba(31,60,120,.13) !important;
+    background:rgba(255,255,255,.17) !important;
+    -webkit-backdrop-filter:blur(14px) saturate(210%) brightness(1.06); backdrop-filter:blur(14px) saturate(210%) brightness(1.06);
+    border:1px solid rgba(255,255,255,.62) !important;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 1px rgba(255,255,255,.4), inset 0 0 22px rgba(255,255,255,.22), inset 1px 0 2px rgba(255,120,200,.12), inset -1px 0 2px rgba(80,200,255,.14), 0 10px 34px rgba(31,60,120,.12) !important;
     position:relative; isolation:isolate; }
   /* brillo especular (la luz que rebota en el cristal) */
   html.apple .card::before, html.apple .nino::before, html.apple .bt::before, html.apple .form::before,
@@ -311,18 +311,18 @@
     content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:-1; opacity:0; transition:opacity .3s;
     background: radial-gradient(220px circle at var(--mx,50%) var(--my,0%), rgba(255,255,255,.55), transparent 60%); }
   @media (hover:hover){ html.apple .card:hover::after, html.apple .nino:hover::after, html.apple .bt:hover::after, html.apple .tj:hover::after, html.apple .check:hover::after{ opacity:1; } }
-  html.apple .stat.g{ background:rgba(34,181,115,.16) !important; } html.apple .stat.r{ background:rgba(239,75,75,.14) !important; } html.apple .stat.o{ background:rgba(255,201,60,.2) !important; }
+  html.apple .stat.g{ background:rgba(34,181,115,.12) !important; } html.apple .stat.r{ background:rgba(239,75,75,.1) !important; } html.apple .stat.o{ background:rgba(255,201,60,.14) !important; }
   html.apple .mov{ border-bottom-color:rgba(255,255,255,.55); }
-  html.apple .mov .e{ background:rgba(255,255,255,.55) !important; box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(31,60,120,.08); }
-  html.apple .filtros button{ background:rgba(255,255,255,.45); border:1px solid rgba(255,255,255,.75); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+  html.apple .mov .e{ background:rgba(255,255,255,.3) !important; box-shadow: inset 0 1px 0 #fff, 0 2px 6px rgba(31,60,120,.08); }
+  html.apple .filtros button{ background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.75); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
   html.apple .filtros button.on{ background:rgba(30,99,201,.85); border-color:rgba(255,255,255,.4); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
   html.apple .bote-bar{ background:rgba(255,255,255,.45); box-shadow: inset 0 1px 3px rgba(31,60,120,.15); }
 
   /* cabeceras de cristal azul */
-  html.apple .hero{ background:linear-gradient(165deg, rgba(127,211,255,.78) 0%, rgba(47,134,224,.78) 55%, rgba(26,79,168,.82) 100%);
+  html.apple .hero{ background:linear-gradient(165deg, rgba(127,211,255,.6) 0%, rgba(47,134,224,.62) 55%, rgba(26,79,168,.7) 100%);
     -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%);
     box-shadow: inset 0 -1px 0 rgba(255,255,255,.5), 0 12px 40px rgba(26,79,168,.25); }
-  html.apple .panel-head, html.apple .sheet-head{ background:linear-gradient(165deg, rgba(92,194,255,.62), rgba(30,99,201,.7));
+  html.apple .panel-head, html.apple .sheet-head{ background:linear-gradient(165deg, rgba(92,194,255,.42), rgba(30,99,201,.55));
     -webkit-backdrop-filter:blur(26px) saturate(190%); backdrop-filter:blur(26px) saturate(190%);
     box-shadow: inset 0 -1px 0 rgba(255,255,255,.45), 0 8px 30px rgba(20,60,130,.18); }
   html.apple .acc, html.apple .sheet-head .x{ background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.45);
@@ -331,11 +331,11 @@
 
   /* barra de pestañas flotante tipo iOS 26 */
   html.apple .nav{ left:14px; right:14px; bottom:calc(12px + env(safe-area-inset-bottom)); padding:6px; border-radius:30px;
-    background:rgba(255,255,255,.42); border:1px solid rgba(255,255,255,.75);
-    -webkit-backdrop-filter:blur(28px) saturate(200%); backdrop-filter:blur(28px) saturate(200%);
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.7);
+    -webkit-backdrop-filter:blur(12px) saturate(220%) brightness(1.08); backdrop-filter:blur(12px) saturate(220%) brightness(1.08);
     box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), 0 14px 40px rgba(31,60,120,.22); }
   html.apple .nav button{ border-radius:24px; transition: background .3s, color .3s, transform .2s; }
-  html.apple .nav button.on{ background:rgba(255,255,255,.7); box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(31,60,120,.12); }
+  html.apple .nav button.on{ background:transparent; box-shadow:none; }
   html.apple .nav button.on::after{ display:none; }
   html.apple .nav button:active{ transform:scale(.92); }
 
@@ -345,11 +345,11 @@
   html.apple .scan{ background:linear-gradient(180deg, rgba(255,222,120,.95), rgba(255,190,40,.92)); border:1px solid rgba(255,255,255,.7);
     box-shadow: inset 0 2px 0 rgba(255,255,255,.8), inset 0 -2px 6px rgba(180,110,0,.25), 0 8px 24px rgba(201,143,18,.35); }
   html.apple .btn{ box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 12px rgba(0,0,0,.1); }
-  html.apple .btn.l{ background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.8); }
-  html.apple .row input, html.apple .buscar{ background:rgba(255,255,255,.5) !important; border:1px solid rgba(255,255,255,.8) !important; }
+  html.apple .btn.l{ background:rgba(255,255,255,.3); border:1px solid rgba(255,255,255,.75); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+  html.apple .row input, html.apple .buscar{ background:rgba(255,255,255,.26) !important; border:1px solid rgba(255,255,255,.8) !important; }
 
   /* ficha del niño de cristal */
-  html.apple .sheet{ background:rgba(236,245,255,.55); -webkit-backdrop-filter:blur(34px) saturate(180%); backdrop-filter:blur(34px) saturate(180%); }
+  html.apple .sheet{ background:rgba(236,245,255,.28); -webkit-backdrop-filter:blur(26px) saturate(200%); backdrop-filter:blur(26px) saturate(200%); }
   html.apple .velo{ background:rgba(15,35,80,.18); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
 
   /* avisos, ventanas y login */
@@ -357,7 +357,7 @@
     border:1px solid rgba(255,255,255,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 30px rgba(0,0,0,.25); }
   html.apple .toast.g{ background:rgba(19,122,76,.68); } html.apple .toast.r{ background:rgba(181,46,46,.68); } html.apple .toast.o{ background:rgba(138,86,0,.68); }
   html.apple .overlay{ background:rgba(15,35,80,.3); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
-  html.apple .overlay .box{ background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.8);
+  html.apple .overlay .box{ background:rgba(255,255,255,.32); border:1px solid rgba(255,255,255,.8);
     -webkit-backdrop-filter:blur(30px) saturate(190%); backdrop-filter:blur(30px) saturate(190%); box-shadow: inset 0 1.5px 0 #fff, 0 20px 50px rgba(0,0,0,.2); }
   html.apple .login{ background:linear-gradient(165deg, rgba(127,211,255,.8), rgba(47,134,224,.82) 55%, rgba(26,79,168,.88)); }
   html.apple .teclado button{ background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4);
@@ -365,6 +365,19 @@
     box-shadow: inset 0 1.5px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(255,255,255,.12), 0 6px 16px rgba(0,30,90,.18); }
   html.apple .teclado button:active{ background:rgba(255,255,255,.4); transform:scale(.9); }
   html.apple .demo{ background:rgba(255,201,60,.85); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+
+
+  html.apple .nav{ padding:5px; }
+  html.apple .nav-pill{ background:rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(3px) saturate(240%) brightness(1.12) contrast(1.05); backdrop-filter:blur(3px) saturate(240%) brightness(1.12) contrast(1.05);
+    box-shadow: inset 0 2px 1px rgba(255,255,255,.95), inset 0 -2px 3px rgba(255,255,255,.45), inset 0 0 14px rgba(255,255,255,.45),
+      inset 3px 0 4px rgba(255,90,190,.16), inset -3px 0 4px rgba(60,190,255,.2), 0 6px 18px rgba(31,60,120,.2); }
+  html.apple .nav-pill::before{ content:''; position:absolute; left:12%; right:12%; top:3px; height:38%; border-radius:999px;
+    background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); opacity:.7; }
+  html.apple .nav-pill.arrastrando{ background:rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(1px) saturate(260%) brightness(1.18); backdrop-filter:blur(1px) saturate(260%) brightness(1.18);
+    box-shadow: inset 0 2px 1px #fff, inset 0 -3px 5px rgba(255,255,255,.55), inset 0 0 20px rgba(255,255,255,.5),
+      inset 4px 0 6px rgba(255,90,190,.28), inset -4px 0 6px rgba(60,190,255,.32), 0 14px 30px rgba(31,60,120,.28); }
 
   /* en ordenador (Mac) el menú lateral también es de cristal */
   @media (min-width: 900px){
@@ -391,6 +404,30 @@
   .nm-ayuda{ display:block; font-size:11px; opacity:.85; margin-top:4px; }
   html.apple .cambiar-nombre{ -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
   html.apple .nm-edit input{ background:rgba(255,255,255,.75); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+
+
+  /* ======== barra de abajo deslizable con lupa de cristal ======== */
+  .nav{ touch-action:none; user-select:none; -webkit-user-select:none; }
+  .nav button{ position:relative; z-index:1; }
+  .nav-pill{ position:absolute; top:5px; bottom:5px; left:0; width:var(--w,80px); border-radius:22px; z-index:0; pointer-events:none;
+    transform:translateX(var(--x,0)); background:var(--cielo-cl);
+    transition: transform .55s cubic-bezier(.3,1.45,.45,1), width .35s ease; }
+  .nav-pill.sin-trans{ transition:none !important; }
+  .nav-pill.arrastrando{ transition: width .2s; transform:translateX(var(--x,0)) scale(1.16, 1.22); }
+  .nav-pill.boing{ animation: boing .55s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes boing{ 0%{ scale:1 } 30%{ scale:1.12 .9 } 60%{ scale:.96 1.05 } 100%{ scale:1 } }
+  .nav button.on{ color:var(--azul-osc); }
+  .nav button i{ transition: transform .25s cubic-bezier(.3,1.8,.5,1); }
+  .nav button.cerca i{ transform:translateY(-4px) scale(1.32) !important; }
+  .nav.arrastrando button.on:not(.cerca) i{ transform:none; }
+  @media (max-width: 899px){ .nav button.on::after{ display:none; } }
+  @media (min-width: 900px){ .nav-pill{ display:none; } }
+  /* el contenido entra deslizándose al cambiar de pestaña */
+  #tab{ touch-action:pan-y; }
+  #tab.desde-der{ animation: desdeDer .38s cubic-bezier(.2,.9,.3,1); }
+  #tab.desde-izq{ animation: desdeIzq .38s cubic-bezier(.2,.9,.3,1); }
+  @keyframes desdeDer{ from{ transform:translateX(46px); opacity:0 } to{ transform:none; opacity:1 } }
+  @keyframes desdeIzq{ from{ transform:translateX(-46px); opacity:0 } to{ transform:none; opacity:1 } }
 
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) both; animation-delay: calc(var(--i,0) * 75ms); }
@@ -881,19 +918,119 @@ async function recargar() { setEstado(await api('estado')); if (S.abierto) pinta
 
 let ANIM = true;
 const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
+const TABS = ['ninos', 'sueldo', 'resumen', 'tarjetas'];
+const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], tarjetas: ['💳', 'Tarjetas'] };
+const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas })[k]();
 function pintarPanel(anim = true) {
   document.body.classList.add('panel');
   ANIM = anim && !QUIETO;
   const E = S.estado;
-  const tabs = { ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas };
   $app.innerHTML = `${bannerDemo()}
   <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco · Educadores</small>${esc(E.centro)}</div>
     <span style="margin-left:auto"></span>${botonSonido()}<button class="acc" onclick="salir()">Salir</button></div></div>
-  <div class="wrap" id="tab">${tabs[S.tab]()}</div>
-  <div class="nav"><div class="nav-marca"><img src="${LOGO}" alt=""><b>Lluvibanco</b></div>${[['ninos','👧','Niños'],['sueldo','💧','Sueldo'],['resumen','📊','Resumen'],['tarjetas','💳','Tarjetas']].map(([k,i,l]) =>
-    `<button class="${S.tab===k?'on':''}" onclick="sonar('clic');S.tab='${k}';pintarPanel()"><i>${i}</i>${l}</button>`).join('')}</div>`;
+  <div class="wrap" id="tab">${tabHTML(S.tab)}</div>
+  <nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>Lluvibanco</b></div>${TABS.map(k =>
+    `<button role="tab" data-tab="${k}" class="${S.tab===k?'on':''}" onclick="cambiarTab('${k}')"><i>${TAB_INFO[k][0]}</i>${TAB_INFO[k][1]}</button>`).join('')}</nav>`;
+  despuesDeTab();
+  montarNav();
+  montarDeslizar();
+}
+function despuesDeTab() {
   const barra = document.querySelector('.barra-bote');
   if (barra && ANIM) setTimeout(() => barra.style.width = barra.dataset.w + '%', 350);
+}
+// Cambia de pestaña sin repintar la barra: así la "lupa" de cristal puede deslizarse
+function cambiarTab(k, dir) {
+  if (navIgnorarClic) { navIgnorarClic = false; return; }
+  if (!TABS.includes(k)) return;
+  if (k === S.tab) { moverPill(TABS.indexOf(k)); return; }
+  const viejo = TABS.indexOf(S.tab), nuevo = TABS.indexOf(k);
+  dir = dir || (nuevo > viejo ? 1 : -1);
+  S.tab = k; sonar('clic');
+  const tab = document.getElementById('tab');
+  if (!tab) return pintarPanel();
+  ANIM = !QUIETO;
+  tab.innerHTML = tabHTML(k);
+  tab.classList.remove('desde-der', 'desde-izq'); void tab.offsetWidth;
+  if (!QUIETO) tab.classList.add(dir > 0 ? 'desde-der' : 'desde-izq');
+  document.querySelectorAll('.nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
+  moverPill(nuevo);
+  despuesDeTab();
+  window.scrollTo({ top: 0, behavior: QUIETO ? 'auto' : 'smooth' });
+}
+
+/* ---------- la barra de abajo: tocar o arrastrar la lupa de cristal ---------- */
+let navIgnorarClic = false;
+const esMovilNav = () => innerWidth < 900;
+function botonesNav() { return [...document.querySelectorAll('.nav button[data-tab]')]; }
+function colocarPill(x, w, instantaneo) {
+  const pill = document.querySelector('.nav-pill'); if (!pill) return;
+  if (instantaneo) pill.classList.add('sin-trans');
+  pill.style.setProperty('--x', x + 'px'); pill.style.setProperty('--w', w + 'px');
+  if (instantaneo) { void pill.offsetWidth; pill.classList.remove('sin-trans'); }
+}
+function moverPill(i, instantaneo) {
+  const b = botonesNav()[i]; if (!b) return;
+  colocarPill(b.offsetLeft, b.offsetWidth, instantaneo);
+  const pill = document.querySelector('.nav-pill');
+  if (pill && !instantaneo && !QUIETO) { pill.classList.remove('boing'); void pill.offsetWidth; pill.classList.add('boing'); }
+}
+function montarNav() {
+  const nav = document.querySelector('.nav'); const pill = document.querySelector('.nav-pill');
+  if (!nav || !pill) return;
+  moverPill(TABS.indexOf(S.tab), true);
+  let d = null;
+  const masCercano = cx => { let mejor = 0, dist = 1e9; botonesNav().forEach((b, i) => { const c = b.offsetLeft + b.offsetWidth / 2, dd = Math.abs(c - cx); if (dd < dist) { dist = dd; mejor = i; } }); return mejor; };
+  nav.addEventListener('pointerdown', e => {
+    if (!esMovilNav()) return;
+    const r = nav.getBoundingClientRect();
+    const actual = botonesNav()[TABS.indexOf(S.tab)];
+    d = { x0: e.clientX, left: r.left, start: actual.offsetLeft, w: actual.offsetWidth, movido: false, id: e.pointerId, ultimo: TABS.indexOf(S.tab) };
+  });
+  nav.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x0;
+    if (!d.movido && Math.abs(dx) < 6) return;
+    if (!d.movido) { d.movido = true; nav.setPointerCapture(e.pointerId); pill.classList.add('arrastrando'); nav.classList.add('arrastrando'); sonar('abrir'); }
+    const btns = botonesNav(), min = btns[0].offsetLeft, max = btns[btns.length - 1].offsetLeft;
+    // la lupa sigue al dedo (y se resiste un poco al pasarse del borde)
+    let x = d.start + dx; if (x < min) x = min - Math.sqrt(min - x) * 3; if (x > max) x = max + Math.sqrt(x - max) * 3;
+    colocarPill(x, d.w, true);
+    const i = masCercano(x + d.w / 2);
+    btns.forEach((b, k) => b.classList.toggle('cerca', k === i));
+    if (i !== d.ultimo) { d.ultimo = i; sonar('clic'); if (navigator.vibrate) navigator.vibrate(8); }
+  });
+  const soltar = e => {
+    if (!d || e.pointerId !== d.id) return;
+    const fue = d; d = null;
+    pill.classList.remove('arrastrando'); nav.classList.remove('arrastrando');
+    botonesNav().forEach(b => b.classList.remove('cerca'));
+    if (!fue.movido) return; // fue un toque normal: lo gestiona el onclick del botón
+    navIgnorarClic = true; setTimeout(() => navIgnorarClic = false, 60);
+    const k = TABS[fue.ultimo];
+    if (k === S.tab) moverPill(fue.ultimo); else { navIgnorarClic = false; cambiarTab(k); navIgnorarClic = true; setTimeout(() => navIgnorarClic = false, 60); }
+  };
+  nav.addEventListener('pointerup', soltar);
+  nav.addEventListener('pointercancel', soltar);
+}
+addEventListener('resize', () => { if (document.querySelector('.nav-pill')) moverPill(TABS.indexOf(S.tab), true); });
+
+/* ---------- deslizar el contenido con el dedo para cambiar de pestaña ---------- */
+function montarDeslizar() {
+  const tab = document.getElementById('tab'); if (!tab) return;
+  let t = null;
+  tab.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || e.target.closest('input, textarea, table')) { t = null; return; }
+    t = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  tab.addEventListener('touchend', e => {
+    if (!t) return;
+    const c = e.changedTouches[0], dx = c.clientX - t.x, dy = c.clientY - t.y, dt = Date.now() - t.t; t = null;
+    if (Math.abs(dx) > 70 && Math.abs(dy) < 45 && dt < 650) {
+      const i = TABS.indexOf(S.tab) + (dx < 0 ? 1 : -1);
+      if (i >= 0 && i < TABS.length) cambiarTab(TABS[i], dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 }
 
 function avatar(n, i) { return `<div class="av" style="background:${COLORES[i % COLORES.length]}">${esc(n.nombre.trim().charAt(0).toUpperCase() || '?')}</div>`; }
