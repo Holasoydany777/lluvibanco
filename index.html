@@ -651,7 +651,25 @@
   .tabla-dias span{ flex:1; min-width:58px; text-align:center; background:var(--cielo-cl); border-radius:12px; padding:6px 4px; font-size:12px; font-weight:700; color:var(--azul); }
   .tabla-dias b{ display:block; font-size:11px; color:var(--gris); font-weight:700; }
   html.apple .tabla-dias span{ background:rgba(255,255,255,.3); border:1px solid rgba(255,255,255,.6); }
-  .sueldo-fila{ gap:10px; }
+  .sueldo-fila{ flex-direction:column; align-items:stretch; gap:8px; }
+  .sf-1, .sf-2{ display:flex; align-items:center; gap:10px; }
+  .sf-2{ padding-left:30px; flex-wrap:wrap; }
+  .paga{ display:flex; align-items:center; gap:4px; background:#EAF8F1; border-radius:999px; padding:3px; }
+  .paga button{ width:28px; height:28px; border-radius:50%; background:#fff; color:#137a4c; font-size:17px; font-weight:800; box-shadow:0 1px 4px rgba(30,70,140,.15); line-height:1; }
+  .paga button:active{ transform:scale(.85); }
+  .paga em{ font-style:normal; font-weight:800; font-size:15px; min-width:28px; text-align:center; color:#137a4c; display:inline-block; font-variant-numeric:tabular-nums; }
+  .paga em.rebajado{ color:var(--oro-osc); }
+  .paga em.pop{ animation: pop2 .4s cubic-bezier(.3,1.7,.5,1); }
+  .paga small{ font-size:10.5px; color:var(--gris); margin-right:2px; }
+  .asis{ background:#F2F6FD; color:var(--gris); border-radius:999px; padding:7px 11px; font-size:12.5px; font-weight:800; filter:grayscale(1); opacity:.7; transition: background .2s, color .2s, filter .2s, opacity .2s, transform .15s; }
+  .asis.on{ background:#FFF3C4; color:#8a5a00; filter:none; opacity:1; box-shadow:0 2px 8px rgba(255,201,60,.35); }
+  .asis:active{ transform:scale(.9); }
+  .sf-2 .lm-sueldo{ margin-left:auto; }
+  html.apple .paga{ background:rgba(255,255,255,.35); } html.apple .paga button{ background:rgba(255,255,255,.75); }
+  html.apple .asis{ background:rgba(255,255,255,.3); } html.apple .asis.on{ background:rgba(255,220,110,.6); }
+  .nota-precio{ margin-top:12px; background:#EAF8F1; color:#155c3b; border-radius:14px; padding:10px 12px; font-size:13px; line-height:1.4; }
+  html.apple .nota-precio{ background:rgba(200,255,225,.45); }
+  .bt .i s{ opacity:.6; font-weight:600; margin-right:4px; font-size:.85em; }
   .sueldo-fila b{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .sueldo-fila.bloq{ opacity:.75; }
   .dias{ display:flex; align-items:center; gap:4px; background:#F2F6FD; border-radius:999px; padding:3px; }
@@ -1424,7 +1442,7 @@ function tabNinos() {
   const E = S.estado;
   const cambio = n => SALDOS_PREV[n.id] === undefined || SALDOS_PREV[n.id] === n.saldo ? '' : (n.saldo > SALDOS_PREV[n.id] ? 'sube' : 'baja');
   const clases = {}; E.ninos.forEach(n => { clases[n.id] = cambio(n); SALDOS_PREV[n.id] = n.saldo; });
-  const total = E.ninos.reduce((a, n) => a + n.saldo, 0), cobrados = E.ninos.filter(n => n.cobradoSemana).length;
+  const total = E.ninos.reduce((a, n) => a + n.saldo, 0), cobrados = E.ninos.filter(n => pagadoSem(n)).length;
   return `<div class="saludo-panel ${A(0)}"><span class="mano">👋</span> ${saludoHora()} <small>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</small></div>
     ${leer('vioAyuda') ? '' : `<button class="aviso-ayuda ${A(0)}" onclick="cambiarTab('ayuda')"><span>📖</span><div><b>¿Primera vez por aquí?</b>Mira la Ayuda: te explica cada botón</div><i>›</i></button>`}
     <div class="rapido">
@@ -1443,59 +1461,102 @@ function filtrarNinos(q) {
   document.querySelectorAll('#gridNinos .nino').forEach(b => b.classList.toggle('hidden', q && !b.dataset.n.includes(q)));
 }
 
+// El sueldo: el máximo es días × sueldo diario (100 / 60 / 40) si la semana ha sido perfecta.
+// El monitor decide cuánto paga (de 5 en 5, nunca más del máximo) y si se lleva el plus por venir todos sus días.
+const pagadoSem = n => n.pagadoSemana || n.cobradoSemana > 0;
+const maxSueldo = n => Math.min(5, n.dias) * S.estado.sueldoDiario;
+const plusAsis = () => S.estado.plusAsistencia ?? 10;
+function pagoDe(n) { if (n.pago == null || n.pago > maxSueldo(n)) n.pago = maxSueldo(n); if (n.asis == null) n.asis = true; return n.pago + (n.asis && n.dias ? plusAsis() : 0); }
 function tabSueldo() {
-  const E = S.estado, pd = E.sueldoDiario;
-  const pendientes = E.ninos.filter(n => !n.cobradoSemana && !n.sinSueldo);
-  const total = pendientes.reduce((a, n) => a + Math.min(5, n.dias) * pd, 0);
+  const E = S.estado, pd = E.sueldoDiario, pa = plusAsis();
+  const pendientes = E.ninos.filter(n => !pagadoSem(n) && !n.sinSueldo && n.dias);
+  const total = pendientes.reduce((a, n) => a + pagoDe(n), 0);
   return `<div class="titulo ${A(0)}">💧 Sueldo de la semana</div>
-    <div class="sub">Cada niño cobra <b>${pd} LM por cada día que viene</b>, como mucho <b>${pd * 5} LM</b> (5 días). Ajusta los días con − y +, y paga una vez a la semana.</div>
-    <div class="tabla-dias ${A(1)}">${[5, 4, 3, 2, 1].map(d => `<span><b>${d} ${d === 1 ? 'día' : 'días'}</b>${d * pd} LM</span>`).join('')}</div>
+    <div class="sub">El máximo es <b>${pd} LM por cada día que viene</b> si la semana ha sido perfecta. Tú decides cuánto se lleva cada uno con − y + (de 5 en 5). Si ha venido todos sus días, se lleva además <b>🌟 +${pa}</b>.</div>
+    <div class="tabla-dias ${A(1)}">${[5, 4, 3, 2, 1].map(d => `<span><b>${d} ${d === 1 ? 'día' : 'días'}</b>máx. ${d * pd}</span>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
       <span class="marcados"><b id="numMarcados">${pendientes.length}</b> marcados · <span id="totalSueldo">${total}</span> LM</span></div>
     <div class="checks">${E.ninos.map((n, i) => {
-      const bloq = n.cobradoSemana || n.sinSueldo;
+      const bloq = pagadoSem(n) || n.sinSueldo;
+      if (!bloq) pagoDe(n);
       return `<label class="check sueldo-fila ${bloq ? 'bloq' : ''} ${A(i + 2)}" data-id="${n.id}">
-        <input type="checkbox" onchange="contarMarcados()" value="${n.id}" ${bloq || !n.dias ? 'disabled' : 'checked'}>
+        <div class="sf-1"><input type="checkbox" onchange="contarMarcados()" value="${n.id}" ${bloq || !n.dias ? 'disabled' : 'checked'}>
         <b>${esc(n.nombre)}</b>
         ${n.sinSueldo ? '<span class="ok sin">🚨 Sin sueldo esta semana</span>'
-          : n.cobradoSemana ? `<span class="ok">✓ Cobró ${n.cobradoSemana} LM</span>`
-          : `<span class="dias" onclick="event.preventDefault()"><button type="button" onclick="cambiarDias('${n.id}',-1)" aria-label="Menos días">−</button><em id="dias-${n.id}">${n.dias}</em><small>${n.dias === 1 ? 'día' : 'días'}</small><button type="button" onclick="cambiarDias('${n.id}',1)" aria-label="Más días">+</button></span><span class="lm-sueldo" id="lm-${n.id}">${Math.min(5, n.dias) * pd} LM</span>`}
+          : bloq ? `<span class="ok">✓ Cobró ${n.cobradoSemana} LM</span>`
+          : `<span class="dias" onclick="event.preventDefault()"><button type="button" onclick="cambiarDias('${n.id}',-1)" aria-label="Menos días">−</button><em id="dias-${n.id}">${n.dias}</em><small>${n.dias === 1 ? 'día' : 'días'}</small><button type="button" onclick="cambiarDias('${n.id}',1)" aria-label="Más días">+</button></span>`}</div>
+        ${bloq ? '' : `<div class="sf-2" onclick="event.preventDefault()">
+          <span class="paga"><button type="button" onclick="cambiarPago('${n.id}',-5)" aria-label="Pagar menos">−</button><em id="pago-${n.id}">${n.pago}</em><small id="max-${n.id}">de ${maxSueldo(n)}</small><button type="button" onclick="cambiarPago('${n.id}',5)" aria-label="Pagar más">+</button></span>
+          <button type="button" class="asis ${n.asis ? 'on' : ''}" id="asis-${n.id}" onclick="cambiarAsis('${n.id}')" title="Ha venido todos sus días">🌟 +${pa}</button>
+          <span class="lm-sueldo" id="lm-${n.id}">${n.dias ? pagoDe(n) : 0} LM</span></div>`}
       </label>`;
     }).join('')}</div>
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de la semana</button>`;
+}
+function pintarFilaSueldo(n) {
+  const em = document.getElementById('pago-' + n.id), mx = document.getElementById('max-' + n.id), lm = document.getElementById('lm-' + n.id), as = document.getElementById('asis-' + n.id);
+  if (em) { em.textContent = n.pago; em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop'); em.classList.toggle('rebajado', n.pago < maxSueldo(n)); }
+  if (mx) mx.textContent = 'de ' + maxSueldo(n);
+  if (as) as.classList.toggle('on', !!n.asis);
+  if (lm) lm.textContent = (n.dias ? pagoDe(n) : 0) + ' LM';
+  contarMarcados();
 }
 function cambiarDias(id, delta) {
   const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
   const nuevo = Math.max(0, Math.min(5, n.dias + delta));
   if (nuevo === n.dias) { sonar('error'); return; }
+  const eraMax = n.pago == null || n.pago >= maxSueldo(n);
   n.dias = nuevo; sonar(delta > 0 ? 'tecla' : 'clic');
-  const em = document.getElementById('dias-' + id), lm = document.getElementById('lm-' + id);
+  if (eraMax || n.pago > maxSueldo(n)) n.pago = maxSueldo(n);
+  const em = document.getElementById('dias-' + id);
   if (em) { em.textContent = nuevo; em.nextElementSibling.textContent = nuevo === 1 ? 'día' : 'días'; em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop'); }
-  if (lm) lm.textContent = nuevo * S.estado.sueldoDiario + ' LM';
   const cb = document.querySelector(`.sueldo-fila[data-id="${id}"] input`);
   if (cb) { cb.disabled = !nuevo; if (!nuevo) cb.checked = false; else if (delta > 0 && nuevo === 1) cb.checked = true; }
-  contarMarcados();
+  pintarFilaSueldo(n);
+}
+function cambiarPago(id, delta) {
+  const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
+  const nuevo = Math.max(0, Math.min(maxSueldo(n), (n.pago ?? maxSueldo(n)) + delta));
+  if (nuevo === n.pago) { sonar('error'); if (delta > 0) toast(`El máximo de ${n.nombre} es ${maxSueldo(n)} LM`, 'o'); return; }
+  n.pago = nuevo; sonar(delta > 0 ? 'tecla' : 'clic');
+  pintarFilaSueldo(n);
+}
+function cambiarAsis(id) {
+  const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
+  n.asis = !n.asis; sonar(n.asis ? 'moneda' : 'clic');
+  pintarFilaSueldo(n);
 }
 function marcarTodos(v) { sonar('clic'); document.querySelectorAll('.check input:not(:disabled)').forEach((c, i) => setTimeout(() => { c.checked = v; contarMarcados(); }, QUIETO ? 0 : i * 25)); }
 function contarMarcados() {
   const marcados = [...document.querySelectorAll('.check input:checked:not(:disabled)')];
   const el = document.getElementById('numMarcados'), tot = document.getElementById('totalSueldo');
   if (!el) return;
-  const total = marcados.reduce((a, c) => { const n = S.estado.ninos.find(x => x.id === c.value); return a + (n ? Math.min(5, n.dias) * S.estado.sueldoDiario : 0); }, 0);
+  const total = marcados.reduce((a, c) => { const n = S.estado.ninos.find(x => x.id === c.value); return a + (n ? pagoDe(n) : 0); }, 0);
   el.textContent = marcados.length; if (tot) tot.textContent = total;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
 }
 async function pagarSueldo(btn) {
-  const pagos = [...document.querySelectorAll('.check input:checked:not(:disabled)')].map(c => ({ id: c.value, dias: (S.estado.ninos.find(x => x.id === c.value) || {}).dias || 0 }));
+  const pagos = [...document.querySelectorAll('.check input:checked:not(:disabled)')].map(c => {
+    const n = S.estado.ninos.find(x => x.id === c.value) || {}; pagoDe(n);
+    return { id: c.value, dias: n.dias || 0, importe: n.pago, asistencia: !!n.asis };
+  });
   if (!pagos.length) return toast('No has marcado a nadie');
-  const total = pagos.reduce((a, p) => a + Math.min(5, p.dias) * S.estado.sueldoDiario, 0);
+  const total = pagos.reduce((a, p) => a + p.importe + (p.asistencia ? plusAsis() : 0), 0);
   if (!confirm(`💧 ¿Pagar el sueldo de la semana a ${pagos.length} ${pagos.length === 1 ? 'niño' : 'niños'}? En total ${total} LM.\n\nSolo se puede pagar una vez por semana.`)) return;
   btn.disabled = true; btn.textContent = 'Pagando…';
   try {
     const r = await api('sueldo', { pagos });
+    S.estado.ninos.forEach(n => { delete n.pago; delete n.asis; });
     toast(`💧 Sueldo pagado a ${r.pagados.length} niños${r.sinSueldo && r.sinSueldo.length ? ' · sin sueldo: ' + r.sinSueldo.join(', ') : ''}${r.yaPagados && r.yaPagados.length ? ' · ya habían cobrado: ' + r.yaPagados.join(', ') : ''}`, 'g');
     confeti(90); sonar('fanfarria'); aplicar(r);
   } catch (e) { toast(e.message, 'r'); btn.disabled = false; btn.textContent = '💧 Pagar sueldo de la semana'; }
+}
+
+/* precios de la tienda según los días que viene: el de 3 días paga el 60 %, el de 2 días el 40 %… */
+function precioNino(c, n) {
+  if (!n || (c.tipo !== 'tienda' && c.tipo !== 'salida') || c.importe >= 0) return c.importe;
+  const d = Math.min(5, n.dias ?? 5); if (d >= 5 || d <= 0) return c.importe;
+  return -Math.max(1, Math.round(-c.importe * d / 5));
 }
 
 function tabResumen() {
@@ -1626,7 +1687,9 @@ const AYUDA = [
       p: 'Pulsa <b>Esc</b>, haz clic en la ✕ o haz clic fuera de la ficha.' },
   ]},
   { s: '💧 Sueldo y Bote', items: [
-    { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b>: 20 LM por cada día que viene el niño (5 días = 100, 3 días = 60, 2 días = 40). En <b>Sueldo</b> ajusta los días de cada niño con − y + (se recuerdan para la semana siguiente) y pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
+    { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b> y lo máximo es 20 LM por cada día que viene el niño si la semana ha sido perfecta (5 días = 100, 3 días = 60, 2 días = 40). En <b>Sueldo</b>: los días se ajustan con el primer − y +, y <b>cuánto cobra</b> con el − y + verde (de 5 en 5, nunca más del máximo). Pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
+    { ic: '🌟', t: 'Asistencia completa', d: 'Si el niño ha venido <b>todos los días que le tocan</b> (sean 2, 3 o 5), deja encendida la 🌟 <b>+10</b> y se lleva 10 LM extra con el sueldo. Si ha faltado algún día, tócala para apagarla.' },
+    { ic: '🏷️', t: 'Precios según los días', d: 'En la Tienda, los que vienen menos días pagan menos: el de 3 días paga el 60% (una Gota de 15 le cuesta 9) y el de 2 días el 40% (le cuesta 6). Así a todos les cuesta lo mismo ahorrar. Sale tachado el precio normal. El <b>premio especial</b> cuesta lo que escribáis.' },
     { ic: '⭐', t: '+10 día genial', d: 'En <b>Resumen</b>: cuando todo el grupo se porta genial, suma 10 LM al Bote Común.' },
     { ic: '🎉', t: 'Canjear premio de grupo', d: 'Cuando el Bote llega a una meta (200, 300 o 400), pulsa <b>Canjear premio</b> y escribe cuánto se gasta.' },
   ]},
@@ -1818,8 +1881,9 @@ function pintarNino(anim = false, soloCuerpo = false) {
   const nivel = c => esIncidencia(c.concepto) ? 'm3' : c.importe >= -5 ? 'm1' : c.importe >= -10 ? 'm2' : 'm3';
   let k = 0;
   const boton = c => {
-    const no = (c.tipo === 'tienda' || c.tipo === 'salida') && n.saldo < -c.importe;
-    const chip = esIncidencia(c.concepto) ? 'Semana sin sueldo' : sig(c.importe);
+    const precio = precioNino(c, n), rebaja = precio !== c.importe;
+    const no = (c.tipo === 'tienda' || c.tipo === 'salida') && n.saldo < -precio;
+    const chip = esIncidencia(c.concepto) ? 'Semana sin sueldo' : (rebaja ? `<s>${-c.importe}</s>` : '') + sig(precio);
     return `<button class="bt ${c.tipo === 'salida' ? 'tienda' : c.tipo} ${c.tipo === 'multa' ? nivel(c) : ''} ${no ? 'no' : ''} ${AN ? 'pop-in' : ''}" style="--i:${k++}" onclick="apuntar(event,${cat.indexOf(c)})">
       <span class="e">${esc(c.emoji)}</span><span class="c">${esc(c.concepto)}</span><span class="i">${chip}</span>${c.tipo === 'salida' ? `<span class="quitar" title="Quitar esta salida" onclick="event.stopPropagation();quitarSalida(${cat.indexOf(c)})">✕</span>` : ''}</button>`;
   };
@@ -1840,7 +1904,9 @@ function pintarNino(anim = false, soloCuerpo = false) {
       + formLibre('m', '✏️ Multa personalizada', 'Para cualquier cosa que no esté en la lista. Escribe el motivo y cuánto quitas.', 'Motivo (ej. Tirar la mochila)', 'Multar', 'r', 'personalizado(event,\'multa\')');
   } else if (S.seg === 'tienda') {
     const t = cat.filter(c => c.tipo === 'tienda');
-    cuerpo = grupo('💧 Premios Gota', t.filter(c => c.importe >= -15))
+    const dn = Math.min(5, n.dias ?? 5);
+    cuerpo = (dn > 0 && dn < 5 ? `<div class="nota-precio">🏷️ ${esc(n.nombre)} viene <b>${dn} ${dn === 1 ? 'día' : 'días'}</b>: paga el <b>${dn * 20}%</b> de cada premio, así le cuesta lo mismo ahorrar que a los que vienen 5 días.</div>` : '')
+      + grupo('💧 Premios Gota', t.filter(c => c.importe >= -15))
       + grupo('⛈️ Premios Tormenta', t.filter(c => c.importe < -15 && c.importe >= -30))
       + grupo('🌈 Premios Arcoíris · salidas', t.filter(c => c.importe < -30).concat(cat.filter(c => c.tipo === 'salida')))
       + `<div class="form form-s"><h3>🚌 Añadir una salida</h3><p>Las salidas fuera del centro que se oferten. Se guardan para todos los niños hasta que la quites con la ✕.</p>
@@ -1924,7 +1990,7 @@ async function enviar(datos, okMsg, tipoToast) {
 }
 const esIncidencia = c => /^incidencia/i.test(String(c || ''));
 let MULTAS_RETIRABLES = [];
-function apuntar(ev, idx) { accion(ev, S.estado.catalogo[idx]); }
+function apuntar(ev, idx) { const c = S.estado.catalogo[idx], n = S.estado.ninos.find(x => x.id === S.abierto); accion(ev, { ...c, importe: precioNino(c, n) }); }
 function accion(ev, c) {
   const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
   const tipo = c.tipo === 'salida' ? 'tienda' : c.tipo;
@@ -2148,7 +2214,7 @@ function demoApi(action, d) {
       return { centro: 'Centro Lluvia', nombre: n.nombre, saldo: saldo(n.id), semana: semana(n.id), movimientos: propios(n.id).slice(0, 40), bote: bote(), metaBote: 400 }; }
     case 'login': return { centro: 'Centro Lluvia' };
     case 'estado': return { centro: 'Centro Lluvia', sueldoDiario: 20, bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
-      ninos: DB.ninos.map(n => ({ ...n, dias: n.dias ?? 5, cobradoSemana: DB.movs.filter(m => m.id === n.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0), saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) };
+      ninos: DB.ninos.map(n => ({ ...n, dias: n.dias ?? 5, cobradoSemana: DB.movs.filter(m => m.id === n.id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(m.concepto) && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0), pagadoSemana: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes), saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) };
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
     case 'limpiar': { const fuera = DB.movs.filter(m => m.id === d.id); if (!fuera.length) throw new Error('No tiene nada que limpiar'); DB.papelera = (DB.papelera || []).concat([{ id: d.id, movs: fuera, lid: 'L' + Math.random().toString(36).slice(2, 8), borrado: new Date().toISOString() }]); DB.movs = DB.movs.filter(m => m.id !== d.id); return { limpiados: fuera.length, estado: demoApi('estado', {}), movimientos: [] }; }
     case 'papelera': return { limpiezas: (DB.papelera || []).slice().reverse().map(g => ({ limpieza: g.lid, id: g.id, nombre: (DB.ninos.find(n => n.id === g.id) || {}).nombre || '?', existe: true, borrado: g.borrado, total: g.movs.reduce((a, m) => a + m.importe, 0), cantidad: g.movs.length, movimientos: g.movs.slice().sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 40) })) };
@@ -2159,7 +2225,7 @@ function demoApi(action, d) {
       if (d.tipo === 'multa' && /^incidencia/i.test(d.concepto)) { imp = -DB.movs.filter(m => m.id === d.id && m.tipo === 'sueldo' && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0); aviso = 'Sin sueldo toda la semana'; }
       if (imp < 0 && a + imp < 0) { if (d.tipo === 'tienda') throw new Error('No tiene suficientes LM'); imp = -a; aviso = a === 0 ? 'Está a 0 LM: toca una tarea de ayuda en lugar de la multa' : 'Solo se han podido quitar ' + a + ' LM'; }
       add(d.id, d.tipo, d.concepto, d.emoji, imp); return { saldo: a + imp, aviso }; }
-    case 'sueldo': { const pagados = [], sin = [], ya = []; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); n.dias = p.dias; if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})`, '💧', Math.min(5, p.dias) * 20); pagados.push(n.nombre); }); return { pagados, yaPagados: ya, sinSueldo: sin }; }
+    case 'sueldo': { const pagados = [], sin = [], ya = []; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); n.dias = p.dias; if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.min(5, p.dias) * 20, imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); return { pagados, yaPagados: ya, sinSueldo: sin }; }
     case 'deshacer': { const p = propios(d.id)[0]; if (!p) throw new Error('No hay nada que deshacer'); DB.movs.splice(DB.movs.indexOf(p), 1); return { deshecho: p.concepto }; }
     case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } DB.bote.push(d.cantidad); return { bote: bote() }; }
     case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }

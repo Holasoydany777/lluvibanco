@@ -286,6 +286,10 @@ function hoyStr_(fecha) {
   return Utilities.formatDate(fecha, Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
 
+function plusAsistencia_() {
+  const v = conf_('PLUS_ASISTENCIA');
+  return v === '' || v === null || v === undefined || isNaN(Number(v)) ? 10 : Number(v);
+}
 function esIncidencia_(concepto) { return /^incidencia/i.test(String(concepto || '')); }
 function conIncidencia_(movs, id) {
   const desde = lunes_();
@@ -372,13 +376,14 @@ function estadoDatos_() {
   return {
     centro: conf_('NOMBRE_CENTRO'),
     sueldoDiario: Number(conf_('SUELDO_DIARIO')) || 20,
+    plusAsistencia: plusAsistencia_(),
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     catalogo: catalogo,
     ninos: ninos_().map(n => ({
       id: n.id, nombre: n.nombre, token: n.token,
       saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
-      dias: n.dias, cobradoSemana: cobradoSemana_(movs, n.id),
+      dias: n.dias, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
     })),
   };
 }
@@ -419,10 +424,15 @@ function movimiento_(d) {
 // Sueldo SEMANAL: cada niño cobra (días que viene × SUELDO_DIARIO), como mucho 5 días. Una vez por semana.
 function cobradoSemana_(movs, id) {
   const desde = lunes_();
-  return movs.filter(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= desde).reduce((a, m) => a + m.importe, 0);
+  return movs.filter(m => m.id === id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(m.concepto) && m.fecha >= desde).reduce((a, m) => a + m.importe, 0);
+}
+function pagadoSemana_(movs, id) {
+  const desde = lunes_();
+  return movs.some(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= desde);
 }
 function sueldo_(pagos) {
   const porDia = Number(conf_('SUELDO_DIARIO')) || 20;
+  const plusAsis = plusAsistencia_();
   const movs = movs_();
   const pagados = [], yaPagados = [], sinSueldo = [];
   const sh = hoja_(HOJA_NINOS), filas = sh.getDataRange().getValues();
@@ -435,7 +445,13 @@ function sueldo_(pagos) {
     if (conIncidencia_(movs, id)) { sinSueldo.push(n.nombre); return; }
     if (movs.some(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= lunes_())) { yaPagados.push(n.nombre); return; }
     if (!dias) return;
-    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo de la semana (' + dias + (dias === 1 ? ' día)' : ' días)'), '💧', dias * porDia);
+    // el máximo (días × sueldo diario) es si la semana ha sido perfecta; el monitor puede pagar menos
+    const max = dias * porDia;
+    const pedido = typeof p === 'object' && p.importe !== undefined && p.importe !== null ? Number(p.importe) : max;
+    const importe = Math.max(0, Math.min(max, Math.round(pedido) || 0));
+    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo de la semana (' + dias + (dias === 1 ? ' día)' : ' días)') + (importe < max ? ' · de ' + max : ''), '💧', importe);
+    // plus por venir todos los días que le tocan
+    if (typeof p === 'object' && p.asistencia) anotar_(n.id, n.nombre, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', plusAsis);
     pagados.push(n.nombre);
   });
   delete MEMO.ninos;
