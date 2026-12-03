@@ -24,18 +24,18 @@ function configurar() {
   if (conf.getLastRow() < 2) {
     conf.getRange(2, 1, 4, 3).setValues([
       ['PIN', '12345678', 'PIN del panel de educadores (de 4 a 8 números)'],
-      ['SUELDO_DIARIO', 4, 'Lluvimonedas que cobra cada niño por día'],
+      ['SUELDO_DIARIO', 20, 'LM por cada día que viene el niño. El sueldo es semanal: días × esto (5 días = 100)'],
       ['NOMBRE_CENTRO', 'Centro Lluvia', 'Nombre que sale en la app'],
       ['META_BOTE', 400, 'Meta final del Bote Común'],
     ]);
     conf.getRange('B2').setNumberFormat('@'); // el PIN como texto
   }
 
-  const ninos = crearHoja_(ss, HOJA_NINOS, ['ID', 'Nombre', 'Código tarjeta', 'Activo']);
+  const ninos = crearHoja_(ss, HOJA_NINOS, ['ID', 'Nombre', 'Código tarjeta', 'Activo', 'Días/semana']);
   if (ninos.getLastRow() < 2) {
     const filas = [];
-    for (let i = 1; i <= 14; i++) filas.push(['N' + i, 'Niño ' + i, nuevoToken_(), true]);
-    ninos.getRange(2, 1, filas.length, 4).setValues(filas);
+    for (let i = 1; i <= 14; i++) filas.push(['N' + i, 'Niño ' + i, nuevoToken_(), true, 5]);
+    ninos.getRange(2, 1, filas.length, 5).setValues(filas);
   }
 
   crearHoja_(ss, HOJA_MOV, ['Fecha', 'ID niño', 'Nombre', 'Tipo', 'Concepto', 'Emoji', 'Importe', 'ID movimiento']);
@@ -111,6 +111,24 @@ const CATALOGO_INICIAL = [
   ['tienda', 'Cofre misterioso', -35, '🎁'],
 ];
 
+// Ejecuta esta función una vez para pasar al SUELDO SEMANAL (20 LM por día que viene, máx. 100)
+function pasarASueldoSemanal() {
+  const conf = hoja_(HOJA_CONF), filas = conf.getDataRange().getValues();
+  for (let i = 1; i < filas.length; i++) if (filas[i][0] === 'SUELDO_DIARIO') {
+    conf.getRange(i + 1, 2).setValue(20);
+    conf.getRange(i + 1, 3).setValue('LM por cada día que viene el niño. El sueldo es semanal: días × esto (5 días = 100)');
+  }
+  const ni = hoja_(HOJA_NINOS);
+  ni.getRange(1, 5).setValue('Días/semana').setFontWeight('bold').setBackground('#1E63C9').setFontColor('#FFFFFF');
+  const n = ni.getLastRow() - 1;
+  if (n > 0) {
+    const r = ni.getRange(2, 5, n, 1), v = r.getValues();
+    r.setValues(v.map(x => [x[0] === '' ? 5 : x[0]]));
+  }
+  invalidar_();
+  Logger.log('Sueldo semanal activado: 20 LM por día, días por niño en la columna E de Niños.');
+}
+
 // Ejecuta esta función una vez para poner los precios nuevos en la pestaña Catálogo.
 // Las salidas que hayáis añadido desde la app se conservan.
 function actualizarCatalogo() {
@@ -158,7 +176,7 @@ function manejar_(d) {
     case 'estado':     return estado_();
     case 'historial':  return historial_(d.id);
     case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
-    case 'sueldo':     return conLock_(() => tras_(sueldo_(d.ids || []), null));
+    case 'sueldo':     return conLock_(() => tras_(sueldo_(d.pagos || d.ids || []), null));
     case 'deshacer':   return conLock_(() => tras_(deshacer_(d.id), d.id));
     case 'bote':       return conLock_(() => tras_(bote_(d), d.id));
     case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
@@ -240,7 +258,7 @@ function ninos_() {
   const filas = hoja_(HOJA_NINOS).getDataRange().getValues().slice(1);
   return MEMO.ninos = filas
     .filter(f => f[0] !== '' && f[3] !== false && String(f[3]).toUpperCase() !== 'FALSE')
-    .map(f => ({ id: String(f[0]), nombre: String(f[1]), token: String(f[2]) }));
+    .map(f => ({ id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: Math.max(0, Math.min(5, f[4] === '' || f[4] === undefined ? 5 : Number(f[4]) || 0)) }));
 }
 
 function movs_() {
@@ -353,13 +371,14 @@ function estadoDatos_() {
     .map(f => ({ tipo: String(f[0]), concepto: String(f[1]), importe: Number(f[2]) || 0, emoji: String(f[3]) }));
   return {
     centro: conf_('NOMBRE_CENTRO'),
-    sueldoDiario: Number(conf_('SUELDO_DIARIO')) || 4,
+    sueldoDiario: Number(conf_('SUELDO_DIARIO')) || 20,
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     catalogo: catalogo,
     ninos: ninos_().map(n => ({
       id: n.id, nombre: n.nombre, token: n.token,
       saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
+      dias: n.dias, cobradoSemana: cobradoSemana_(movs, n.id),
     })),
   };
 }
@@ -397,20 +416,29 @@ function movimiento_(d) {
   return { saldo: actual + importe, aviso: aviso };
 }
 
-function sueldo_(ids) {
-  const cantidad = Number(conf_('SUELDO_DIARIO')) || 4;
-  const hoy = hoyStr_(new Date());
+// Sueldo SEMANAL: cada niño cobra (días que viene × SUELDO_DIARIO), como mucho 5 días. Una vez por semana.
+function cobradoSemana_(movs, id) {
+  const desde = lunes_();
+  return movs.filter(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= desde).reduce((a, m) => a + m.importe, 0);
+}
+function sueldo_(pagos) {
+  const porDia = Number(conf_('SUELDO_DIARIO')) || 20;
   const movs = movs_();
-  const pagados = [], yaPagados = [];
-  const sinSueldo = [];
-  ids.forEach(id => {
+  const pagados = [], yaPagados = [], sinSueldo = [];
+  const sh = hoja_(HOJA_NINOS), filas = sh.getDataRange().getValues();
+  pagos.forEach(p => {
+    const id = typeof p === 'object' ? p.id : p;
     const n = buscarNino_(id);
+    const dias = Math.max(0, Math.min(5, Math.round(Number(typeof p === 'object' ? p.dias : n.dias)) || 0));
+    // se guardan los días de ese niño para la semana que viene
+    for (let i = 1; i < filas.length; i++) if (String(filas[i][0]) === String(id) && Number(filas[i][4]) !== dias) sh.getRange(i + 1, 5).setValue(dias);
     if (conIncidencia_(movs, id)) { sinSueldo.push(n.nombre); return; }
-    const ya = movs.some(m => m.id === id && m.tipo === 'sueldo' && hoyStr_(m.fecha) === hoy);
-    if (ya) { yaPagados.push(n.nombre); return; }
-    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo del día', '💧', cantidad);
+    if (movs.some(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= lunes_())) { yaPagados.push(n.nombre); return; }
+    if (!dias) return;
+    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo de la semana (' + dias + (dias === 1 ? ' día)' : ' días)'), '💧', dias * porDia);
     pagados.push(n.nombre);
   });
+  delete MEMO.ninos;
   return { pagados: pagados, yaPagados: yaPagados, sinSueldo: sinSueldo };
 }
 
@@ -561,6 +589,7 @@ function guardarNino_(d) {
         if (nombre) sh.getRange(i + 1, 2).setValue(nombre);
         if (d.nuevoToken) sh.getRange(i + 1, 3).setValue(nuevoToken_());
         if (d.baja) sh.getRange(i + 1, 4).setValue(false);
+        if (d.dias !== undefined) sh.getRange(i + 1, 5).setValue(Math.max(0, Math.min(5, Math.round(Number(d.dias)) || 0)));
         return {};
       }
     }
@@ -569,7 +598,7 @@ function guardarNino_(d) {
   if (!nombre) throw new Error('Escribe un nombre');
   let max = 0;
   filas.slice(1).forEach(f => { const k = Number(String(f[0]).replace('N', '')); if (k > max) max = k; });
-  sh.appendRow(['N' + (max + 1), nombre, nuevoToken_(), true]);
+  sh.appendRow(['N' + (max + 1), nombre, nuevoToken_(), true, 5]);
   return {};
 }
 
