@@ -253,12 +253,26 @@ function conf_(clave) {
   return MEMO.conf.hasOwnProperty(clave) ? MEMO.conf[clave] : null;
 }
 
+const DIAS_SEM = 'LMXJV';
+// Deja solo letras válidas (L M X J V), sin repetir y en orden. Devuelve null si la celda está vacía.
+function limpiarDias_(v) {
+  if (v === '' || v === undefined || v === null) return null;
+  const t = String(v).toUpperCase();
+  if (t === '-') return '';
+  return DIAS_SEM.split('').filter(l => t.indexOf(l) >= 0).join('');
+}
 function ninos_() {
   if (MEMO.ninos) return MEMO.ninos;
   const filas = hoja_(HOJA_NINOS).getDataRange().getValues().slice(1);
   return MEMO.ninos = filas
     .filter(f => f[0] !== '' && f[3] !== false && String(f[3]).toUpperCase() !== 'FALSE')
-    .map(f => ({ id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: Math.max(0, Math.min(5, f[4] === '' || f[4] === undefined ? 5 : Number(f[4]) || 0)) }));
+    .map(f => {
+      const dias = Math.max(0, Math.min(5, f[4] === '' || f[4] === undefined ? 5 : Number(f[4]) || 0));
+      // columna F: los días que viene (L M X J V). Si está vacía, se toman los primeros según el número de días
+      const guardado = limpiarDias_(f[5]);
+      const diasSem = guardado !== null ? guardado : DIAS_SEM.slice(0, dias);
+      return { id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: guardado !== null ? guardado.length : dias, diasSem: diasSem };
+    });
 }
 
 function movs_() {
@@ -383,7 +397,7 @@ function estadoDatos_() {
     ninos: ninos_().map(n => ({
       id: n.id, nombre: n.nombre, token: n.token,
       saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
-      dias: n.dias, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
+      dias: n.dias, diasSem: n.diasSem, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
     })),
   };
 }
@@ -435,13 +449,11 @@ function sueldo_(pagos) {
   const plusAsis = plusAsistencia_();
   const movs = movs_();
   const pagados = [], yaPagados = [], sinSueldo = [];
-  const sh = hoja_(HOJA_NINOS), filas = sh.getDataRange().getValues();
   pagos.forEach(p => {
     const id = typeof p === 'object' ? p.id : p;
     const n = buscarNino_(id);
-    const dias = Math.max(0, Math.min(5, Math.round(Number(typeof p === 'object' ? p.dias : n.dias)) || 0));
-    // se guardan los días de ese niño para la semana que viene
-    for (let i = 1; i < filas.length; i++) if (String(filas[i][0]) === String(id) && Number(filas[i][4]) !== dias) sh.getRange(i + 1, 5).setValue(dias);
+    // los días salen de lo que tiene apuntado el niño (menú de días L M X J V)
+    const dias = Math.max(0, Math.min(5, n.dias || 0));
     if (conIncidencia_(movs, id)) { sinSueldo.push(n.nombre); return; }
     if (movs.some(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= lunes_())) { yaPagados.push(n.nombre); return; }
     if (!dias) return;
@@ -606,6 +618,12 @@ function guardarNino_(d) {
         if (d.nuevoToken) sh.getRange(i + 1, 3).setValue(nuevoToken_());
         if (d.baja) sh.getRange(i + 1, 4).setValue(false);
         if (d.dias !== undefined) sh.getRange(i + 1, 5).setValue(Math.max(0, Math.min(5, Math.round(Number(d.dias)) || 0)));
+        if (d.diasSem !== undefined) {
+          const ds = limpiarDias_(String(d.diasSem) || '-') || '';
+          if (String(filas[0][5] || '') === '') sh.getRange(1, 6).setValue('Días que viene (L M X J V)').setFontWeight('bold').setBackground('#1E63C9').setFontColor('#FFFFFF');
+          sh.getRange(i + 1, 6).setValue(ds || '-');
+          sh.getRange(i + 1, 5).setValue(ds.length);
+        }
         return {};
       }
     }

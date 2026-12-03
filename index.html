@@ -841,6 +841,34 @@
   }
 
 
+  /* botón y menú de días */
+  .btn-dias{ display:inline-flex; align-items:center; gap:6px; background:#F2F6FD; color:var(--azul-osc); border-radius:999px; padding:5px 9px 5px 8px; font-size:13px; font-weight:800; transition: transform .15s, background .2s; }
+  .btn-dias:active{ transform:scale(.92); } .btn-dias:hover{ background:#E6EEFB; }
+  .btn-dias .letras{ display:inline-flex; gap:2px; }
+  .btn-dias i{ font-style:normal; width:17px; height:17px; border-radius:50%; font-size:10px; line-height:17px; text-align:center; background:#DCE4F2; color:#9AA6C0; }
+  .btn-dias i.si{ background:var(--azul); color:#fff; }
+  .btn-dias.claro{ background:rgba(255,255,255,.22); color:#fff; border:1px solid rgba(255,255,255,.45); margin-top:5px; padding:3px 8px 3px 7px; font-size:12px; }
+  .btn-dias.claro i{ background:rgba(255,255,255,.2); color:rgba(255,255,255,.6); } .btn-dias.claro i.si{ background:#fff; color:var(--azul); }
+  .btn-dias.pop{ animation: pop2 .45s cubic-bezier(.3,1.7,.5,1); }
+  .nm-botones{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  html.apple .btn-dias{ background:rgba(255,255,255,.35); } html.apple .btn-dias i{ background:rgba(255,255,255,.5); }
+  html.apple .btn-dias i.si{ background:var(--azul); color:#fff; } html.apple .btn-dias.claro i{ background:rgba(255,255,255,.2); } html.apple .btn-dias.claro i.si{ background:#fff; color:var(--azul); }
+  .sueldo-fila .btn-dias{ padding:4px 7px 4px 6px; gap:4px; } .sueldo-fila .btn-dias i{ width:15px; height:15px; line-height:15px; font-size:9px; }
+  html.apple .btn-dias.claro{ background:rgba(255,255,255,.22); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .menu-dias .md-ic{ font-size:44px; animation: popIn .5s cubic-bezier(.3,1.6,.5,1) both; }
+  .md-dias{ display:flex; flex-direction:column; gap:7px; margin-top:4px; }
+  .md-dias button{ display:flex; align-items:center; gap:12px; background:#F2F6FD; border:2px solid transparent; border-radius:14px; padding:9px 12px; font-size:15px; font-weight:700; color:var(--gris); text-align:left;
+    transition: background .2s, border-color .2s, color .2s, transform .15s; animation: aparece .4s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay:calc(var(--i) * 50ms); }
+  .md-dias button b{ width:30px; height:30px; border-radius:50%; background:#DCE4F2; color:#8A96B0; display:flex; align-items:center; justify-content:center; font-size:14px; transition: background .2s, color .2s; }
+  .md-dias button span{ flex:1; } .md-dias button em{ font-style:normal; font-weight:800; opacity:0; transform:scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.3,1.8,.5,1); color:var(--verde); }
+  .md-dias button.si{ background:#EAF4FF; border-color:rgba(30,99,201,.35); color:var(--azul-osc); }
+  .md-dias button.si b{ background:var(--azul); color:#fff; } .md-dias button.si em{ opacity:1; transform:none; }
+  .md-dias button:active{ transform:scale(.96); }
+  .md-dias button.pop b{ animation: pop2 .4s cubic-bezier(.3,1.7,.5,1); }
+  .md-res{ margin-top:12px; font-size:13px; color:#3a4560; line-height:1.45; background:#F7F9FD; border-radius:12px; padding:9px 10px; }
+  .md-res .desc{ display:inline-block; background:#EAF8F1; color:#137a4c; border-radius:999px; padding:1px 7px; font-size:11.5px; font-weight:800; }
+  html.apple .md-dias button{ background:rgba(255,255,255,.35); } html.apple .md-dias button.si{ background:rgba(225,240,255,.75); }
+  html.apple .md-res{ background:rgba(255,255,255,.35); }
   /* ===================== FLUIDEZ ===================== */
   /* variables del ratón que no se heredan: al mover el ratón solo se recalcula la tarjeta, no todo lo de dentro */
   @property --mx{ syntax:'<length-percentage>'; inherits:false; initial-value:50%; }
@@ -1472,7 +1500,7 @@ function tabSueldo() {
   const pendientes = E.ninos.filter(n => !pagadoSem(n) && !n.sinSueldo && n.dias);
   const total = pendientes.reduce((a, n) => a + pagoDe(n), 0);
   return `<div class="titulo ${A(0)}">💧 Sueldo de la semana</div>
-    <div class="sub">El máximo es <b>${pd} LM por cada día que viene</b> si la semana ha sido perfecta. Tú decides cuánto se lleva cada uno con − y + (de 5 en 5). Si ha venido todos sus días, se lleva además <b>🌟 +${pa}</b>.</div>
+    <div class="sub">El máximo es <b>${pd} LM por cada día que viene</b> si la semana ha sido perfecta. Con el botón <b>📅</b> de cada niño eliges qué días viene. Tú decides cuánto se lleva cada uno con − y + (de 5 en 5). Si ha venido todos sus días, se lleva además <b>🌟 +${pa}</b>.</div>
     <div class="tabla-dias ${A(1)}">${[5, 4, 3, 2, 1].map(d => `<span><b>${d} ${d === 1 ? 'día' : 'días'}</b>máx. ${d * pd}</span>`).join('')}</div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
       <span class="marcados"><b id="numMarcados">${pendientes.length}</b> marcados · <span id="totalSueldo">${total}</span> LM</span></div>
@@ -1484,7 +1512,7 @@ function tabSueldo() {
         <b>${esc(n.nombre)}</b>
         ${n.sinSueldo ? '<span class="ok sin">🚨 Sin sueldo esta semana</span>'
           : bloq ? `<span class="ok">✓ Cobró ${n.cobradoSemana} LM</span>`
-          : `<span class="dias" onclick="event.preventDefault()"><button type="button" onclick="cambiarDias('${n.id}',-1)" aria-label="Menos días">−</button><em id="dias-${n.id}">${n.dias}</em><small>${n.dias === 1 ? 'día' : 'días'}</small><button type="button" onclick="cambiarDias('${n.id}',1)" aria-label="Más días">+</button></span>`}</div>
+          : `<span onclick="event.preventDefault()">${botonDias(n)}</span>`}</div>
         ${bloq ? '' : `<div class="sf-2" onclick="event.preventDefault()">
           <span class="paga"><button type="button" onclick="cambiarPago('${n.id}',-5)" aria-label="Pagar menos">−</button><em id="pago-${n.id}">${n.pago}</em><small id="max-${n.id}">de ${maxSueldo(n)}</small><button type="button" onclick="cambiarPago('${n.id}',5)" aria-label="Pagar más">+</button></span>
           <button type="button" class="asis ${n.asis ? 'on' : ''}" id="asis-${n.id}" onclick="cambiarAsis('${n.id}')" title="Ha venido todos sus días">🌟 +${pa}</button>
@@ -1501,18 +1529,57 @@ function pintarFilaSueldo(n) {
   if (lm) lm.textContent = (n.dias ? pagoDe(n) : 0) + ' LM';
   contarMarcados();
 }
-function cambiarDias(id, delta) {
+/* ---------- días que viene cada niño (lunes a viernes) ---------- */
+const DIAS = [['L', 'Lunes'], ['M', 'Martes'], ['X', 'Miércoles'], ['J', 'Jueves'], ['V', 'Viernes']];
+const diasDe = n => n.diasSem ?? 'LMXJV'.slice(0, n.dias ?? 5);
+function botonDias(n, claro) {
+  const ds = diasDe(n);
+  return `<button type="button" class="btn-dias ${claro ? 'claro' : ''}" id="bd-${n.id}" onclick="event.preventDefault();event.stopPropagation();menuDias('${n.id}')" title="Qué días viene">
+    📅 <span class="letras">${DIAS.map(([l]) => `<i class="${ds.includes(l) ? 'si' : ''}">${l}</i>`).join('')}</span></button>`;
+}
+function textoDias(ds) {
+  const k = ds.length;
+  if (!k) return '⚠️ No viene ningún día: no cobra sueldo.';
+  if (k === 5) return `Viene <b>los 5 días</b> · sueldo máx. <b>${5 * S.estado.sueldoDiario} LM</b> · precio normal en la tienda.`;
+  return `Viene <b>${k} ${k === 1 ? 'día' : 'días'}</b> · sueldo máx. <b>${k * S.estado.sueldoDiario} LM</b> · en la tienda paga el <b>${k * 20}%</b> <span class="desc">con descuento</span>`;
+}
+let diasEdit = '';
+function menuDias(id) {
   const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
-  const nuevo = Math.max(0, Math.min(5, n.dias + delta));
-  if (nuevo === n.dias) { sonar('error'); return; }
+  sonar('abrir'); diasEdit = diasDe(n);
+  const o = overlay(`<div class="menu-dias"><div class="md-ic">📅</div><h3>¿Qué días viene ${esc(n.nombre)}?</h3>
+    <p>Toca un día para quitarlo o ponerlo.</p>
+    <div class="md-dias">${DIAS.map(([l, nom], i) => `<button type="button" data-l="${l}" class="${diasEdit.includes(l) ? 'si' : ''}" style="--i:${i}" onclick="tocarDia(this)"><b>${l}</b><span>${nom}</span><em>✓</em></button>`).join('')}</div>
+    <div class="md-res" id="mdRes">${textoDias(diasEdit)}</div>
+    <div class="row" style="margin-top:14px"><button class="btn l" style="flex:1" onclick="sonar('cerrar');cerrarOverlay()">Cancelar</button><button class="btn g" style="flex:1" onclick="guardarDias('${id}')">Guardar</button></div></div>`);
+  o.onclick = e => { if (e.target === o) cerrarOverlay(); };
+}
+function tocarDia(b) {
+  const l = b.dataset.l, si = !diasEdit.includes(l);
+  diasEdit = DIAS.map(([x]) => x).filter(x => x === l ? si : diasEdit.includes(x)).join('');
+  b.classList.toggle('si', si); sonar(si ? 'tecla' : 'clic');
+  b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  const r = document.getElementById('mdRes'); if (r) r.innerHTML = textoDias(diasEdit);
+}
+async function guardarDias(id) {
+  const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
+  const nuevo = diasEdit, antes = { diasSem: diasDe(n), dias: n.dias, pago: n.pago };
+  cerrarOverlay();
+  if (nuevo === antes.diasSem) return;
   const eraMax = n.pago == null || n.pago >= maxSueldo(n);
-  n.dias = nuevo; sonar(delta > 0 ? 'tecla' : 'clic');
+  n.diasSem = nuevo; n.dias = nuevo.length;
   if (eraMax || n.pago > maxSueldo(n)) n.pago = maxSueldo(n);
-  const em = document.getElementById('dias-' + id);
-  if (em) { em.textContent = nuevo; em.nextElementSibling.textContent = nuevo === 1 ? 'día' : 'días'; em.classList.remove('pop'); void em.offsetWidth; em.classList.add('pop'); }
-  const cb = document.querySelector(`.sueldo-fila[data-id="${id}"] input`);
-  if (cb) { cb.disabled = !nuevo; if (!nuevo) cb.checked = false; else if (delta > 0 && nuevo === 1) cb.checked = true; }
-  pintarFilaSueldo(n);
+  sonar('ok'); toast(`📅 ${n.nombre}: ${nuevo.length ? nuevo.split('').map(l => DIAS.find(d => d[0] === l)[1]).join(', ') : 'ningún día'}`, 'g');
+  repintarDias(n);
+  try { setEstado(await api('nino', { id, diasSem: nuevo || '-' })); repintarDias(S.estado.ninos.find(x => x.id === id) || n); }
+  catch (e) { Object.assign(n, antes); n.dias = antes.dias; repintarDias(n); sonar('error'); toast(e.message, 'r'); }
+}
+function repintarDias(n) {
+  const bd = document.getElementById('bd-' + n.id);
+  if (bd) { bd.outerHTML = botonDias(n, bd.classList.contains('claro')); const nb = document.getElementById('bd-' + n.id); if (nb && !QUIETO) { nb.classList.add('pop'); } }
+  if (S.abierto === n.id) pintarNino(false);
+  const cb = document.querySelector(`.sueldo-fila[data-id="${n.id}"] input`);
+  if (cb) { const antes = cb.disabled; cb.disabled = !n.dias; if (!n.dias) cb.checked = false; else if (antes) cb.checked = true; pintarFilaSueldo(n); }
 }
 function cambiarPago(id, delta) {
   const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
@@ -1687,7 +1754,8 @@ const AYUDA = [
       p: 'Pulsa <b>Esc</b>, haz clic en la ✕ o haz clic fuera de la ficha.' },
   ]},
   { s: '💧 Sueldo y Bote', items: [
-    { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b> y lo máximo es 20 LM por cada día que viene el niño si la semana ha sido perfecta (5 días = 100, 3 días = 60, 2 días = 40). En <b>Sueldo</b>: los días se ajustan con el primer − y +, y <b>cuánto cobra</b> con el − y + verde (de 5 en 5, nunca más del máximo). Pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
+    { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b> y lo máximo es 20 LM por cada día que viene el niño si la semana ha sido perfecta (5 días = 100, 3 días = 60, 2 días = 40). En <b>Sueldo</b>: los días se eligen con el botón <b>📅</b> de cada niño, y <b>cuánto cobra</b> con el − y + verde (de 5 en 5, nunca más del máximo). Pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
+    { ic: '📅', t: 'Qué días viene', d: 'Pulsa el botón <b>📅 L M X J V</b> (en la ficha del niño, debajo del nombre, o en Sueldo) y toca los días para quitarlos o ponerlos. Los días en azul son los que viene. Con eso se calcula su sueldo máximo y el descuento de la tienda (si viene menos de 5 días).' },
     { ic: '🌟', t: 'Asistencia completa', d: 'Si el niño ha venido <b>todos los días que le tocan</b> (sean 2, 3 o 5), deja encendida la 🌟 <b>+10</b> y se lleva 10 LM extra con el sueldo. Si ha faltado algún día, tócala para apagarla.' },
     { ic: '🏷️', t: 'Precios según los días', d: 'En la Tienda, los que vienen menos días pagan menos: el de 3 días paga el 60% (una Gota de 15 le cuesta 9) y el de 2 días el 40% (le cuesta 6). Así a todos les cuesta lo mismo ahorrar. Sale tachado el precio normal. El <b>premio especial</b> cuesta lo que escribáis.' },
     { ic: '⭐', t: '+10 día genial', d: 'En <b>Resumen</b>: cuando todo el grupo se porta genial, suma 10 LM al Bote Común.' },
@@ -1945,7 +2013,7 @@ function pintarNino(anim = false, soloCuerpo = false) {
     return;
   }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
-      <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
+      <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><div class="nm-botones"><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button>${botonDias(n, true)}</div></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
     <div class="wrap">
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
         `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="sonar('clic');S.seg='${k}';pintarNino(true,true)">${l}</button>`).join('')}</div>
@@ -2179,7 +2247,7 @@ function demoInit() {
     ['tienda','Traer un juguete un viernes',-30,'🧸'],['tienda','El próximo sorteo del mando te toca a ti',-30,'🎮'],['tienda','Ir delante en el coche',-30,'🚗'],['tienda','Nota para casa',-30,'✉️'],['tienda','Escribir en la pizarra',-30,'🖊️'],['tienda','10 minutos extra de juego',-30,'⏱️'],['tienda','Juego especial del armario',-30,'🧩'],['tienda','Deberes con un amigo',-30,'👥'],['tienda','Repartir la merienda',-30,'🧃'],
     ['tienda','Cofre misterioso',-35,'🎁'],['salida','Excursión a la playa',-60,'🚌']
   ].map(([tipo, concepto, importe, emoji]) => ({ tipo, concepto, importe, emoji }));
-  DB = { ninos: nombres.map((n, i) => ({ id: 'N' + (i + 1), nombre: n, token: 'demo' + (i + 1), dias: [5, 5, 3, 5, 2, 5, 3][i % 7] })), movs: [], cat, bote: [] };
+  DB = { ninos: nombres.map((n, i) => ({ id: 'N' + (i + 1), nombre: n, token: 'demo' + (i + 1), dias: [5, 5, 3, 5, 2, 5, 3][i % 7], diasSem: ['LMXJV', 'LMXJV', 'LXV', 'LMXJV', 'MJ', 'LMXJV', 'LXV'][i % 7] })), movs: [], cat, bote: [] };
   const ahora = Date.now(), dia = 864e5;
   DB.ninos.forEach((n, i) => {
     for (let d = 4; d >= 1; d--) {
@@ -2225,10 +2293,10 @@ function demoApi(action, d) {
       if (d.tipo === 'multa' && /^incidencia/i.test(d.concepto)) { imp = -DB.movs.filter(m => m.id === d.id && m.tipo === 'sueldo' && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0); aviso = 'Sin sueldo toda la semana'; }
       if (imp < 0 && a + imp < 0) { if (d.tipo === 'tienda') throw new Error('No tiene suficientes LM'); imp = -a; aviso = a === 0 ? 'Está a 0 LM: toca una tarea de ayuda en lugar de la multa' : 'Solo se han podido quitar ' + a + ' LM'; }
       add(d.id, d.tipo, d.concepto, d.emoji, imp); return { saldo: a + imp, aviso }; }
-    case 'sueldo': { const pagados = [], sin = [], ya = []; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); n.dias = p.dias; if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.min(5, p.dias) * 20, imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); return { pagados, yaPagados: ya, sinSueldo: sin }; }
+    case 'sueldo': { const pagados = [], sin = [], ya = []; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); p.dias = n.dias ?? 5; if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.min(5, p.dias) * 20, imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); return { pagados, yaPagados: ya, sinSueldo: sin }; }
     case 'deshacer': { const p = propios(d.id)[0]; if (!p) throw new Error('No hay nada que deshacer'); DB.movs.splice(DB.movs.indexOf(p), 1); return { deshecho: p.concepto }; }
     case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } DB.bote.push(d.cantidad); return { bote: bote() }; }
-    case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }
+    case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.diasSem !== undefined) { n.diasSem = d.diasSem === '-' ? '' : d.diasSem; n.dias = n.diasSem.length; } if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }
       else DB.ninos.push({ id: 'N' + (DB.ninos.length + 1), nombre: d.nombre, token: 'demo' + (DB.ninos.length + 1) }); return demoApi('estado', {}); }
   }
   }
