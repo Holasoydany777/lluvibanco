@@ -1236,7 +1236,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
     document.querySelectorAll('.filtros button').forEach(b => b.classList.toggle('on', b.dataset.k === S.filtro));
     return;
   }
-  const pct = Math.min(100, Math.round(100 * d.bote / (d.metaBote || 400)));
+  const pct = Math.max(0, Math.min(100, Math.round(100 * d.bote / (d.metaBote || 400))));
   const esEdu = !!S.pin;
   const A = anim ? 'aparece' : '';
   $app.innerHTML = `${bannerDemo()}
@@ -1717,7 +1717,7 @@ function precioNino(c, n) {
 
 function tabResumen() {
   const E = S.estado;
-  const pct = Math.min(100, Math.round(100 * E.bote / (E.metaBote || 400)));
+  const pct = Math.max(0, Math.min(100, Math.round(100 * E.bote / (E.metaBote || 400))));
   const total = E.ninos.reduce((s, n) => s + n.saldo, 0);
   const maxSaldo = Math.max(1, ...E.ninos.map(n => n.saldo));
   return `<div class="titulo ${A(0)}">📊 Resumen de la semana</div>
@@ -1736,8 +1736,14 @@ async function boteEdu(cantidad, concepto) {
   try { const r = await api('bote', { cantidad, concepto }, cantidad < 0 ? '🎉 Canjeando el premio' : '🏆 Sumando al Bote'); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); if (cantidad < 0) { confeti(120); sonar('fanfarria'); } else { sonar('bote'); const b = document.querySelector('.bote-bar'); if (b) { const [x, y] = centro(b); chispas(x, y, 22); } } aplicar(r); } catch (e) { toast(e.message, 'r'); }
 }
 function canjearBote() {
-  const c = Number(prompt('¿Cuántas Lluvimonedas del Bote se gastan en el premio de grupo?', '200'));
-  if (c > 0) boteEdu(-c, 'Premio de grupo');
+  const hay = Math.max(0, S.estado.bote || 0);
+  if (!hay) { sonar('error'); return toast('🏆 El Bote está vacío: no hay nada que canjear', 'o'); }
+  const txt = prompt(`¿Cuántas Lluvimonedas del Bote se gastan en el premio de grupo?\n\nEn el Bote hay ${hay} LM.`, String(Math.min(200, hay)));
+  if (txt === null) return;
+  const c = Math.round(Number(txt));
+  if (!(c > 0)) { sonar('error'); return toast('Escribe un número mayor que 0', 'r'); }
+  if (c > hay) { sonar('error'); return toast(`En el Bote solo hay ${hay} LM`, 'r'); }
+  boteEdu(-c, 'Premio de grupo');
 }
 
 function tabTarjetas() {
@@ -2384,7 +2390,7 @@ function demoApi(action, d) {
       add(d.id, d.tipo, d.concepto, d.emoji, imp); return { saldo: a + imp, aviso }; }
     case 'sueldo': { const pagados = [], sin = [], ya = []; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); p.dias = n.dias ?? 5; if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.min(5, p.dias) * 20, imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); return { pagados, yaPagados: ya, sinSueldo: sin }; }
     case 'deshacer': { const p = propios(d.id)[0]; if (!p) throw new Error('No hay nada que deshacer'); DB.movs.splice(DB.movs.indexOf(p), 1); return { deshecho: p.concepto }; }
-    case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } DB.bote.push(d.cantidad); return { bote: bote() }; }
+    case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } else if (d.cantidad < 0 && bote() + d.cantidad < 0) throw new Error(bote() > 0 ? `En el Bote solo hay ${bote()} LM` : 'El Bote está vacío'); DB.bote.push(d.cantidad); return { bote: bote() }; }
     case 'deshacerSueldo': { const quitar = DB.movs.filter(m => m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(m.concepto) && new Date(m.fecha) >= lunes && (!d.id || m.id === d.id)); const nombres = [...new Set(quitar.map(m => (DB.ninos.find(n => n.id === m.id) || {}).nombre))]; DB.movs = DB.movs.filter(m => !quitar.includes(m)); return { borrados: quitar.length, ninos: nombres, estado: demoApi('estado', {}) }; }
     case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.diasSem !== undefined) { n.diasSem = d.diasSem === '-' ? '' : d.diasSem; n.dias = n.diasSem.length; } if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }
       else DB.ninos.push({ id: 'N' + (DB.ninos.length + 1), nombre: d.nombre, token: 'demo' + (DB.ninos.length + 1) }); return demoApi('estado', {}); }

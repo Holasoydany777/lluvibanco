@@ -527,9 +527,20 @@ function bote_(d) {
     return { saldo: actual - cantidad, bote: saldo_(movs_(), ID_BOTE) };
   }
   // El educador suma (o canjea, con número negativo) Lluvimonedas del Bote
+  const enBote = saldo_(movs_(), ID_BOTE);
+  // el Bote nunca baja de 0: no se puede canjear más de lo que hay
+  if (cantidad < 0 && enBote + cantidad < 0) throw new Error(enBote > 0 ? 'En el Bote solo hay ' + enBote + ' LM' : 'El Bote está vacío');
   const concepto = String(d.concepto || (cantidad > 0 ? 'Extra del educador' : 'Premio de grupo')).slice(0, 80);
   anotar_(ID_BOTE, 'Bote Común', 'bote', concepto, cantidad > 0 ? '⭐' : '🎉', cantidad);
   return { bote: saldo_(movs_(), ID_BOTE) };
+}
+
+// Ejecutar a mano si el Bote se quedó en negativo: lo deja en 0 con un ajuste
+function arreglarBote() {
+  const enBote = saldo_(movs_(), ID_BOTE);
+  if (enBote < 0) anotar_(ID_BOTE, 'Bote Común', 'bote', 'Ajuste: el Bote no puede ser negativo', '🔧', -enBote);
+  invalidar_();
+  Logger.log(enBote < 0 ? 'Bote arreglado: estaba en ' + enBote + ' y ahora está en 0' : 'El Bote estaba bien: ' + enBote + ' LM');
 }
 
 // Borra todo el historial de un niño (su saldo vuelve a 0).
