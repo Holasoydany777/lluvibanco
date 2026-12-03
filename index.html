@@ -872,6 +872,31 @@
   .md-res .desc{ display:inline-block; background:#EAF8F1; color:#137a4c; border-radius:999px; padding:1px 7px; font-size:11.5px; font-weight:800; }
   html.apple .md-dias button{ background:rgba(255,255,255,.35); } html.apple .md-dias button.si{ background:rgba(225,240,255,.75); }
   html.apple .md-res{ background:rgba(255,255,255,.35); }
+  /* pantalla de carga y pastilla de guardando */
+  .carga{ position:fixed; inset:0; z-index:85; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(15,35,80,.45); animation: fundido .25s both; cursor:progress; }
+  .carga-box{ background:#fff; border-radius:26px; padding:26px 24px 22px; width:100%; max-width:300px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,.25); animation: popIn .4s cubic-bezier(.3,1.6,.5,1) both; }
+  .carga-moneda{ position:relative; width:74px; height:74px; margin:0 auto 14px; }
+  .carga-moneda img{ width:100%; height:100%; animation: cargaGira 1.4s cubic-bezier(.5,0,.5,1) infinite; }
+  .carga-aro{ position:absolute; inset:-8px; border-radius:50%; border:3px solid rgba(92,194,255,.25); border-top-color:var(--azul); animation: giraPlano .9s linear infinite; }
+  @keyframes giraPlano{ to{ transform:rotate(360deg) } }
+  @keyframes cargaGira{ 0%{ transform:rotateY(0) } 50%{ transform:rotateY(180deg) scale(.92) } 100%{ transform:rotateY(360deg) } }
+  .carga-box b{ display:block; font-size:16px; font-weight:800; color:var(--azul-osc); line-height:1.3; }
+  .puntos i{ font-style:normal; animation: punto3 1.2s infinite; } .puntos i:nth-child(2){ animation-delay:.2s } .puntos i:nth-child(3){ animation-delay:.4s }
+  @keyframes punto3{ 0%,60%,100%{ opacity:.2 } 30%{ opacity:1 } }
+  .carga-barra{ height:6px; border-radius:6px; background:#E6EEFB; overflow:hidden; margin-top:14px; }
+  .carga-barra i{ display:block; height:100%; width:40%; border-radius:6px; background:linear-gradient(90deg,#5CC2FF,var(--azul)); animation: cargaBarra 1.1s ease-in-out infinite; }
+  @keyframes cargaBarra{ from{ transform:translateX(-110%) } to{ transform:translateX(260%) } }
+  .carga-lento{ display:block; font-size:12px; color:var(--gris); margin-top:10px; max-height:0; opacity:0; overflow:hidden; transition: max-height .4s, opacity .4s; }
+  .carga.lento .carga-lento{ max-height:40px; opacity:1; }
+  .carga.fuera{ animation: fundido .3s reverse both; } .carga.fuera .carga-box{ transition: transform .3s, opacity .3s; transform:scale(.9); opacity:0; }
+  .carga.bien .carga-aro{ border-color:var(--verde); animation:none; }
+  html.apple .carga{ background:rgba(15,35,80,.2); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  html.apple .carga-box{ background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.85); -webkit-backdrop-filter:blur(30px) saturate(190%); backdrop-filter:blur(30px) saturate(190%); box-shadow: inset 0 1.5px 0 #fff, 0 20px 50px rgba(0,0,0,.2); }
+  .guardando{ position:fixed; top:calc(12px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); z-index:84; background:var(--tinta); color:#fff; font-size:12.5px; font-weight:700; padding:7px 13px; border-radius:999px; display:flex; align-items:center; gap:7px; box-shadow:0 6px 18px rgba(0,0,0,.2); animation: bajaPastilla .35s cubic-bezier(.3,1.5,.5,1) both; pointer-events:none; }
+  .guardando .gir{ width:12px; height:12px; border-radius:50%; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation: giraPlano .7s linear infinite; }
+  .guardando.hecho{ background:var(--verde); } .guardando.fallo{ background:var(--rojo); }
+  .guardando.fuera{ transition: transform .3s, opacity .3s; transform:translate(-50%,-20px); opacity:0; }
+  @keyframes bajaPastilla{ from{ transform:translate(-50%,-24px); opacity:0 } to{ transform:translate(-50%,0); opacity:1 } }
   /* ===================== FLUIDEZ ===================== */
   /* variables del ratón que no se heredan: al mover el ratón solo se recalcula la tarjeta, no todo lo de dentro */
   @property --mx{ syntax:'<length-percentage>'; inherits:false; initial-value:50%; }
@@ -917,17 +942,65 @@ const COLORES = ['#2A86DD','#22B573','#6A43D6','#E5562B','#D18A0B','#E5729A','#2
 let S = { pin: localStorage.getItem('lluvi_pin') || '', estado: null, tab: 'ninos', abierto: null, seg: 'plus', filtro: 'todo' };
 
 /* ============================ API ============================ */
-async function api(action, data = {}) {
-  if (DEMO) return demoApi(action, data);
-  let res;
-  if (action === 'familia') {
-    res = await fetch(API_URL + '?action=familia&t=' + encodeURIComponent(data.t));
-  } else {
-    res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, pin: S.pin, ...data }) });
-  }
-  const j = await res.json();
-  if (!j.ok) throw new Error(j.error || 'Error');
-  return j;
+// carga: texto para la pantalla de carga (acciones grandes: borrar, pagar…). Sin texto, las escrituras
+// enseñan una pastilla pequeña de "Guardando…". Las lecturas no enseñan nada.
+const SOLO_LEER = ['estado', 'historial', 'familia', 'login', 'papelera'];
+async function api(action, data = {}, carga) {
+  const fin = SOLO_LEER.includes(action) ? null : carga ? pantallaCarga(carga) : guardando();
+  try {
+    if (DEMO) { const r = await demoApi(action, data); if (carga) await new Promise(ok => setTimeout(ok, 700)); if (fin) fin(true); return r; }
+    let res;
+    if (action === 'familia') {
+      res = await fetch(API_URL + '?action=familia&t=' + encodeURIComponent(data.t));
+    } else {
+      res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, pin: S.pin, ...data }) });
+    }
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'Error');
+    if (fin) fin(true);
+    return j;
+  } catch (e) { if (fin) fin(false); throw e; }
+}
+
+/* ---------- pantalla de carga (para lo que tarda) ---------- */
+let cargaN = 0;
+function pantallaCarga(texto) {
+  cargaN++;
+  let el = null, lento = null, cerrado = false;
+  // solo sale si tarda: lo rápido no parpadea
+  const t = setTimeout(() => {
+    if (cerrado) return;
+    el = document.querySelector('.carga');
+    if (!el) { el = document.createElement('div'); el.className = 'carga'; document.body.appendChild(el); }
+    el.innerHTML = `<div class="carga-box"><div class="carga-moneda"><img src="${LOGO}" alt=""><span class="carga-aro"></span></div>
+      <b>${texto}<span class="puntos"><i>.</i><i>.</i><i>.</i></span></b><div class="carga-barra"><i></i></div>
+      <small class="carga-lento">Está tardando un poco más de lo normal… no cierres la página</small></div>`;
+    sonar('abrir');
+    lento = setTimeout(() => el && el.classList.add('lento'), 7000);
+  }, 450);
+  return ok => {
+    cerrado = true; clearTimeout(t); clearTimeout(lento);
+    if (--cargaN > 0 || !el) return;
+    const e = el; e.classList.add('fuera', ok ? 'bien' : 'mal');
+    setTimeout(() => e.remove(), ok && !QUIETO ? 420 : 250);
+  };
+}
+/* ---------- pastilla "Guardando…" para lo que se apunta por detrás ---------- */
+let guardN = 0, guardT = null;
+function guardando() {
+  guardN++;
+  const t = setTimeout(() => {
+    let p = document.querySelector('.guardando');
+    if (!p) { p = document.createElement('div'); p.className = 'guardando'; document.body.appendChild(p); }
+    clearTimeout(guardT); p.className = 'guardando'; p.innerHTML = '<span class="gir"></span>Guardando…';
+  }, 400);
+  return ok => {
+    clearTimeout(t);
+    if (--guardN > 0) return;
+    const p = document.querySelector('.guardando'); if (!p) return;
+    p.classList.add(ok ? 'hecho' : 'fallo'); p.innerHTML = ok ? '✓ Guardado' : '⚠️ No se ha guardado';
+    clearTimeout(guardT); guardT = setTimeout(() => { p.classList.add('fuera'); setTimeout(() => p.remove(), 300); }, ok ? 900 : 2200);
+  };
 }
 
 /* ============================ CACHÉ LOCAL ============================ */
@@ -1531,7 +1604,7 @@ async function deshacerSueldo() {
   const pagados = S.estado.ninos.filter(pagadoSem);
   if (!confirm(`↩️ ¿Deshacer el sueldo de esta semana?\n\nSe quita lo cobrado a ${pagados.length} ${pagados.length === 1 ? 'niño' : 'niños'} y se podrá volver a pagar.`)) return;
   try {
-    const r = await api('deshacerSueldo', {});
+    const r = await api('deshacerSueldo', {}, '↩️ Deshaciendo el sueldo de la semana');
     S.estado.ninos.forEach(n => { delete n.pago; delete n.asis; });
     sonar('deshacer'); toast(`↩️ Sueldo deshecho (${r.ninos.length} ${r.ninos.length === 1 ? 'niño' : 'niños'}). Ya se puede volver a pagar.`, 'g');
     aplicar(r);
@@ -1628,7 +1701,7 @@ async function pagarSueldo(btn) {
   if (!confirm(`💧 ¿Pagar el sueldo de la semana a ${pagos.length} ${pagos.length === 1 ? 'niño' : 'niños'}? En total ${total} LM.\n\nSolo se puede pagar una vez por semana.`)) return;
   btn.disabled = true; btn.textContent = 'Pagando…';
   try {
-    const r = await api('sueldo', { pagos });
+    const r = await api('sueldo', { pagos }, '💧 Pagando el sueldo');
     S.estado.ninos.forEach(n => { delete n.pago; delete n.asis; });
     toast(`💧 Sueldo pagado a ${r.pagados.length} niños${r.sinSueldo && r.sinSueldo.length ? ' · sin sueldo: ' + r.sinSueldo.join(', ') : ''}${r.yaPagados && r.yaPagados.length ? ' · ya habían cobrado: ' + r.yaPagados.join(', ') : ''}`, 'g');
     confeti(90); sonar('fanfarria'); aplicar(r);
@@ -1660,7 +1733,7 @@ function tabResumen() {
     </div></div>`;
 }
 async function boteEdu(cantidad, concepto) {
-  try { const r = await api('bote', { cantidad, concepto }); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); if (cantidad < 0) { confeti(120); sonar('fanfarria'); } else { sonar('bote'); const b = document.querySelector('.bote-bar'); if (b) { const [x, y] = centro(b); chispas(x, y, 22); } } aplicar(r); } catch (e) { toast(e.message, 'r'); }
+  try { const r = await api('bote', { cantidad, concepto }, cantidad < 0 ? '🎉 Canjeando el premio' : '🏆 Sumando al Bote'); toast(`🏆 Bote ${sig(cantidad)} LM`, 'g'); if (cantidad < 0) { confeti(120); sonar('fanfarria'); } else { sonar('bote'); const b = document.querySelector('.bote-bar'); if (b) { const [x, y] = centro(b); chispas(x, y, 22); } } aplicar(r); } catch (e) { toast(e.message, 'r'); }
 }
 function canjearBote() {
   const c = Number(prompt('¿Cuántas Lluvimonedas del Bote se gastan en el premio de grupo?', '200'));
@@ -1684,7 +1757,7 @@ function tabTarjetas() {
 }
 async function nuevoNino() {
   const v = document.getElementById('nuevoNombre').value.trim(); if (!v) return toast('Escribe un nombre');
-  try { setEstado(await api('nino', { nombre: v })); toast('Añadido ' + v, 'g'); pintarPanel(); } catch (e) { toast(e.message, 'r'); }
+  try { setEstado(await api('nino', { nombre: v }, '➕ Añadiendo a ' + esc(v))); toast('Añadido ' + v, 'g'); pintarPanel(); } catch (e) { toast(e.message, 'r'); }
 }
 function editarNombre() {
   const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
@@ -1709,11 +1782,11 @@ async function guardarNombre() {
 }
 async function renombrar(id, actual) {
   const v = prompt('Nombre del niño (solo el nombre, sin apellidos):', actual); if (!v || v === actual) return;
-  try { setEstado(await api('nino', { id, nombre: v })); toast('Nombre cambiado', 'g'); if (S.abierto) pintarNino(); else pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
+  try { setEstado(await api('nino', { id, nombre: v }, '✏️ Cambiando el nombre')); toast('Nombre cambiado', 'g'); if (S.abierto) pintarNino(); else pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
 }
 async function nuevoCodigo(id, nombre) {
   if (!confirm(`¿Crear un código nuevo para ${nombre}? La tarjeta antigua dejará de funcionar y habrá que grabar otra.`)) return;
-  try { setEstado(await api('nino', { id, nuevoToken: true })); toast('Código nuevo creado: graba la tarjeta otra vez', 'o'); pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
+  try { setEstado(await api('nino', { id, nuevoToken: true }, '🔄 Creando un código nuevo')); toast('Código nuevo creado: graba la tarjeta otra vez', 'o'); pintarPanel(false); } catch (e) { toast(e.message, 'r'); }
 }
 async function copiar(token) {
   try { await navigator.clipboard.writeText(urlTarjeta(token)); toast('📋 Enlace copiado', 'g'); }
@@ -1907,7 +1980,7 @@ async function recuperarDePapelera(ev, limpieza, id) {
   sonar('abrir');
   if (card && !QUIETO) { card.style.transition = 'transform .45s cubic-bezier(.5,-0.4,.7,1), opacity .45s'; card.style.transform = 'translateY(-30px) scale(.9)'; card.style.opacity = '.3'; }
   try {
-    const r = await api('recuperar', { id, limpieza });
+    const r = await api('recuperar', { id, limpieza }, '↩️ Devolviendo los movimientos a ' + esc(g.nombre));
     setEstado(r.estado); sonar('moneda'); confeti(50);
     toast(`↩️ ${r.recuperados} movimientos devueltos a ${g.nombre}`, 'g');
     PAPELERA = null; cargarPapelera();
@@ -1920,7 +1993,7 @@ async function vaciarPapelera(limpieza) {
   sonar('deshacer'); setTimeout(() => sonar('vuela'), 100);
   if (card) { const [x, y] = centro(card); chispas(x, y, 30, ['#FF8A3D', '#EF4B4B', '#FFC93C', '#6B7590']); if (!QUIETO) { card.style.transition = 'transform .5s ease-in, opacity .5s, filter .5s'; card.style.transform = 'scale(.6) rotate(-6deg)'; card.style.opacity = '0'; card.style.filter = 'blur(6px)'; } }
   try {
-    PAPELERA = (await api('vaciar', { limpieza })).limpiezas;
+    PAPELERA = (await api('vaciar', { limpieza }, '🔥 Borrando para siempre')).limpiezas;
     setTimeout(() => { toast('🔥 Borrado para siempre', 'o'); if (S.tab === 'papelera') { ANIM = false; document.getElementById('tab').innerHTML = tabPapelera(); montarPapelera(); } }, QUIETO ? 0 : 480);
   } catch (e) { sonar('error'); toast(e.message, 'r'); PAPELERA = null; cargarPapelera(); }
 }
@@ -2146,7 +2219,7 @@ async function limpiarNino() {
   if (sd) { const [x, y] = centro(sd); chispas(x, y, 24, ['#FFFFFF', '#CFEFFF', '#FFC93C']); animarNumero(sd, n.saldo, 0, v => sd.textContent = v); }
   const mio = ++seq;
   try {
-    const r = await api('limpiar', { id: n.id });
+    const r = await api('limpiar', { id: n.id }, '🧹 Borrando todo lo de ' + esc(n.nombre));
     LIMPIADO[n.id] = true; PAPELERA = null;
     setTimeout(() => { aplicar(r, mio); sonar('ok'); toast(`🧹 ${n.nombre} empieza de cero (${r.limpiados} movimientos a la Papelera)`, 'g'); }, QUIETO ? 0 : 500);
   } catch (e) { sonar('error'); toast(e.message, 'r'); await recargar(); if (S.abierto) { movsAbierto = (await api('historial', { id: S.abierto })).movimientos; pintarNino(); } }
@@ -2156,7 +2229,7 @@ async function recuperarNino() {
   sonar('abrir');
   const mio = ++seq;
   try {
-    const r = await api('recuperar', { id: n.id });
+    const r = await api('recuperar', { id: n.id }, '↩️ Recuperando lo de ' + esc(n.nombre));
     delete LIMPIADO[n.id]; PAPELERA = null;
     aplicar(r, mio); sonar('moneda'); confeti(40);
     toast(`↩️ Recuperados ${r.recuperados} movimientos de ${n.nombre}`, 'g');
