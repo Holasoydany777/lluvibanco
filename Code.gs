@@ -177,6 +177,7 @@ function manejar_(d) {
     case 'historial':  return historial_(d.id);
     case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
     case 'sueldo':     return conLock_(() => tras_(sueldo_(d.pagos || d.ids || []), null));
+    case 'deshacerSueldo': return conLock_(() => tras_(deshacerSueldoSemana_(d.id), null));
     case 'deshacer':   return conLock_(() => tras_(deshacer_(d.id), d.id));
     case 'bote':       return conLock_(() => tras_(bote_(d), d.id));
     case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
@@ -468,6 +469,28 @@ function sueldo_(pagos) {
   });
   delete MEMO.ninos;
   return { pagados: pagados, yaPagados: yaPagados, sinSueldo: sinSueldo };
+}
+
+// Quita el sueldo (y la estrella de asistencia) pagado ESTA semana, para poder volver a pagarlo.
+// Sin id = a todos los niños; con id = solo a ese niño.
+function deshacerSueldoSemana_(id) {
+  const sh = hoja_(HOJA_MOV), filas = sh.getDataRange().getValues(), desde = lunes_();
+  const borrar = [], nombres = {};
+  for (let i = 1; i < filas.length; i++) {
+    const f = filas[i], fecha = f[0] instanceof Date ? f[0] : new Date(f[0]);
+    if (String(f[3]) === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(String(f[4])) && fecha >= desde && (!id || String(f[1]) === String(id))) {
+      borrar.push(i + 1); nombres[String(f[2])] = true;
+    }
+  }
+  for (let k = borrar.length - 1; k >= 0; k--) sh.deleteRow(borrar[k]);
+  delete MEMO.movs;
+  return { borrados: borrar.length, ninos: Object.keys(nombres) };
+}
+// Ejecutar a mano desde el editor: vuelve a dejar el sueldo de esta semana sin pagar
+function reactivarSueldoSemana() {
+  const r = deshacerSueldoSemana_();
+  invalidar_();
+  Logger.log('Sueldo de la semana reactivado: ' + r.borrados + ' movimientos quitados (' + r.ninos.join(', ') + ')');
 }
 
 function deshacer_(id) {

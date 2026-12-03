@@ -667,6 +667,9 @@
   .sf-2 .lm-sueldo{ margin-left:auto; }
   html.apple .paga{ background:rgba(255,255,255,.35); } html.apple .paga button{ background:rgba(255,255,255,.75); }
   html.apple .asis{ background:rgba(255,255,255,.3); } html.apple .asis.on{ background:rgba(255,220,110,.6); }
+  .deshacer-sueldo{ margin-top:22px; }
+  .nota-deshacer{ font-size:12px; color:var(--gris); text-align:center; margin-top:6px; }
+  @media (min-width:900px){ .deshacer-sueldo, .nota-deshacer{ max-width:420px; } }
   .nota-precio{ margin-top:12px; background:#EAF8F1; color:#155c3b; border-radius:14px; padding:10px 12px; font-size:13px; line-height:1.4; }
   html.apple .nota-precio{ background:rgba(200,255,225,.45); }
   .bt .i s{ opacity:.6; font-weight:600; margin-right:4px; font-size:.85em; }
@@ -1340,6 +1343,7 @@ function despuesDeTab() {
   }
   if (S.tab === 'ayuda') guardar('vioAyuda', true);
   if (S.tab === 'papelera') cargarPapelera();
+  if (S.tab === 'sueldo') montarMantener(document.getElementById('btnDeshacerSueldo'), deshacerSueldo);
   if (S.tab === 'ayuda') { delete SEGLUZ.ayuda; montarSegLuz(document.querySelector('.ay-modo'), 'ayuda'); }
 }
 function saludoHora() {
@@ -1519,7 +1523,19 @@ function tabSueldo() {
           <span class="lm-sueldo" id="lm-${n.id}">${n.dias ? pagoDe(n) : 0} LM</span></div>`}
       </label>`;
     }).join('')}</div>
-    <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de la semana</button>`;
+    <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de la semana</button>
+    ${E.ninos.some(pagadoSem) ? `<button class="btn-mantener deshacer-sueldo ${A(E.ninos.length + 3)}" id="btnDeshacerSueldo"><span class="relleno"></span><span class="txt">↩️ Mantén pulsado para deshacer el sueldo de esta semana</span></button>
+      <div class="nota-deshacer">Quita lo que se ha pagado esta semana (sueldo y 🌟) para volver a pagarlo. Úsalo si os habéis equivocado.</div>` : ''}`;
+}
+async function deshacerSueldo() {
+  const pagados = S.estado.ninos.filter(pagadoSem);
+  if (!confirm(`↩️ ¿Deshacer el sueldo de esta semana?\n\nSe quita lo cobrado a ${pagados.length} ${pagados.length === 1 ? 'niño' : 'niños'} y se podrá volver a pagar.`)) return;
+  try {
+    const r = await api('deshacerSueldo', {});
+    S.estado.ninos.forEach(n => { delete n.pago; delete n.asis; });
+    sonar('deshacer'); toast(`↩️ Sueldo deshecho (${r.ninos.length} ${r.ninos.length === 1 ? 'niño' : 'niños'}). Ya se puede volver a pagar.`, 'g');
+    aplicar(r);
+  } catch (e) { sonar('error'); toast(e.message, 'r'); }
 }
 function pintarFilaSueldo(n) {
   const em = document.getElementById('pago-' + n.id), mx = document.getElementById('max-' + n.id), lm = document.getElementById('lm-' + n.id), as = document.getElementById('asis-' + n.id);
@@ -2296,6 +2312,7 @@ function demoApi(action, d) {
     case 'sueldo': { const pagados = [], sin = [], ya = []; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); p.dias = n.dias ?? 5; if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.min(5, p.dias) * 20, imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); return { pagados, yaPagados: ya, sinSueldo: sin }; }
     case 'deshacer': { const p = propios(d.id)[0]; if (!p) throw new Error('No hay nada que deshacer'); DB.movs.splice(DB.movs.indexOf(p), 1); return { deshecho: p.concepto }; }
     case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } DB.bote.push(d.cantidad); return { bote: bote() }; }
+    case 'deshacerSueldo': { const quitar = DB.movs.filter(m => m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(m.concepto) && new Date(m.fecha) >= lunes && (!d.id || m.id === d.id)); const nombres = [...new Set(quitar.map(m => (DB.ninos.find(n => n.id === m.id) || {}).nombre))]; DB.movs = DB.movs.filter(m => !quitar.includes(m)); return { borrados: quitar.length, ninos: nombres, estado: demoApi('estado', {}) }; }
     case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.diasSem !== undefined) { n.diasSem = d.diasSem === '-' ? '' : d.diasSem; n.dias = n.diasSem.length; } if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }
       else DB.ninos.push({ id: 'N' + (DB.ninos.length + 1), nombre: d.nombre, token: 'demo' + (DB.ninos.length + 1) }); return demoApi('estado', {}); }
   }
