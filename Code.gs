@@ -54,7 +54,7 @@ function configurar() {
 }
 
 const CATALOGO_INICIAL = [
-  // Pluses (devengos)
+  // ⭐ Pluses (devengos)
   ['plus', 'Plus de limpieza', 1, '🧽'],
   ['plus', 'Plus orden', 1, '📦'],
   ['plus', 'Plus buenos modales', 1, '🙋'],
@@ -66,44 +66,62 @@ const CATALOGO_INICIAL = [
   ['plus', 'Insignia conseguida', 3, '🏅'],
   ['plus', 'Reto de la semana', 2, '🎯'],
   ['plus', 'Lluvi-reparación', 1, '🔄'],
-  // Multas (deducciones)
-  ['multa', 'Palabrota', -1, '🤬'],
-  ['multa', 'No cumplir una norma', -1, '📏'],
-  ['multa', 'No traer agenda o deberes', -1, '🎒'],
-  ['multa', 'Mal uso del agua', -1, '🚰'],
-  ['multa', 'No lavarse las manos con jabón', -1, '🧼'],
-  ['multa', 'Correr dentro del centro', -1, '🏃'],
-  ['multa', 'Gritar en la hora de deberes', -1, '📢'],
-  ['multa', 'Jugar con la comida o tirarla', -1, '🍞'],
-  ['multa', 'No hacer la tarea', -2, '📝'],
-  ['multa', 'Mal uso del baño', -2, '🚽'],
-  ['multa', 'Insultar a un compañero', -2, '🗯️'],
-  ['multa', 'Burlarse de un compañero', -2, '🤭'],
-  ['multa', 'Coger cosas de otro sin permiso', -2, '👜'],
-  ['multa', 'Salir de la sala sin permiso', -2, '🚪'],
-  ['multa', 'Romper material', -3, '🔨'],
-  ['multa', 'Faltar al respeto a un educador', -3, '🙅'],
-  ['multa', 'Empujar o pegar a un compañero', -4, '✋'],
-  ['multa', 'Tirar cosas a alguien', -4, '🥏'],
-  ['multa', 'Incidencia: sin sueldo hoy', -4, '🚨'],
-  // Lluvitienda (gastos)
-  ['tienda', 'Dado de la suerte', -2, '🍀'],
-  ['tienda', 'Pegatina brillante', -3, '⭐'],
-  ['tienda', 'Chuche sorpresa', -4, '🍬'],
-  ['tienda', 'Dibujo para colorear', -4, '🖍️'],
-  ['tienda', 'Vaso extra de refresco', -5, '🥤'],
-  ['tienda', 'Trae tu juguete', -5, '🧸'],
-  ['tienda', 'Elegir juego de mesa', -6, '🎲'],
-  ['tienda', 'Carta del comodín', -6, '🃏'],
-  ['tienda', 'Nota para casa', -8, '✉️'],
-  ['tienda', 'Escribir en la pizarra', -8, '🖊️'],
-  ['tienda', '10 minutos extra de juego', -10, '⏱️'],
-  ['tienda', 'Juego especial del armario', -10, '🧩'],
-  ['tienda', 'Deberes con un amigo', -10, '👥'],
-  ['tienda', 'Repartir la merienda', -12, '🧃'],
-  ['tienda', '¡El mando es tuyo!', -25, '🎮'],
+  // 🟡 Multas amarillas (−5)
+  ['multa', 'Palabrota', -5, '🤬'],
+  ['multa', 'No cumplir una norma', -5, '📏'],
+  ['multa', 'Mal uso del agua', -5, '🚰'],
+  ['multa', 'Correr dentro del centro', -5, '🏃'],
+  ['multa', 'Estar en el centro con juguetes sin permiso', -5, '🧸'],
+  ['multa', 'No lavarse las manos con jabón', -5, '🧼'],
+  ['multa', 'Gritar en la hora de deberes', -5, '📢'],
+  ['multa', 'Jugar con la comida o tirarla', -5, '🍞'],
+  // 🟠 Multas naranjas (−10)
+  ['multa', 'No traer agenda o deberes', -10, '🎒'],
+  ['multa', 'Coger cosas de otro sin permiso', -10, '👜'],
+  ['multa', 'Insultar a un compañero', -10, '🗯️'],
+  ['multa', 'Burlarse de un compañero', -10, '🤭'],
+  ['multa', 'Mal uso del baño', -10, '🚽'],
+  ['multa', 'Faltar al respeto a un educador', -10, '🙅'],
+  ['multa', 'No hacer la tarea', -10, '📝'],
+  ['multa', 'Salir de la sala sin permiso', -10, '🚪'],
+  ['multa', 'Romper material', -10, '🔨'],
+  // 🔴 Multa roja (−15)
+  ['multa', 'Empujar o pegar a un compañero', -15, '✋'],
+  ['multa', 'Tirar cosas a alguien', -15, '🥏'],
+  ['multa', 'Incidencia: toda la semana sin sueldo', 0, '🚨'],
+  // 💧 Premios Gota (15)
+  ['tienda', 'Chuche sorpresa', -15, '🍬'],
+  ['tienda', 'Vaso extra de refresco', -15, '🥤'],
+  ['tienda', 'Dado de la suerte', -15, '🍀'],
+  ['tienda', 'Pegatina brillante', -15, '⭐'],
+  ['tienda', 'Dibujo para colorear', -15, '🖍️'],
+  ['tienda', 'Elegir juego de mesa', -15, '🎲'],
+  ['tienda', 'Carta del comodín', -15, '🃏'],
+  // ⛈️ Premios Tormenta (30)
+  ['tienda', 'Traer un juguete un viernes', -30, '🧸'],
+  ['tienda', 'El próximo sorteo del mando te toca a ti', -30, '🎮'],
+  ['tienda', 'Ir delante en el coche', -30, '🚗'],
+  ['tienda', 'Nota para casa', -30, '✉️'],
+  ['tienda', 'Escribir en la pizarra', -30, '🖊️'],
+  ['tienda', '10 minutos extra de juego', -30, '⏱️'],
+  ['tienda', 'Juego especial del armario', -30, '🧩'],
+  ['tienda', 'Deberes con un amigo', -30, '👥'],
+  ['tienda', 'Repartir la merienda', -30, '🧃'],
+  // 🌈 Premios Arcoíris (las salidas se añaden desde la app, con su precio)
   ['tienda', 'Cofre misterioso', -35, '🎁'],
 ];
+
+// Ejecuta esta función una vez para poner los precios nuevos en la pestaña Catálogo.
+// Las salidas que hayáis añadido desde la app se conservan.
+function actualizarCatalogo() {
+  const sh = hoja_(HOJA_CAT);
+  const salidas = sh.getDataRange().getValues().slice(1).filter(f => String(f[0]) === 'salida');
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 4).clearContent();
+  const filas = CATALOGO_INICIAL.map(x => [x[0], x[1], x[2], x[3]]).concat(salidas.map(f => [f[0], f[1], f[2], f[3]]));
+  sh.getRange(2, 1, filas.length, 4).setValues(filas);
+  invalidar_();
+  Logger.log('Catálogo actualizado: ' + filas.length + ' filas (' + salidas.length + ' salidas conservadas).');
+}
 
 /* ============================ ENTRADA WEB ============================ */
 
@@ -144,6 +162,7 @@ function manejar_(d) {
     case 'deshacer':   return conLock_(() => tras_(deshacer_(d.id), d.id));
     case 'bote':       return conLock_(() => tras_(bote_(d), d.id));
     case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
+    case 'catalogo':   return conLock_(() => { catalogo_(d); invalidar_(); return estado_(); });
   }
   throw new Error('Acción desconocida');
 }
@@ -245,6 +264,15 @@ function hoyStr_(fecha) {
   return Utilities.formatDate(fecha, Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
 
+function esIncidencia_(concepto) { return /^incidencia/i.test(String(concepto || '')); }
+function conIncidencia_(movs, id) {
+  const desde = lunes_();
+  return movs.some(m => m.id === id && m.tipo === 'multa' && esIncidencia_(m.concepto) && m.fecha >= desde);
+}
+function sueldoSemana_(movs, id) {
+  const desde = lunes_();
+  return movs.filter(m => m.id === id && m.tipo === 'sueldo' && m.fecha >= desde).reduce((a, m) => a + m.importe, 0);
+}
 function semana_(movs, id) {
   const desde = lunes_();
   const r = { ganado: 0, multas: 0, gastado: 0 };
@@ -327,7 +355,7 @@ function estadoDatos_() {
     catalogo: catalogo,
     ninos: ninos_().map(n => ({
       id: n.id, nombre: n.nombre, token: n.token,
-      saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id],
+      saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
     })),
   };
 }
@@ -345,13 +373,19 @@ function movimiento_(d) {
   let importe = Math.round(Number(d.importe) || 0);
   const concepto = String(d.concepto || 'Movimiento').slice(0, 80);
   const emoji = String(d.emoji || '💧').slice(0, 8);
-  const actual = saldo_(movs_(), n.id);
+  const movsAhora = movs_();
+  const actual = saldo_(movsAhora, n.id);
   let aviso = '';
+  if (tipo === 'multa' && esIncidencia_(concepto)) {
+    // Incidencia: se quita el sueldo ya cobrado esta semana y no cobra más hasta el lunes
+    importe = -sueldoSemana_(movsAhora, n.id);
+    aviso = n.nombre + ' se queda sin sueldo toda la semana';
+  }
 
   if (importe < 0 && actual + importe < 0) {
     if (tipo === 'tienda') throw new Error(n.nombre + ' solo tiene ' + actual + ' LM');
     importe = -actual; // la cuenta nunca baja de 0
-    aviso = actual === 0
+    if (!aviso) aviso = actual === 0
       ? n.nombre + ' está a 0 LM: toca una tarea de ayuda en lugar de la multa'
       : 'Solo se han podido quitar ' + actual + ' LM (la cuenta no baja de 0)';
   }
@@ -364,14 +398,16 @@ function sueldo_(ids) {
   const hoy = hoyStr_(new Date());
   const movs = movs_();
   const pagados = [], yaPagados = [];
+  const sinSueldo = [];
   ids.forEach(id => {
     const n = buscarNino_(id);
+    if (conIncidencia_(movs, id)) { sinSueldo.push(n.nombre); return; }
     const ya = movs.some(m => m.id === id && m.tipo === 'sueldo' && hoyStr_(m.fecha) === hoy);
     if (ya) { yaPagados.push(n.nombre); return; }
     anotar_(n.id, n.nombre, 'sueldo', 'Sueldo del día', '💧', cantidad);
     pagados.push(n.nombre);
   });
-  return { pagados: pagados, yaPagados: yaPagados };
+  return { pagados: pagados, yaPagados: yaPagados, sinSueldo: sinSueldo };
 }
 
 function deshacer_(id) {
@@ -411,6 +447,26 @@ function bote_(d) {
   const concepto = String(d.concepto || (cantidad > 0 ? 'Extra del educador' : 'Premio de grupo')).slice(0, 80);
   anotar_(ID_BOTE, 'Bote Común', 'bote', concepto, cantidad > 0 ? '⭐' : '🎉', cantidad);
   return { bote: saldo_(movs_(), ID_BOTE) };
+}
+
+function catalogo_(d) {
+  const sh = hoja_(HOJA_CAT);
+  const concepto = String(d.concepto || '').trim().slice(0, 60);
+  if (!concepto) throw new Error('Escribe el nombre');
+  if (d.op === 'add') {
+    const precio = Math.abs(Math.round(Number(d.importe) || 0));
+    if (!precio) throw new Error('Pon un precio');
+    sh.appendRow(['salida', concepto, -precio, String(d.emoji || '🚌').slice(0, 8)]);
+    return;
+  }
+  if (d.op === 'del') {
+    const filas = sh.getDataRange().getValues();
+    for (let i = filas.length - 1; i >= 1; i--) {
+      if (String(filas[i][0]) === 'salida' && String(filas[i][1]) === concepto) { sh.deleteRow(i + 1); return; }
+    }
+    throw new Error('No encuentro esa salida');
+  }
+  throw new Error('Operación no válida');
 }
 
 function guardarNino_(d) {

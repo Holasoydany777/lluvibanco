@@ -581,6 +581,22 @@
   .d-teclas kbd{ font-family:inherit; font-size:12px; font-weight:700; background:#fff; border:1px solid #D6DFEE; border-bottom-width:3px; border-radius:7px; padding:4px 8px; color:var(--azul-osc); animation: tecla 3.6s infinite; animation-delay:calc(var(--i) * .35s); }
   @keyframes tecla{ 0%,8%{ transform:translateY(0); border-bottom-width:3px; background:#fff } 4%{ transform:translateY(2px); border-bottom-width:1px; background:var(--cielo-cl) } }
 
+
+  /* ======== grupos de la ficha, multas, salidas ======== */
+  .grupo-tit{ font-size:12.5px; font-weight:800; color:var(--gris); letter-spacing:.06em; text-transform:uppercase; margin:16px 2px -2px; }
+  .nota-multas{ margin-top:12px; font-size:12.5px; line-height:1.45; color:#6b4300; background:#FFF5D6; border-radius:14px; padding:10px 12px; }
+  html.apple .nota-multas{ background:rgba(255,214,90,.25); border:1px solid rgba(255,255,255,.6); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .bt .quitar{ position:absolute; top:-7px; right:-7px; width:22px; height:22px; border-radius:50%; background:var(--rojo); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.2); z-index:2; }
+  .bt{ overflow:visible; position:relative; }
+  .bt.multa.m3 .i{ white-space:normal; text-align:center; line-height:1.1; max-width:76px; }
+  .form-r h3{ color:#137a4c; } .form-m h3{ color:#b52e2e; } .form-p h3{ color:#8a5600; }
+  .retirar{ display:grid; gap:8px; }
+  .ret-fila{ display:flex; align-items:center; gap:10px; background:#F5F8FD; border-radius:12px; padding:8px 10px; }
+  html.apple .ret-fila{ background:rgba(255,255,255,.3); }
+  .ret-fila span{ font-size:20px; } .ret-fila div{ flex:1; min-width:0; } .ret-fila b{ display:block; font-size:13px; } .ret-fila small{ font-size:11.5px; color:var(--gris); }
+  .ret-fila .btn{ padding:8px 12px; font-size:12.5px; }
+  .check .ok.sin{ color:var(--rojo); }
+
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--i,0) * 75ms); }
   @keyframes aparece{ from{ opacity:0; transform:translateY(20px) scale(.96) } to{ opacity:1; transform:none } }
@@ -1244,8 +1260,8 @@ function tabSueldo() {
   return `<div class="titulo ${A(0)}">💧 Sueldo de hoy</div>
     <div class="sub">Marca los niños que han venido hoy y pulsa el botón. Cada uno cobra <b>${E.sueldoDiario} LM</b>. Si alguien ya ha cobrado hoy, no se le paga dos veces.</div>
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
-      <span class="marcados"><b id="numMarcados">${E.ninos.filter(n => !n.pagadoHoy).length}</b> marcados · ${E.ninos.filter(n => !n.pagadoHoy).length * E.sueldoDiario} LM</span></div>
-    <div class="checks">${E.ninos.map((n, i) => `<label class="check ${A(i + 2)}"><input type="checkbox" onchange="contarMarcados()" value="${n.id}" ${n.pagadoHoy ? 'disabled' : 'checked'}><b>${esc(n.nombre)}</b>${n.pagadoHoy ? '<span class="ok">✓ Ya cobró</span>' : ''}</label>`).join('')}</div>
+      <span class="marcados"><b id="numMarcados">${E.ninos.filter(n => !n.pagadoHoy && !n.sinSueldo).length}</b> marcados · ${E.ninos.filter(n => !n.pagadoHoy && !n.sinSueldo).length * E.sueldoDiario} LM</span></div>
+    <div class="checks">${E.ninos.map((n, i) => `<label class="check ${A(i + 2)}"><input type="checkbox" onchange="contarMarcados()" value="${n.id}" ${n.pagadoHoy || n.sinSueldo ? 'disabled' : 'checked'}><b>${esc(n.nombre)}</b>${n.sinSueldo ? '<span class="ok sin">🚨 Sin sueldo esta semana</span>' : n.pagadoHoy ? '<span class="ok">✓ Ya cobró</span>' : ''}</label>`).join('')}</div>
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de hoy</button>`;
 }
 function marcarTodos(v) { sonar('clic'); document.querySelectorAll('.check input:not(:disabled)').forEach((c, i) => setTimeout(() => { c.checked = v; contarMarcados(); }, QUIETO ? 0 : i * 25)); }
@@ -1259,7 +1275,7 @@ async function pagarSueldo(btn) {
   const ids = [...document.querySelectorAll('.check input:checked:not(:disabled)')].map(c => c.value);
   if (!ids.length) return toast('No has marcado a nadie');
   btn.disabled = true; btn.textContent = 'Pagando…';
-  try { const r = await api('sueldo', { ids }); toast(`💧 Sueldo pagado a ${r.pagados.length} niños`, 'g'); confeti(90); sonar('fanfarria'); aplicar(r); }
+  try { const r = await api('sueldo', { ids }); toast(`💧 Sueldo pagado a ${r.pagados.length} niños${r.sinSueldo && r.sinSueldo.length ? ' · sin sueldo: ' + r.sinSueldo.join(', ') : ''}`, 'g'); confeti(90); sonar('fanfarria'); aplicar(r); }
   catch (e) { toast(e.message, 'r'); btn.disabled = false; }
 }
 
@@ -1358,15 +1374,21 @@ const AYUDA = [
   { s: '👧 Apuntar a un niño', items: [
     { ic: '📶', t: 'Abrir su ficha', d: 'Toca su nombre en la lista o pulsa <b>Escanear tarjeta</b> y acércala al móvil (solo Android con Chrome). En iPhone acerca la tarjeta al móvil y pulsa <b>✏️ Apuntar</b>.', demo: 'scan' },
     { ic: '⭐', t: 'Pluses', d: 'Suman Lluvimonedas: limpieza, orden, buenos modales, compañerismo… Un toque y la moneda vuela al saldo. ¡Pruébalo!', demo: 'plus' },
-    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">amarillo −1</span>, <span style="color:#D9661F;font-weight:700">naranja −2/−3</span> y <span style="color:#C73636;font-weight:700">rojo −4</span>. La cuenta nunca baja de 0: si está a 0, toca una tarea de ayuda.', demo: 'multa' },
-    { ic: '🛍️', t: 'Tienda', d: 'Los premios de la Lluvitienda. Si al niño no le llega, el botón sale apagado y no deja comprarlo.', demo: 'tienda' },
+    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">amarillas −5</span>, <span style="color:#D9661F;font-weight:700">naranjas −10</span> y <span style="color:#C73636;font-weight:700">roja −15</span>. Quedan a criterio del profe presente. La cuenta nunca baja de 0.', demo: 'multa' },
+    { ic: '🚨', t: 'Incidencia', d: 'Está en las multas rojas. El niño se queda <b>sin sueldo toda la semana</b>: se le quita lo que cobró desde el lunes y no cobra más hasta el lunes siguiente. En la pestaña Sueldo sale marcado.' },
+    { ic: '✏️', t: 'Multa personalizada', d: 'Al final de las multas: escribe el motivo y cuántas LM quitas, y pulsa <b>Multar</b>.' },
+    { ic: '🙏', t: 'Retirar una multa', d: 'En <b>✏️ Más</b> salen sus multas de las últimas 2 semanas. Si ha corregido la actitud, pulsa <b>Retirar</b> y se le devuelve.' },
+    { ic: '✨', t: 'Recompensa extra', d: 'Al final de los pluses: escribe por qué y cuántas LM das, y pulsa <b>Dar</b>.' },
+    { ic: '🛍️', t: 'Tienda', d: '<b>💧 Gota</b> cuestan 15 LM, <b>⛈️ Tormenta</b> 30 LM y <b>🌈 Arcoíris</b> son las salidas. Si al niño no le llega, el botón sale apagado y no deja comprarlo.', demo: 'tienda' },
+    { ic: '🚌', t: 'Salidas', d: 'En la Tienda, <b>Añadir una salida</b>: escribe la salida y su precio. Queda en Arcoíris para todos los niños hasta que la quites con la ✕.' },
+    { ic: '🎁', t: 'Premio especial', d: 'En la Tienda: un premio puntual con el precio que decidáis en el momento. Escribe el premio, la cantidad y pulsa <b>Cobrar</b>.' },
     { ic: '✏️', t: 'Más', d: '<b>Meter en el Bote Común</b>: el niño pasa monedas de su cuenta al bote del grupo. <b>Movimiento libre</b>: para lo que no está en la lista (número positivo suma, negativo resta).', demo: 'bote' },
     { ic: '↩️', t: 'Deshacer el último', d: '¿Te has equivocado? Abajo, en los movimientos del niño, pulsa <b>Deshacer el último</b> y se borra lo último que le apuntaste.', demo: 'deshacer' },
     { ic: '🏷️', t: 'Cambiar nombre', d: 'En la ficha, debajo del nombre, pulsa <b>✏️ Cambiar nombre</b>, escríbelo y pulsa ✓. Solo el nombre, sin apellidos.' },
     { ic: '⬇️', t: 'Cerrar la ficha', d: 'Pulsa ✕, desliza la cabecera hacia abajo o, en el ordenador, pulsa Esc o haz clic fuera.', demo: 'close' },
   ]},
   { s: '💧 Sueldo y Bote', items: [
-    { ic: '💧', t: 'Pagar el sueldo', d: 'En <b>Sueldo</b> marca quién ha venido hoy y pulsa <b>Pagar sueldo de hoy</b>. Cada uno cobra 4 LM y nadie puede cobrar dos veces el mismo día.', demo: 'sueldo' },
+    { ic: '💧', t: 'Pagar el sueldo', d: 'En <b>Sueldo</b> marca quién ha venido hoy y pulsa <b>Pagar sueldo de hoy</b>. Nadie cobra dos veces el mismo día, y los que tienen una incidencia esa semana no cobran.', demo: 'sueldo' },
     { ic: '⭐', t: '+10 día genial', d: 'En <b>Resumen</b>: cuando todo el grupo se porta genial, suma 10 LM al Bote Común.' },
     { ic: '🎉', t: 'Canjear premio de grupo', d: 'Cuando el Bote llega a una meta (200, 300 o 400), pulsa <b>Canjear premio</b> y escribe cuánto se gasta.' },
   ]},
@@ -1385,8 +1407,8 @@ function demoHTML(k) {
   const pruebalo = '<span class="pruebalo">👆 Pruébalo</span>';
   switch (k) {
     case 'plus':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt plus demo-bt" onclick="demoAccion(this,'plus')"><span class="e">🧽</span><span class="c">Plus de limpieza</span><span class="i">+1</span></button>${pruebalo}</div>`;
-    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−1</span></button>${pruebalo}</div>`;
-    case 'tienda':   return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt tienda demo-bt" onclick="demoAccion(this,'tienda')"><span class="e">🥤</span><span class="c">Vaso extra de refresco</span><span class="i">−5</span></button>${pruebalo}</div>`;
+    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>20</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−5</span></button>${pruebalo}</div>`;
+    case 'tienda':   return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>40</b><small>LM</small></div><button class="bt tienda demo-bt" onclick="demoAccion(this,'tienda')"><span class="e">🥤</span><span class="c">Vaso extra de refresco</span><span class="i">−15</span></button>${pruebalo}</div>`;
     case 'bote':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="btn o demo-bt" onclick="demoAccion(this,'bote')">🏆 Meter 2 en el Bote</button>${pruebalo}</div>`;
     case 'deshacer': return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>11</b><small>LM</small></div><button class="btn l demo-bt" onclick="demoAccion(this,'deshacer')">↩️ Deshacer el último</button>${pruebalo}</div>`;
     case 'sueldo':   return `<div class="demo-zona"><button class="btn g demo-bt" style="padding:13px 18px" onclick="demoAccion(this,'sueldo')">💧 Pagar sueldo de hoy</button>${pruebalo}</div>`;
@@ -1407,8 +1429,8 @@ function demoAccion(btn, tipo) {
   const v = sd ? +sd.textContent : 0;
   const [sx, sy] = sd ? centro(sd) : [bx, by];
   if (tipo === 'plus') { sonar('vuela'); monedaVuela(bx, by, sx, sy, () => { sonar('moneda'); chispas(sx, sy, 14); pon(v + 1, 'sube'); }); }
-  else if (tipo === 'multa') { sonar('multa'); flotar(-1, bx, by); pon(Math.max(0, v - 1), 'baja'); }
-  else if (tipo === 'tienda') { if (v < 5) { sonar('error'); toast('En la app real no te dejaría: no le llega 😉', 'o'); return; } sonar('compra'); for (let k = 0; k < 5; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 700); pon(v - 5, 'baja'); }
+  else if (tipo === 'multa') { sonar('multa'); flotar(-5, bx, by); pon(Math.max(0, v - 5), 'baja'); }
+  else if (tipo === 'tienda') { if (v < 15) { sonar('error'); toast('En la app real no te dejaría: no le llega 😉', 'o'); return; } sonar('compra'); for (let k = 0; k < 5; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 700); pon(v - 15, 'baja'); }
   else if (tipo === 'bote') { if (v < 2) { sonar('error'); return; } sonar('bote'); for (let k = 0; k < 2; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); pon(v - 2, 'baja'); }
   else if (tipo === 'deshacer') { sonar('deshacer'); pon(v > 10 ? v - 1 : 11, v > 10 ? 'baja' : 'sube'); }
   else if (tipo === 'sueldo') { sonar('fanfarria'); confeti(70); }
@@ -1460,21 +1482,57 @@ function pintarNino(anim = false) {
     sh = document.createElement('div'); sh.className = 'sheet'; document.body.appendChild(sh);
     montarCerrarDeslizando(sh);
   }
-  const items = E.catalogo.filter(c => c.tipo === S.seg);
-  const nivel = imp => imp >= -1 ? 'm1' : imp >= -3 ? 'm2' : 'm3';
+  const cat = E.catalogo;
+  const nivel = c => esIncidencia(c.concepto) ? 'm3' : c.importe >= -5 ? 'm1' : c.importe >= -10 ? 'm2' : 'm3';
+  let k = 0;
+  const boton = c => {
+    const no = (c.tipo === 'tienda' || c.tipo === 'salida') && n.saldo < -c.importe;
+    const chip = esIncidencia(c.concepto) ? 'Semana sin sueldo' : sig(c.importe);
+    return `<button class="bt ${c.tipo === 'salida' ? 'tienda' : c.tipo} ${c.tipo === 'multa' ? nivel(c) : ''} ${no ? 'no' : ''} ${AN ? 'pop-in' : ''}" style="--i:${k++}" onclick="apuntar(event,${cat.indexOf(c)})">
+      <span class="e">${esc(c.emoji)}</span><span class="c">${esc(c.concepto)}</span><span class="i">${chip}</span>${c.tipo === 'salida' ? `<span class="quitar" title="Quitar esta salida" onclick="event.stopPropagation();quitarSalida(${cat.indexOf(c)})">✕</span>` : ''}</button>`;
+  };
+  const grupo = (titulo, lista, extra = '') => lista.length || extra ? `<div class="grupo-tit">${titulo}</div><div class="botones">${lista.map(boton).join('')}${extra}</div>` : '';
+  const formLibre = (id, titulo, texto, ph, btn, cls, fn) => `<div class="form form-${id}"><h3>${titulo}</h3><p>${texto}</p>
+      <div class="row" style="margin-bottom:8px"><input id="${id}Concepto" placeholder="${ph}" maxlength="60"></div>
+      <div class="row"><input id="${id}Importe" type="number" min="1" inputmode="numeric" placeholder="Cantidad (LM)"><button class="btn ${cls}" onclick="${fn}">${btn}</button></div></div>`;
   let cuerpo = '';
-  if (S.seg === 'mas') {
+  if (S.seg === 'plus') {
+    cuerpo = grupo('⭐ Pluses', cat.filter(c => c.tipo === 'plus'))
+      + formLibre('r', '✨ Recompensa extra', 'Para premiar algo especial que no está en la lista. Tú decides cuánto.', '¿Por qué? (ej. Ayudó a recoger el patio)', 'Dar', 'g', 'personalizado(event,\'plus\')');
+  } else if (S.seg === 'multa') {
+    const multas = cat.filter(c => c.tipo === 'multa');
+    cuerpo = `<div class="nota-multas">⚖️ Las multas quedan a criterio del profe que esté presente. Si el niño corrige la actitud, puedes retirarla desde <b>✏️ Más</b>.</div>`
+      + grupo('🟡 Multas amarillas', multas.filter(c => !esIncidencia(c.concepto) && c.importe >= -5))
+      + grupo('🟠 Multas naranjas', multas.filter(c => !esIncidencia(c.concepto) && c.importe < -5 && c.importe >= -10))
+      + grupo('🔴 Multa roja', multas.filter(c => esIncidencia(c.concepto) || c.importe < -10))
+      + formLibre('m', '✏️ Multa personalizada', 'Para cualquier cosa que no esté en la lista. Escribe el motivo y cuánto quitas.', 'Motivo (ej. Tirar la mochila)', 'Multar', 'r', 'personalizado(event,\'multa\')');
+  } else if (S.seg === 'tienda') {
+    const t = cat.filter(c => c.tipo === 'tienda');
+    cuerpo = grupo('💧 Premios Gota', t.filter(c => c.importe >= -15))
+      + grupo('⛈️ Premios Tormenta', t.filter(c => c.importe < -15 && c.importe >= -30))
+      + grupo('🌈 Premios Arcoíris · salidas', t.filter(c => c.importe < -30).concat(cat.filter(c => c.tipo === 'salida')))
+      + `<div class="form form-s"><h3>🚌 Añadir una salida</h3><p>Las salidas fuera del centro que se oferten. Se guardan para todos los niños hasta que la quites con la ✕.</p>
+          <div class="row" style="margin-bottom:8px"><input id="sNombre" placeholder="Salida (ej. Excursión a la playa)" maxlength="60"></div>
+          <div class="row"><input id="sPrecio" type="number" min="1" inputmode="numeric" placeholder="Precio (LM)"><button class="btn" onclick="guardarSalida()">Añadir</button></div></div>`
+      + formLibre('p', '🎁 Premio especial', 'Un premio puntual con el precio que pongáis en el momento de cobrarlo.', 'Premio (ej. Elegir la música del viernes)', 'Cobrar', 'o', 'personalizado(event,\'tienda\')');
+  } else {
+    const hace14 = Date.now() - 14 * 864e5;
+    // multas que siguen "abiertas" (sin retirar), de las 2 últimas semanas
+    const abiertas = [];
+    [...movsAbierto].reverse().forEach(m => {
+      if (m.tipo !== 'multa') return;
+      if (m.importe < 0) abiertas.push(m);
+      else if (/^Multa retirada: /.test(m.concepto)) { const c = m.concepto.replace(/^Multa retirada: /, ''); for (let j = abiertas.length - 1; j >= 0; j--) if (abiertas[j].concepto === c) { abiertas.splice(j, 1); break; } }
+    });
+    const multasRec = abiertas.reverse().filter(m => new Date(m.fecha).getTime() > hace14).slice(0, 6);
+    MULTAS_RETIRABLES = multasRec;
     cuerpo = `<div class="form"><h3>🏆 Meter en el Bote Común</h3><p>${esc(n.nombre)} pasa Lluvimonedas de su cuenta al bote del grupo.</p>
         <div class="row"><input id="cBote" type="number" min="1" inputmode="numeric" placeholder="Cantidad"><button class="btn o" onclick="donarBote()">Meter</button></div></div>
+      <div class="form"><h3>🙏 Retirar una multa</h3><p>Si ha corregido la actitud, se le devuelve lo que se le quitó.</p>
+        ${multasRec.length ? `<div class="retirar">${multasRec.map((m, i) => `<div class="ret-fila"><span>${esc(m.emoji)}</span><div><b>${esc(m.concepto)}</b><small>${diaTxt(m.fecha)} · ${sig(m.importe)} LM</small></div><button class="btn g" onclick="retirarMulta(event,${i})">Retirar</button></div>`).join('')}</div>` : '<div class="vacio" style="padding:6px 0">No tiene multas recientes 😇</div>'}</div>
       <div class="form"><h3>✏️ Movimiento libre</h3><p>Para cualquier cosa que no esté en la lista. Número positivo suma, negativo resta.</p>
         <div class="row" style="margin-bottom:8px"><input id="cConcepto" placeholder="Concepto (ej. Premio al ahorro)"></div>
         <div class="row"><input id="cImporte" type="number" inputmode="numeric" placeholder="+5 o -2"><button class="btn" onclick="libre()">Apuntar</button></div></div>`;
-  } else {
-    cuerpo = `<div class="botones">${items.map((c, i) => {
-      const no = S.seg === 'tienda' && n.saldo < -c.importe;
-      return `<button class="bt ${c.tipo} ${c.tipo === 'multa' ? nivel(c.importe) : ''} ${no ? 'no' : ''} ${AN ? 'pop-in' : ''}" style="--i:${i}" onclick="apuntar(event,${E.catalogo.indexOf(c)})">
-        <span class="e">${esc(c.emoji)}</span><span class="c">${esc(c.concepto)}</span><span class="i">${sig(c.importe)}</span></button>`;
-    }).join('')}</div>`;
   }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
       <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
@@ -1503,32 +1561,69 @@ async function enviar(datos, okMsg, tipoToast) {
     aplicar(r, mio);
   } catch (e) { sonar('error'); toast(e.message, 'r'); try { await recargar(); if (S.abierto) { const h = (await api('historial', { id: S.abierto })).movimientos; movsAbierto = h; pintarNino(); } } catch (x) {} }
 }
-function apuntar(ev, idx) {
-  const c = S.estado.catalogo[idx]; const n = S.estado.ninos.find(x => x.id === S.abierto);
-  if (c.tipo === 'tienda' && n.saldo < -c.importe) return toast(`${n.nombre} solo tiene ${n.saldo} LM`, 'r');
+const esIncidencia = c => /^incidencia/i.test(String(c || ''));
+let MULTAS_RETIRABLES = [];
+function apuntar(ev, idx) { accion(ev, S.estado.catalogo[idx]); }
+function accion(ev, c) {
+  const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
+  const tipo = c.tipo === 'salida' ? 'tienda' : c.tipo;
+  if (tipo === 'tienda' && n.saldo < -c.importe) { sonar('error'); return toast(`${n.nombre} solo tiene ${n.saldo} LM`, 'r'); }
   const sd = document.getElementById('saldoNino');
   const [sx, sy] = sd ? centro(sd) : [innerWidth - 40, 40];
+  const [ex, ey] = ev && ev.clientX ? [ev.clientX, ev.clientY] : [innerWidth / 2, innerHeight / 2];
+  if (tipo === 'multa' && esIncidencia(c.concepto)) {
+    if (!confirm(`🚨 Incidencia: ${n.nombre} se queda SIN SUELDO toda la semana (se le quita lo cobrado esta semana y no cobra hasta el lunes). ¿Seguro?`)) return;
+    sonar('multa'); flotar(0, ex, ey);
+    toast(`🚨 ${n.nombre}: sin sueldo toda la semana`, 'r');
+    enviar({ action: 'movimiento', id: n.id, tipo, concepto: c.concepto, emoji: c.emoji, importe: 0 });
+    return;
+  }
   if (c.importe > 0) {
-    // la moneda vuela del botón al saldo
     sonar('vuela');
-    monedaVuela(ev.clientX, ev.clientY, sx, sy, () => {
+    monedaVuela(ex, ey, sx, sy, () => {
       chispas(sx, sy, 14, ['#FFC93C','#B8FFD6','#FFFFFF']); sonar('moneda');
       const b = document.getElementById('saldoNino'); if (b) { b.classList.remove('sube'); void b.offsetWidth; b.classList.add('sube'); }
     });
-    optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
-  } else if (c.tipo === 'tienda') {
-    // las monedas salen del saldo hacia el premio
+  } else if (tipo === 'tienda') {
     sonar('compra');
-    for (let k = 0; k < Math.min(5, -c.importe); k++) setTimeout(() => monedaVuela(sx, sy, ev.clientX, ev.clientY), k * 90);
-    setTimeout(() => chispas(ev.clientX, ev.clientY, 16), QUIETO ? 0 : 750);
-    optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
+    for (let i = 0; i < 5; i++) setTimeout(() => monedaVuela(sx, sy, ex, ey), i * 90);
+    setTimeout(() => chispas(ex, ey, 16), QUIETO ? 0 : 750);
   } else {
-    sonar('multa');
-    flotar(c.importe, ev.clientX, ev.clientY);
-    optimista(n, c.tipo, c.concepto, c.emoji, c.importe);
+    sonar('multa'); flotar(c.importe, ex, ey);
   }
+  optimista(n, tipo, c.concepto, c.emoji, c.importe);
   toast(`${c.emoji} ${c.concepto} · ${sig(c.importe)} LM`, c.importe > 0 ? 'g' : 'r');
-  enviar({ action: 'movimiento', id: n.id, tipo: c.tipo, concepto: c.concepto, emoji: c.emoji, importe: c.importe });
+  enviar({ action: 'movimiento', id: n.id, tipo, concepto: c.concepto, emoji: c.emoji, importe: c.importe });
+}
+// Multa personalizada, recompensa extra y premio especial: el monitor escribe el motivo y la cantidad
+function personalizado(ev, tipo) {
+  const id = { plus: 'r', multa: 'm', tienda: 'p' }[tipo];
+  const concepto = document.getElementById(id + 'Concepto').value.trim() || { plus: 'Recompensa extra', multa: 'Multa', tienda: 'Premio especial' }[tipo];
+  const cant = Math.abs(Math.round(Number(document.getElementById(id + 'Importe').value)));
+  if (!cant) { sonar('error'); return toast('Pon una cantidad', 'r'); }
+  const emoji = { plus: '✨', multa: '✏️', tienda: '🎁' }[tipo];
+  const nombre = { plus: 'Recompensa extra', multa: 'Multa', tienda: 'Premio especial' }[tipo];
+  accion(ev, { tipo, concepto: concepto === nombre ? nombre : `${nombre}: ${concepto}`, emoji, importe: tipo === 'plus' ? cant : -cant });
+}
+function retirarMulta(ev, i) {
+  const m = MULTAS_RETIRABLES[i]; if (!m) return;
+  accion(ev, { tipo: 'multa', concepto: 'Multa retirada: ' + m.concepto, emoji: '🙏', importe: -m.importe });
+}
+async function guardarSalida() {
+  const concepto = document.getElementById('sNombre').value.trim();
+  const precio = Math.abs(Math.round(Number(document.getElementById('sPrecio').value)));
+  if (!concepto || !precio) { sonar('error'); return toast('Escribe la salida y su precio', 'r'); }
+  sonar('bote'); toast(`🚌 Salida añadida: ${concepto} (${precio} LM)`, 'g');
+  S.estado = { ...S.estado, catalogo: [...S.estado.catalogo, { tipo: 'salida', concepto, importe: -precio, emoji: '🚌' }] }; pintarNino();
+  try { setEstado(await api('catalogo', { op: 'add', concepto, importe: precio, emoji: '🚌' })); if (S.abierto) pintarNino(); }
+  catch (e) { sonar('error'); toast(e.message, 'r'); await recargar(); }
+}
+async function quitarSalida(idx) {
+  const c = S.estado.catalogo[idx]; if (!c) return;
+  if (!confirm(`¿Quitar la salida «${c.concepto}» de la lista? (Lo que ya se cobró no cambia)`)) return;
+  sonar('deshacer'); S.estado = { ...S.estado, catalogo: S.estado.catalogo.filter((_, i) => i !== idx) }; pintarNino();
+  try { setEstado(await api('catalogo', { op: 'del', concepto: c.concepto })); if (S.abierto) pintarNino(); }
+  catch (e) { sonar('error'); toast(e.message, 'r'); await recargar(); }
 }
 async function donarBote() {
   const c = Number(document.getElementById('cBote').value); if (!(c > 0)) return toast('Pon una cantidad');
@@ -1604,8 +1699,12 @@ function demoInit() {
   const nombres = ['Lucía','Hugo','Martina','Leo','Sofía','Mateo','Valeria','Daniel','Alma','Pablo','Julia','Álex','Noa','Marco'];
   const cat = [
     ['plus','Plus de limpieza',1,'🧽'],['plus','Plus orden',1,'📦'],['plus','Plus buenos modales',1,'🙋'],['plus','Plus hacer caso a la primera',1,'👂'],['plus','Plus merienda',1,'🍎'],['plus','Plus compañerismo',2,'🤝'],['plus','Plus esfuerzo',3,'💪'],['plus','Plus semana limpia',5,'🌈'],['plus','Insignia conseguida',3,'🏅'],['plus','Reto de la semana',2,'🎯'],['plus','Lluvi-reparación',1,'🔄'],
-    ['multa','Palabrota',-1,'🤬'],['multa','No cumplir una norma',-1,'📏'],['multa','No traer agenda o deberes',-1,'🎒'],['multa','Mal uso del agua',-1,'🚰'],['multa','No lavarse las manos con jabón',-1,'🧼'],['multa','Correr dentro del centro',-1,'🏃'],['multa','Gritar en la hora de deberes',-1,'📢'],['multa','Jugar con la comida o tirarla',-1,'🍞'],['multa','No hacer la tarea',-2,'📝'],['multa','Mal uso del baño',-2,'🚽'],['multa','Insultar a un compañero',-2,'🗯️'],['multa','Burlarse de un compañero',-2,'🤭'],['multa','Coger cosas de otro sin permiso',-2,'👜'],['multa','Salir de la sala sin permiso',-2,'🚪'],['multa','Romper material',-3,'🔨'],['multa','Faltar al respeto a un educador',-3,'🙅'],['multa','Empujar o pegar a un compañero',-4,'✋'],['multa','Tirar cosas a alguien',-4,'🥏'],['multa','Incidencia: sin sueldo hoy',-4,'🚨'],
-    ['tienda','Dado de la suerte',-2,'🍀'],['tienda','Pegatina brillante',-3,'⭐'],['tienda','Chuche sorpresa',-4,'🍬'],['tienda','Dibujo para colorear',-4,'🖍️'],['tienda','Vaso extra de refresco',-5,'🥤'],['tienda','Trae tu juguete',-5,'🧸'],['tienda','Elegir juego de mesa',-6,'🎲'],['tienda','Carta del comodín',-6,'🃏'],['tienda','Nota para casa',-8,'✉️'],['tienda','Escribir en la pizarra',-8,'🖊️'],['tienda','10 minutos extra de juego',-10,'⏱️'],['tienda','Juego especial del armario',-10,'🧩'],['tienda','Deberes con un amigo',-10,'👥'],['tienda','Repartir la merienda',-12,'🧃'],['tienda','¡El mando es tuyo!',-25,'🎮'],['tienda','Cofre misterioso',-35,'🎁']
+    ['multa','Palabrota',-5,'🤬'],['multa','No cumplir una norma',-5,'📏'],['multa','Mal uso del agua',-5,'🚰'],['multa','Correr dentro del centro',-5,'🏃'],['multa','Estar en el centro con juguetes sin permiso',-5,'🧸'],['multa','No lavarse las manos con jabón',-5,'🧼'],['multa','Gritar en la hora de deberes',-5,'📢'],['multa','Jugar con la comida o tirarla',-5,'🍞'],
+    ['multa','No traer agenda o deberes',-10,'🎒'],['multa','Coger cosas de otro sin permiso',-10,'👜'],['multa','Insultar a un compañero',-10,'🗯️'],['multa','Burlarse de un compañero',-10,'🤭'],['multa','Mal uso del baño',-10,'🚽'],['multa','Faltar al respeto a un educador',-10,'🙅'],['multa','No hacer la tarea',-10,'📝'],['multa','Salir de la sala sin permiso',-10,'🚪'],['multa','Romper material',-10,'🔨'],
+    ['multa','Empujar o pegar a un compañero',-15,'✋'],['multa','Tirar cosas a alguien',-15,'🥏'],['multa','Incidencia: toda la semana sin sueldo',0,'🚨'],
+    ['tienda','Chuche sorpresa',-15,'🍬'],['tienda','Vaso extra de refresco',-15,'🥤'],['tienda','Dado de la suerte',-15,'🍀'],['tienda','Pegatina brillante',-15,'⭐'],['tienda','Dibujo para colorear',-15,'🖍️'],['tienda','Elegir juego de mesa',-15,'🎲'],['tienda','Carta del comodín',-15,'🃏'],
+    ['tienda','Traer un juguete un viernes',-30,'🧸'],['tienda','El próximo sorteo del mando te toca a ti',-30,'🎮'],['tienda','Ir delante en el coche',-30,'🚗'],['tienda','Nota para casa',-30,'✉️'],['tienda','Escribir en la pizarra',-30,'🖊️'],['tienda','10 minutos extra de juego',-30,'⏱️'],['tienda','Juego especial del armario',-30,'🧩'],['tienda','Deberes con un amigo',-30,'👥'],['tienda','Repartir la merienda',-30,'🧃'],
+    ['tienda','Cofre misterioso',-35,'🎁'],['salida','Excursión a la playa',-60,'🚌']
   ].map(([tipo, concepto, importe, emoji]) => ({ tipo, concepto, importe, emoji }));
   DB = { ninos: nombres.map((n, i) => ({ id: 'N' + (i + 1), nombre: n, token: 'demo' + (i + 1) })), movs: [], cat, bote: [] };
   const ahora = Date.now(), dia = 864e5;
@@ -1613,7 +1712,7 @@ function demoInit() {
     for (let d = 4; d >= 1; d--) {
       const f = ahora - d * dia;
       DB.movs.push({ fecha: new Date(f - 3 * 36e5).toISOString(), id: n.id, tipo: 'sueldo', concepto: 'Sueldo del día', emoji: '💧', importe: 4 });
-      const c = cat[(i + d) % 6]; DB.movs.push({ fecha: new Date(f - 2 * 36e5).toISOString(), id: n.id, tipo: 'plus', concepto: c.concepto, emoji: c.emoji, importe: c.importe });
+      const c = cat[(i + d) % 6]; DB.movs.push({ fecha: new Date(f - 2 * 36e5).toISOString(), id: n.id, tipo: 'plus', concepto: c.concepto, emoji: c.emoji, importe: c.importe + 4 });
       if ((i + d) % 4 === 0) { const m = cat[11 + (i % 8)]; DB.movs.push({ fecha: new Date(f - 36e5).toISOString(), id: n.id, ...m, importe: m.importe }); }
     }
     if (i % 3 === 0) DB.movs.push({ fecha: new Date(ahora - dia + 36e5).toISOString(), id: n.id, tipo: 'tienda', concepto: 'Vaso extra de refresco', emoji: '🥤', importe: -5 });
@@ -1641,13 +1740,15 @@ function demoApi(action, d) {
     case 'familia': { const n = DB.ninos.find(x => x.token === d.t); if (!n) throw new Error('Tarjeta no reconocida');
       return { centro: 'Centro Lluvia', nombre: n.nombre, saldo: saldo(n.id), semana: semana(n.id), movimientos: propios(n.id).slice(0, 40), bote: bote(), metaBote: 400 }; }
     case 'login': return { centro: 'Centro Lluvia' };
-    case 'estado': return { centro: 'Centro Lluvia', sueldoDiario: 4, bote: bote(), metaBote: 400, catalogo: DB.cat,
-      ninos: DB.ninos.map(n => ({ ...n, saldo: saldo(n.id), semana: semana(n.id), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) };
+    case 'estado': return { centro: 'Centro Lluvia', sueldoDiario: 4, bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
+      ninos: DB.ninos.map(n => ({ ...n, saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) };
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
+    case 'catalogo': { if (d.op === 'add') DB.cat.push({ tipo: 'salida', concepto: d.concepto, importe: -Math.abs(d.importe), emoji: d.emoji || '🚌' }); else { const i = DB.cat.findIndex(c => c.tipo === 'salida' && c.concepto === d.concepto); if (i >= 0) DB.cat.splice(i, 1); } return demoApi('estado', {}); }
     case 'movimiento': { let imp = d.importe; const a = saldo(d.id); let aviso = '';
+      if (d.tipo === 'multa' && /^incidencia/i.test(d.concepto)) { imp = -DB.movs.filter(m => m.id === d.id && m.tipo === 'sueldo' && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0); aviso = 'Sin sueldo toda la semana'; }
       if (imp < 0 && a + imp < 0) { if (d.tipo === 'tienda') throw new Error('No tiene suficientes LM'); imp = -a; aviso = a === 0 ? 'Está a 0 LM: toca una tarea de ayuda en lugar de la multa' : 'Solo se han podido quitar ' + a + ' LM'; }
       add(d.id, d.tipo, d.concepto, d.emoji, imp); return { saldo: a + imp, aviso }; }
-    case 'sueldo': { const pagados = []; d.ids.forEach(id => { if (!DB.movs.some(m => m.id === id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy)) { add(id, 'sueldo', 'Sueldo del día', '💧', 4); pagados.push(id); } }); return { pagados, yaPagados: [] }; }
+    case 'sueldo': { const pagados = []; d.ids.forEach(id => { if (DB.movs.some(m => m.id === id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) return; if (!DB.movs.some(m => m.id === id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy)) { add(id, 'sueldo', 'Sueldo del día', '💧', 4); pagados.push(id); } }); return { pagados, yaPagados: [] }; }
     case 'deshacer': { const p = propios(d.id)[0]; if (!p) throw new Error('No hay nada que deshacer'); DB.movs.splice(DB.movs.indexOf(p), 1); return { deshecho: p.concepto }; }
     case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } DB.bote.push(d.cantidad); return { bote: bote() }; }
     case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }
