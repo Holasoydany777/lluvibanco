@@ -163,6 +163,8 @@ function manejar_(d) {
     case 'bote':       return conLock_(() => tras_(bote_(d), d.id));
     case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
     case 'catalogo':   return conLock_(() => { catalogo_(d); invalidar_(); return estado_(); });
+    case 'limpiar':    return conLock_(() => tras_(limpiar_(d.id), d.id));
+    case 'recuperar':  return conLock_(() => tras_(recuperar_(d.id), d.id));
   }
   throw new Error('Acción desconocida');
 }
@@ -447,6 +449,54 @@ function bote_(d) {
   const concepto = String(d.concepto || (cantidad > 0 ? 'Extra del educador' : 'Premio de grupo')).slice(0, 80);
   anotar_(ID_BOTE, 'Bote Común', 'bote', concepto, cantidad > 0 ? '⭐' : '🎉', cantidad);
   return { bote: saldo_(movs_(), ID_BOTE) };
+}
+
+// Borra todo el historial de un niño (su saldo vuelve a 0).
+// Lo borrado NO se pierde: se mueve a la pestaña "Papelera" y se puede recuperar.
+const HOJA_PAPELERA = 'Papelera';
+function limpiar_(id) {
+  const n = buscarNino_(id);
+  const sh = hoja_(HOJA_MOV);
+  const filas = sh.getDataRange().getValues();
+  const cab = filas[0].slice(0, 8);
+  const quedan = [], fuera = [];
+  filas.slice(1).forEach(f => {
+    if (f[1] === '') return;
+    (String(f[1]) === String(id) ? fuera : quedan).push(f.slice(0, 8));
+  });
+  if (!fuera.length) throw new Error(n.nombre + ' no tiene nada que limpiar');
+  const pap = crearHoja_(SpreadsheetApp.getActiveSpreadsheet(), HOJA_PAPELERA, cab.concat(['Borrado el', 'ID limpieza']));
+  const lid = 'L' + Utilities.getUuid().slice(0, 8);
+  const ahora = new Date();
+  pap.getRange(pap.getLastRow() + 1, 1, fuera.length, 10).setValues(fuera.map(f => f.concat([ahora, lid])));
+  reescribir_(sh, quedan);
+  return { limpiados: fuera.length, limpieza: lid };
+}
+// Devuelve a Movimientos lo último que se limpió de ese niño
+function recuperar_(id) {
+  const n = buscarNino_(id);
+  const pap = hoja_(HOJA_PAPELERA);
+  if (!pap) throw new Error('No hay nada que recuperar');
+  const filas = pap.getDataRange().getValues().slice(1).filter(f => f[1] !== '');
+  const deEse = filas.filter(f => String(f[1]) === String(id));
+  if (!deEse.length) throw new Error('No hay nada que recuperar de ' + n.nombre);
+  const lid = String(deEse[deEse.length - 1][9]);
+  const volver = deEse.filter(f => String(f[9]) === lid).map(f => f.slice(0, 8));
+  const sh = hoja_(HOJA_MOV);
+  sh.getRange(sh.getLastRow() + 1, 1, volver.length, 8).setValues(volver);
+  // ordenar por fecha para que el historial quede bien
+  const todas = sh.getDataRange().getValues().slice(1).filter(f => f[1] !== '').map(f => f.slice(0, 8));
+  todas.sort((a, b) => new Date(a[0]) - new Date(b[0]));
+  reescribir_(sh, todas);
+  reescribir_(pap, filas.filter(f => String(f[9]) !== lid).map(f => f.slice(0, 10)), 10);
+  return { recuperados: volver.length };
+}
+function reescribir_(sh, filas, cols) {
+  cols = cols || 8;
+  const ultima = sh.getLastRow();
+  if (ultima > 1) sh.getRange(2, 1, ultima - 1, cols).clearContent();
+  if (filas.length) sh.getRange(2, 1, filas.length, cols).setValues(filas);
+  delete MEMO.movs;
 }
 
 function catalogo_(d) {

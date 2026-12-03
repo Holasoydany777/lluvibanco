@@ -597,6 +597,24 @@
   .ret-fila .btn{ padding:8px 12px; font-size:12.5px; }
   .check .ok.sin{ color:var(--rojo); }
 
+
+  /* ======== empezar de cero ======== */
+  .zona-peligro{ border:2px dashed rgba(239,75,75,.45) !important; }
+  .zona-peligro h3{ color:#b52e2e; }
+  .btn-mantener{ position:relative; width:100%; overflow:hidden; border-radius:14px; padding:14px; background:var(--rojo-cl); color:#b52e2e; font-weight:800; font-size:14.5px; border:2px solid rgba(239,75,75,.5); touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; transition: transform .15s; }
+  .btn-mantener .relleno{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#FF8A8A,var(--rojo)); }
+  .btn-mantener .txt{ position:relative; z-index:1; }
+  .btn-mantener.cargando-b{ transform:scale(.97); color:#fff; animation: tiembla .12s linear infinite; }
+  .btn-mantener:disabled{ opacity:.5; }
+  @keyframes tiembla{ 0%,100%{ translate:0 } 25%{ translate:-1px 0 } 75%{ translate:1px 0 } }
+  html.apple .btn-mantener{ background:rgba(239,75,75,.14); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  .d-mantener .bm{ position:relative; overflow:hidden; border-radius:12px; padding:9px 16px; background:var(--rojo-cl); color:#b52e2e; font-size:13px; border:2px solid rgba(239,75,75,.5); }
+  .d-mantener .bm span{ position:absolute; left:0; top:0; bottom:0; width:0; background:linear-gradient(90deg,#FF8A8A,var(--rojo)); animation: rellena 3s ease-in-out infinite; }
+  .d-mantener .bm b{ position:relative; }
+  .d-mantener .dedo{ bottom:2px; animation: pulsa 3s ease-in-out infinite; }
+  @keyframes rellena{ 0%,15%{ width:0 } 70%{ width:100% } 80%,100%{ width:100%; opacity:0 } }
+  @keyframes pulsa{ 0%,10%{ transform:translateY(6px); opacity:0 } 15%,70%{ transform:translateY(0) scale(.92); opacity:1 } 80%,100%{ opacity:0 } }
+
   /* ======================= ANIMACIONES ======================= */
   .aparece{ animation: aparece .6s cubic-bezier(.2,.9,.3,1.15) backwards; animation-delay: calc(var(--i,0) * 75ms); }
   @keyframes aparece{ from{ opacity:0; transform:translateY(20px) scale(.96) } to{ opacity:1; transform:none } }
@@ -1384,6 +1402,7 @@ const AYUDA = [
     { ic: '🎁', t: 'Premio especial', d: 'En la Tienda: un premio puntual con el precio que decidáis en el momento. Escribe el premio, la cantidad y pulsa <b>Cobrar</b>.' },
     { ic: '✏️', t: 'Más', d: '<b>Meter en el Bote Común</b>: el niño pasa monedas de su cuenta al bote del grupo. <b>Movimiento libre</b>: para lo que no está en la lista (número positivo suma, negativo resta).', demo: 'bote' },
     { ic: '↩️', t: 'Deshacer el último', d: '¿Te has equivocado? Abajo, en los movimientos del niño, pulsa <b>Deshacer el último</b> y se borra lo último que le apuntaste.', demo: 'deshacer' },
+    { ic: '🧹', t: 'Empezar de cero', d: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén pulsado</b> el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>; y siempre queda copia en la pestaña <b>Papelera</b> de la hoja.', demo: 'mantener' },
     { ic: '🏷️', t: 'Cambiar nombre', d: 'En la ficha, debajo del nombre, pulsa <b>✏️ Cambiar nombre</b>, escríbelo y pulsa ✓. Solo el nombre, sin apellidos.' },
     { ic: '⬇️', t: 'Cerrar la ficha', d: 'Pulsa ✕, desliza la cabecera hacia abajo o, en el ordenador, pulsa Esc o haz clic fuera.', demo: 'close' },
   ]},
@@ -1412,6 +1431,7 @@ function demoHTML(k) {
     case 'bote':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="btn o demo-bt" onclick="demoAccion(this,'bote')">🏆 Meter 2 en el Bote</button>${pruebalo}</div>`;
     case 'deshacer': return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>11</b><small>LM</small></div><button class="btn l demo-bt" onclick="demoAccion(this,'deshacer')">↩️ Deshacer el último</button>${pruebalo}</div>`;
     case 'sueldo':   return `<div class="demo-zona"><button class="btn g demo-bt" style="padding:13px 18px" onclick="demoAccion(this,'sueldo')">💧 Pagar sueldo de hoy</button>${pruebalo}</div>`;
+    case 'mantener': return `<div class="demo-anim d-mantener"><div class="bm"><span></span><b>🧹 Mantén pulsado</b></div><span class="dedo">👆</span></div>`;
     case 'pin':      return `<div class="demo-anim d-pin">${'<i></i>'.repeat(8)}</div>`;
     case 'drag':     return `<div class="demo-anim d-drag"><div class="barrita"><span class="lupa"></span><em>👧</em><em>💧</em><em>📊</em><em>💳</em><em>❓</em></div><span class="dedo">👆</span></div>`;
     case 'swipe':    return `<div class="demo-anim d-swipe"><div class="pantallas"><div>👧</div><div>💧</div><div>📊</div></div><span class="dedo">👆</span></div>`;
@@ -1468,7 +1488,7 @@ async function abrirNino(id) {
   pintarNino(true);
   try { const h = (await api('historial', { id })).movimientos; HIST[id] = h; if (S.abierto === id) { movsAbierto = h; pintarNino(); } } catch (e) {}
 }
-function cerrarNino() { sonar('cerrar'); S.abierto = null; document.querySelector('.velo')?.remove(); const sh = document.querySelector('.sheet'); if (sh && !QUIETO) { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; setTimeout(() => sh.remove(), 240); } else sh?.remove(); pintarPanel(false); }
+function cerrarNino() { sonar('cerrar'); Object.keys(LIMPIADO).forEach(k => delete LIMPIADO[k]); S.abierto = null; document.querySelector('.velo')?.remove(); const sh = document.querySelector('.sheet'); if (sh && !QUIETO) { sh.style.transition = 'transform .25s ease-in, opacity .25s'; sh.style.transform = 'translateY(40px)'; sh.style.opacity = '0'; setTimeout(() => sh.remove(), 240); } else sh?.remove(); pintarPanel(false); }
 let ultimoSaldo = null;
 function pintarNino(anim = false) {
   const E = S.estado; const n = E.ninos.find(x => x.id === S.abierto); if (!n) return;
@@ -1532,7 +1552,11 @@ function pintarNino(anim = false) {
         ${multasRec.length ? `<div class="retirar">${multasRec.map((m, i) => `<div class="ret-fila"><span>${esc(m.emoji)}</span><div><b>${esc(m.concepto)}</b><small>${diaTxt(m.fecha)} · ${sig(m.importe)} LM</small></div><button class="btn g" onclick="retirarMulta(event,${i})">Retirar</button></div>`).join('')}</div>` : '<div class="vacio" style="padding:6px 0">No tiene multas recientes 😇</div>'}</div>
       <div class="form"><h3>✏️ Movimiento libre</h3><p>Para cualquier cosa que no esté en la lista. Número positivo suma, negativo resta.</p>
         <div class="row" style="margin-bottom:8px"><input id="cConcepto" placeholder="Concepto (ej. Premio al ahorro)"></div>
-        <div class="row"><input id="cImporte" type="number" inputmode="numeric" placeholder="+5 o -2"><button class="btn" onclick="libre()">Apuntar</button></div></div>`;
+        <div class="row"><input id="cImporte" type="number" inputmode="numeric" placeholder="+5 o -2"><button class="btn" onclick="libre()">Apuntar</button></div></div>
+      <div class="form zona-peligro"><h3>🧹 Empezar de cero</h3>
+        <p>Borra <b>todo</b> lo de ${esc(n.nombre)}: pluses, multas, compras, sueldos… y su saldo vuelve a <b>0 LM</b>. Lo borrado se guarda en la pestaña <b>Papelera</b> de la hoja y se puede recuperar.</p>
+        ${LIMPIADO[n.id] ? `<button class="btn g" style="width:100%" onclick="recuperarNino()">↩️ Recuperar lo que se borró</button>` : `<button class="btn-mantener" id="btnLimpiar" ${movsAbierto.length ? '' : 'disabled'}><span class="relleno"></span><span class="txt">${movsAbierto.length ? '🧹 Mantén pulsado para limpiar todo' : 'No tiene nada que limpiar'}</span></button>`}
+      </div>`;
   }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
       <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
@@ -1544,6 +1568,7 @@ function pintarNino(anim = false) {
         ${movsAbierto.length ? '<button class="btn l undo" onclick="deshacer()">↩️ Deshacer el último</button>' : ''}</div></div></div>
     </div>`;
   if (cambioSaldo) { const el = document.getElementById('saldoNino'); animarNumero(el, saldoAntes, n.saldo, v => { el.textContent = v; }); }
+  montarMantener(document.getElementById('btnLimpiar'), limpiarNino);
 }
 // Apunta al instante en pantalla y lo guarda en Google por detrás
 function optimista(n, tipo, concepto, emoji, importe) {
@@ -1604,6 +1629,52 @@ function personalizado(ev, tipo) {
   const emoji = { plus: '✨', multa: '✏️', tienda: '🎁' }[tipo];
   const nombre = { plus: 'Recompensa extra', multa: 'Multa', tienda: 'Premio especial' }[tipo];
   accion(ev, { tipo, concepto: concepto === nombre ? nombre : `${nombre}: ${concepto}`, emoji, importe: tipo === 'plus' ? cant : -cant });
+}
+/* ---------- limpiar todo lo de un niño (mantener pulsado + confirmar) ---------- */
+const LIMPIADO = {};
+function montarMantener(btn, alCompletar) {
+  if (!btn || btn.disabled) return;
+  const DUR = 1600; let t = null, inicio = 0, raf = null;
+  const relleno = btn.querySelector('.relleno');
+  const parar = () => { clearTimeout(t); cancelAnimationFrame(raf); t = null; btn.classList.remove('cargando-b'); relleno.style.width = '0%'; };
+  const pintar = () => { const k = Math.min(1, (performance.now() - inicio) / DUR); relleno.style.width = (k * 100) + '%'; if (t) raf = requestAnimationFrame(pintar); };
+  const empezar = e => {
+    if (t) return; if (e && e.preventDefault) e.preventDefault();
+    inicio = performance.now(); btn.classList.add('cargando-b'); sonar('cuenta'); raf = requestAnimationFrame(pintar);
+    if (navigator.vibrate) navigator.vibrate(20);
+    t = setTimeout(() => { parar(); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); alCompletar(); }, DUR);
+  };
+  btn.addEventListener('pointerdown', empezar);
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, () => { if (t) { parar(); toast('Mantén pulsado hasta que se llene', 'o'); } }));
+  btn.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) empezar(e); });
+  btn.addEventListener('keyup', e => { if ((e.key === 'Enter' || e.key === ' ') && t) parar(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+async function limpiarNino() {
+  const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
+  if (!confirm(`🧹 ¿Borrar TODO lo de ${n.nombre}?\n\nSe quitan sus ${movsAbierto.length >= 60 ? 'muchos' : movsAbierto.length} movimientos (pluses, multas, compras, sueldos) y su saldo pasa de ${n.saldo} LM a 0 LM.\n\nSe guarda en la Papelera de la hoja por si hay que recuperarlo.`)) return;
+  // animación: los movimientos salen volando y el saldo cuenta hasta 0
+  sonar('deshacer'); setTimeout(() => sonar('vuela'), 120);
+  document.querySelectorAll('.sheet .mov').forEach((m, i) => { m.style.transition = `transform .45s ${i * 30}ms ease-in, opacity .45s ${i * 30}ms`; m.style.transform = `translateX(${i % 2 ? '' : '-'}120%) rotate(${i % 2 ? 8 : -8}deg)`; m.style.opacity = '0'; });
+  const sd = document.getElementById('saldoNino');
+  if (sd) { const [x, y] = centro(sd); chispas(x, y, 24, ['#FFFFFF', '#CFEFFF', '#FFC93C']); animarNumero(sd, n.saldo, 0, v => sd.textContent = v); }
+  const mio = ++seq;
+  try {
+    const r = await api('limpiar', { id: n.id });
+    LIMPIADO[n.id] = true;
+    setTimeout(() => { aplicar(r, mio); sonar('ok'); toast(`🧹 ${n.nombre} empieza de cero (${r.limpiados} movimientos a la Papelera)`, 'g'); }, QUIETO ? 0 : 500);
+  } catch (e) { sonar('error'); toast(e.message, 'r'); await recargar(); if (S.abierto) { movsAbierto = (await api('historial', { id: S.abierto })).movimientos; pintarNino(); } }
+}
+async function recuperarNino() {
+  const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
+  sonar('abrir');
+  const mio = ++seq;
+  try {
+    const r = await api('recuperar', { id: n.id });
+    delete LIMPIADO[n.id];
+    aplicar(r, mio); sonar('moneda'); confeti(40);
+    toast(`↩️ Recuperados ${r.recuperados} movimientos de ${n.nombre}`, 'g');
+  } catch (e) { sonar('error'); toast(e.message, 'r'); }
 }
 function retirarMulta(ev, i) {
   const m = MULTAS_RETIRABLES[i]; if (!m) return;
@@ -1743,6 +1814,8 @@ function demoApi(action, d) {
     case 'estado': return { centro: 'Centro Lluvia', sueldoDiario: 4, bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
       ninos: DB.ninos.map(n => ({ ...n, saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) };
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
+    case 'limpiar': { const fuera = DB.movs.filter(m => m.id === d.id); if (!fuera.length) throw new Error('No tiene nada que limpiar'); DB.papelera = (DB.papelera || []).concat([{ id: d.id, movs: fuera }]); DB.movs = DB.movs.filter(m => m.id !== d.id); return { limpiados: fuera.length, estado: demoApi('estado', {}), movimientos: [] }; }
+    case 'recuperar': { const pap = DB.papelera || []; let j = -1; for (let i = pap.length - 1; i >= 0; i--) if (pap[i].id === d.id) { j = i; break; } if (j < 0) throw new Error('No hay nada que recuperar'); const v = pap.splice(j, 1)[0]; DB.movs = DB.movs.concat(v.movs); return { recuperados: v.movs.length, estado: demoApi('estado', {}), movimientos: propios(d.id).slice(0, 60) }; }
     case 'catalogo': { if (d.op === 'add') DB.cat.push({ tipo: 'salida', concepto: d.concepto, importe: -Math.abs(d.importe), emoji: d.emoji || '🚌' }); else { const i = DB.cat.findIndex(c => c.tipo === 'salida' && c.concepto === d.concepto); if (i >= 0) DB.cat.splice(i, 1); } return demoApi('estado', {}); }
     case 'movimiento': { let imp = d.importe; const a = saldo(d.id); let aviso = '';
       if (d.tipo === 'multa' && /^incidencia/i.test(d.concepto)) { imp = -DB.movs.filter(m => m.id === d.id && m.tipo === 'sueldo' && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0); aviso = 'Sin sueldo toda la semana'; }
