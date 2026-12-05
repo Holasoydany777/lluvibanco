@@ -1630,7 +1630,7 @@ const plusAsis = () => S.estado.plusAsistencia ?? 10;
 const pctIcl = () => S.estado.icl ?? 0; // si la hoja aún no tiene el ICL, no se enseña
 // ICL (Impuesto Colaborativo Lluvia): el 5 % del sueldo va al Bote Común. 100 → 5, 80 → 4, 60 → 3…
 const iclDe = n => Math.round((n.pago || 0) * pctIcl() / 100);
-function pagoDe(n) { if (n.pago == null || n.pago > maxSueldo(n)) n.pago = maxSueldo(n); if (n.asis == null) n.asis = true; return n.dias ? n.pago - iclDe(n) + (n.asis ? plusAsis() : 0) : 0; }
+function pagoDe(n) { if (n.pago == null || n.pago > maxSueldo(n)) n.pago = maxSueldo(n); n.asis = false; return n.dias ? n.pago - iclDe(n) : 0; }
 /* ---------- horarios: fuera del curso todos vienen los 5 días ---------- */
 const HORARIOS = [['curso', '📚', 'Curso', 'de tarde'], ['navidad', '🎄', 'Navidad', 'de mañana'], ['carnavales', '🎭', 'Carnavales', 'de mañana'], ['semanasanta', '🐣', 'Semana Santa', 'de mañana'], ['verano', '☀️', 'Verano', '']];
 const horarioAct = () => HORARIOS.find(h => h[0] === (S.estado.horario || 'curso')) || HORARIOS[0];
@@ -1656,7 +1656,7 @@ function tabSueldo() {
   const pendientes = E.ninos.filter(n => !pagadoSem(n) && !n.sinSueldo && n.dias);
   const total = pendientes.reduce((a, n) => a + pagoDe(n), 0), totIcl = pendientes.reduce((a, n) => a + iclDe(n), 0);
   return `<div class="titulo ${A(0)}">💧 Sueldo de la semana</div>
-    <div class="sub">El máximo son <b>${5 * pd} LM a la semana</b> (si viene menos días, menos: 3 días ${3 * pd}, 2 días ${2 * pd}). Tú decides cuánto se lleva cada uno: escribe la cantidad o usa − y +. Si ha venido todos sus días, se lleva además <b>🌟 +${pa}</b>.</div>
+    <div class="sub">El máximo son <b>${5 * pd} LM a la semana</b> (si viene menos días, menos: 3 días ${3 * pd}, 2 días ${2 * pd}). Tú decides cuánto se lleva cada uno: escribe la cantidad o usa − y +.</div>
     ${S.estado.horario !== undefined ? cajaHorario(1) : ''}
     ${pctIcl() ? `<div class="icl-info ${A(1)}">🏛️ <b>ICL · Impuesto Colaborativo Lluvia (${pctIcl()}%)</b>: de cada sueldo se quita el ${pctIcl()}% y va al <b>Bote Común</b>. ${[100, 80, 60, 40, 20].map(x => `<span>${x} → ${Math.round(x * pctIcl() / 100)}</span>`).join('')}</div>` : ''}
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
@@ -1672,13 +1672,12 @@ function tabSueldo() {
           : `<span onclick="event.preventDefault()">${botonDias(n)}</span>`}</div>
         ${bloq ? '' : `<div class="sf-2" onclick="event.preventDefault()">
           <span class="paga"><button type="button" onpointerdown="pulsarPago(event,'${n.id}',-1)" aria-label="Pagar menos">−</button><input class="pago-in" id="pago-${n.id}" type="number" inputmode="numeric" min="0" max="${maxSueldo(n)}" value="${n.pago}" oninput="escribirPago('${n.id}',this)" onblur="this.value=S.estado.ninos.find(x=>x.id==='${n.id}').pago" onfocus="this.select()" aria-label="Cuánto cobra"><small id="max-${n.id}">de ${maxSueldo(n)}</small><button type="button" onpointerdown="pulsarPago(event,'${n.id}',1)" aria-label="Pagar más">+</button></span>
-          <button type="button" class="asis ${n.asis ? 'on' : ''}" id="asis-${n.id}" onclick="cambiarAsis('${n.id}')" title="Ha venido todos sus días">🌟 +${pa}</button>
           <span class="lm-sueldo"><span id="lm-${n.id}">${pagoDe(n)} LM</span>${pctIcl() ? `<small class="icl" id="icl-${n.id}">🏛️ −${iclDe(n)} ICL</small>` : ''}</span></div>`}
       </label>`;
     }).join('')}</div>
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de la semana</button>
     ${E.ninos.some(pagadoSem) ? `<button class="btn-mantener deshacer-sueldo ${A(E.ninos.length + 3)}" id="btnDeshacerSueldo"><span class="relleno"></span><span class="txt">↩️ Mantén pulsado para deshacer el sueldo de esta semana</span></button>
-      <div class="nota-deshacer">Quita lo que se ha pagado esta semana (sueldo, 🌟 e ICL) para volver a pagarlo. Úsalo si os habéis equivocado.</div>` : ''}`;
+      <div class="nota-deshacer">Quita lo que se ha pagado esta semana (sueldo e ICL) para volver a pagarlo. Úsalo si os habéis equivocado.</div>` : ''}`;
 }
 async function deshacerSueldo() {
   const pagados = S.estado.ninos.filter(pagadoSem);
@@ -1800,7 +1799,7 @@ function contarMarcados() {
 async function pagarSueldo(btn) {
   const pagos = [...document.querySelectorAll('.check input[type=checkbox]:checked:not(:disabled)')].map(c => {
     const n = S.estado.ninos.find(x => x.id === c.value) || {}; pagoDe(n);
-    return { id: c.value, dias: n.dias || 0, importe: n.pago, asistencia: !!n.asis };
+    return { id: c.value, dias: n.dias || 0, importe: n.pago, asistencia: false };
   });
   if (!pagos.length) return toast('No has marcado a nadie');
   const icl = pagos.reduce((a, p) => a + Math.round(p.importe * pctIcl() / 100), 0);
@@ -1968,7 +1967,6 @@ const AYUDA = [
     { ic: '📅', t: 'Qué días viene', d: 'Pulsa el botón <b>📅 L M X J V</b> (en la ficha del niño, debajo del nombre, o en Sueldo) y toca los días para quitarlos o ponerlos. Los días en azul son los que viene. Con eso se calcula su sueldo máximo y el descuento de la tienda (si viene menos de 5 días).' },
     { ic: '🏛️', t: 'ICL · Impuesto Colaborativo Lluvia', d: 'De cada sueldo se quita un <b>5%</b> que va al <b>Bote Común</b>: 100 → 5, 80 → 4, 60 → 3, 40 → 2, 20 → 1. Sale en la fila de cada niño y en el total. Los movimientos del niño lo enseñan como "ICL".' },
     { ic: '🕒', t: 'Horario', d: 'En <b>Sueldo</b>, arriba, elige el horario: <b>📚 Curso</b> (de tarde), <b>🎄 Navidad</b>, <b>🎭 Carnavales</b>, <b>🐣 Semana Santa</b> (de mañana) o <b>☀️ Verano</b>. Fuera del curso todos los niños cuentan como que vienen los 5 días (sueldo máx. 100 y precio normal). Al volver a Curso, cada uno recupera sus días.' },
-    { ic: '🌟', t: 'Asistencia completa', d: 'Si el niño ha venido <b>todos los días que le tocan</b> (sean 2, 3 o 5), deja encendida la 🌟 <b>+10</b> y se lleva 10 LM extra con el sueldo. Si ha faltado algún día, tócala para apagarla.' },
     { ic: '🏷️', t: 'Precios según los días', d: 'En la Tienda, los que vienen menos días pagan menos: el de 3 días paga el 60% (una Gota de 15 le cuesta 9) y el de 2 días el 40% (le cuesta 6). Así a todos les cuesta lo mismo ahorrar. Sale tachado el precio normal. El <b>premio especial</b> cuesta lo que escribáis.' },
     { ic: '⭐', t: '+10 día genial', d: 'En <b>Resumen</b>: cuando todo el grupo se porta genial, suma 10 LM al Bote Común.' },
     { ic: '📏', t: 'Rayas del Bote', d: 'La barra del Bote tiene una raya cada 50 LM para ver de un vistazo cuánto falta. Las metas son 200 🏴‍☠️, 300 🍰 y 400 🚌.' },
