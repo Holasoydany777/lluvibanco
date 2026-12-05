@@ -182,6 +182,7 @@ function manejar_(d) {
     case 'bote':       return conLock_(() => tras_(bote_(d), d.id));
     case 'nino':       return conLock_(() => { guardarNino_(d); invalidar_(); return estado_(); });
     case 'catalogo':   return conLock_(() => { catalogo_(d); invalidar_(); return estado_(); });
+    case 'horario':    return conLock_(() => { cambiarHorario_(d.horario); invalidar_(); return estado_(); });
     case 'limpiar':    return conLock_(() => tras_(limpiar_(d.id), d.id));
     case 'recuperar':  return conLock_(() => tras_(recuperar_(d.id, d.limpieza), d.id));
     case 'papelera':   return papelera_();
@@ -254,6 +255,37 @@ function conf_(clave) {
   return MEMO.conf.hasOwnProperty(clave) ? MEMO.conf[clave] : null;
 }
 
+// Guarda (o crea) una fila de la pestaña Config
+function setConf_(clave, valor, descripcion) {
+  const sh = hoja_(HOJA_CONF), filas = sh.getDataRange().getValues();
+  for (let i = 1; i < filas.length; i++) if (String(filas[i][0]) === clave) { sh.getRange(i + 1, 2).setValue(valor); delete MEMO.conf; return; }
+  sh.appendRow([clave, valor, descripcion || '']);
+  delete MEMO.conf;
+}
+
+// HORARIOS: en Navidad, Carnavales, Semana Santa y Verano todos los niños vienen los 5 días
+const HORARIOS = {
+  curso:       { nombre: 'Curso (de tarde)',         emoji: '📚' },
+  navidad:     { nombre: 'Navidad (de mañana)',      emoji: '🎄' },
+  carnavales:  { nombre: 'Carnavales (de mañana)',   emoji: '🎭' },
+  semanasanta: { nombre: 'Semana Santa (de mañana)', emoji: '🐣' },
+  verano:      { nombre: 'Verano',                   emoji: '☀️' },
+};
+function horario_() {
+  const h = String(conf_('HORARIO') || 'curso').toLowerCase().replace(/\s/g, '');
+  return HORARIOS[h] ? h : 'curso';
+}
+function cambiarHorario_(h) {
+  h = String(h || '').toLowerCase();
+  if (!HORARIOS[h]) throw new Error('Horario no válido');
+  setConf_('HORARIO', h, 'Horario actual: curso, navidad, carnavales, semanasanta o verano. Fuera del curso todos vienen 5 días');
+}
+// ICL: Impuesto Colaborativo Lluvia. Un % del sueldo que va al Bote Común (por defecto 5 %)
+function icl_() {
+  const v = conf_('ICL');
+  return v === '' || v === null || v === undefined || isNaN(Number(v)) ? 5 : Math.max(0, Math.min(100, Number(v)));
+}
+
 const DIAS_SEM = 'LMXJV';
 // Deja solo letras válidas (L M X J V), sin repetir y en orden. Devuelve null si la celda está vacía.
 function limpiarDias_(v) {
@@ -272,7 +304,10 @@ function ninos_() {
       // columna F: los días que viene (L M X J V). Si está vacía, se toman los primeros según el número de días
       const guardado = limpiarDias_(f[5]);
       const diasSem = guardado !== null ? guardado : DIAS_SEM.slice(0, dias);
-      return { id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: guardado !== null ? guardado.length : dias, diasSem: diasSem };
+      const diasCurso = guardado !== null ? guardado.length : dias;
+      // fuera del curso (Navidad, Carnavales, Semana Santa, Verano) todos vienen los 5 días
+      const vacaciones = horario_() !== 'curso';
+      return { id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: vacaciones ? 5 : diasCurso, diasSem: vacaciones ? DIAS_SEM : diasSem, diasSemCurso: diasSem };
     });
 }
 
@@ -392,13 +427,15 @@ function estadoDatos_() {
     centro: conf_('NOMBRE_CENTRO'),
     sueldoDiario: Number(conf_('SUELDO_DIARIO')) || 20,
     plusAsistencia: plusAsistencia_(),
+    icl: icl_(),
+    horario: horario_(),
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     catalogo: catalogo,
     ninos: ninos_().map(n => ({
       id: n.id, nombre: n.nombre, token: n.token,
       saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
-      dias: n.dias, diasSem: n.diasSem, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
+      dias: n.dias, diasSem: n.diasSem, diasSemCurso: n.diasSemCurso, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
     })),
   };
 }
@@ -439,7 +476,7 @@ function movimiento_(d) {
 // Sueldo SEMANAL: cada niño cobra (días que viene × SUELDO_DIARIO), como mucho 5 días. Una vez por semana.
 function cobradoSemana_(movs, id) {
   const desde = lunes_();
-  return movs.filter(m => m.id === id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(m.concepto) && m.fecha >= desde).reduce((a, m) => a + m.importe, 0);
+  return movs.filter(m => m.id === id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && m.fecha >= desde).reduce((a, m) => a + m.importe, 0);
 }
 function pagadoSemana_(movs, id) {
   const desde = lunes_();
@@ -448,8 +485,10 @@ function pagadoSemana_(movs, id) {
 function sueldo_(pagos) {
   const porDia = Number(conf_('SUELDO_DIARIO')) || 20;
   const plusAsis = plusAsistencia_();
+  const pct = icl_();
   const movs = movs_();
   const pagados = [], yaPagados = [], sinSueldo = [];
+  let totalIcl = 0;
   pagos.forEach(p => {
     const id = typeof p === 'object' ? p.id : p;
     const n = buscarNino_(id);
@@ -463,12 +502,16 @@ function sueldo_(pagos) {
     const pedido = typeof p === 'object' && p.importe !== undefined && p.importe !== null ? Number(p.importe) : max;
     const importe = Math.max(0, Math.min(max, Math.round(pedido) || 0));
     anotar_(n.id, n.nombre, 'sueldo', 'Sueldo de la semana (' + dias + (dias === 1 ? ' día)' : ' días)') + (importe < max ? ' · de ' + max : ''), '💧', importe);
+    // ICL: el 5 % del sueldo va al Bote Común (100 → 5, 80 → 4, 60 → 3…)
+    const icl = Math.round(importe * pct / 100);
+    if (icl > 0) { anotar_(n.id, n.nombre, 'sueldo', 'ICL · Impuesto Colaborativo Lluvia (' + pct + '%)', '🏛️', -icl); totalIcl += icl; }
     // plus por venir todos los días que le tocan
     if (typeof p === 'object' && p.asistencia) anotar_(n.id, n.nombre, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', plusAsis);
     pagados.push(n.nombre);
   });
+  if (totalIcl > 0) anotar_(ID_BOTE, 'Bote Común', 'bote', 'ICL de la semana (' + pagados.length + (pagados.length === 1 ? ' niño)' : ' niños)'), '🏛️', totalIcl);
   delete MEMO.ninos;
-  return { pagados: pagados, yaPagados: yaPagados, sinSueldo: sinSueldo };
+  return { pagados: pagados, yaPagados: yaPagados, sinSueldo: sinSueldo, icl: totalIcl };
 }
 
 // Quita el sueldo (y la estrella de asistencia) pagado ESTA semana, para poder volver a pagarlo.
@@ -476,14 +519,21 @@ function sueldo_(pagos) {
 function deshacerSueldoSemana_(id) {
   const sh = hoja_(HOJA_MOV), filas = sh.getDataRange().getValues(), desde = lunes_();
   const borrar = [], nombres = {};
+  let iclNinos = 0;
   for (let i = 1; i < filas.length; i++) {
     const f = filas[i], fecha = f[0] instanceof Date ? f[0] : new Date(f[0]);
-    if (String(f[3]) === 'sueldo' && /^(Sueldo de la semana|Asistencia completa)/.test(String(f[4])) && fecha >= desde && (!id || String(f[1]) === String(id))) {
+    if (fecha < desde) continue;
+    if (String(f[3]) === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(String(f[4])) && (!id || String(f[1]) === String(id))) {
       borrar.push(i + 1); nombres[String(f[2])] = true;
+      if (/^ICL/.test(String(f[4]))) iclNinos += -Number(f[6]) || 0;
+    } else if (!id && String(f[1]) === ID_BOTE && /^ICL de la semana/.test(String(f[4]))) {
+      borrar.push(i + 1); // el ICL que fue al Bote también se quita
     }
   }
   for (let k = borrar.length - 1; k >= 0; k--) sh.deleteRow(borrar[k]);
   delete MEMO.movs;
+  // si solo se deshace un niño, se le quita su ICL al Bote
+  if (id && iclNinos > 0) anotar_(ID_BOTE, 'Bote Común', 'bote', 'ICL devuelto (' + Object.keys(nombres).join(', ') + ')', '🏛️', -iclNinos);
   return { borrados: borrar.length, ninos: Object.keys(nombres) };
 }
 // Ejecutar a mano desde el editor: vuelve a dejar el sueldo de esta semana sin pagar
