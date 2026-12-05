@@ -1622,7 +1622,7 @@ function filtrarNinos(q) {
   document.querySelectorAll('#gridNinos .nino').forEach(b => b.classList.toggle('hidden', q && !b.dataset.n.includes(q)));
 }
 
-// El sueldo: el máximo es días × sueldo diario (100 / 60 / 40) si la semana ha sido perfecta.
+// El sueldo: el máximo son 100 LM a la semana (60 si viene 3 días, 40 si viene 2…).
 // El monitor decide cuánto paga (de 5 en 5, nunca más del máximo) y si se lleva el plus por venir todos sus días.
 const pagadoSem = n => n.pagadoSemana || n.cobradoSemana > 0;
 const maxSueldo = n => Math.min(5, n.dias) * S.estado.sueldoDiario;
@@ -1656,9 +1656,8 @@ function tabSueldo() {
   const pendientes = E.ninos.filter(n => !pagadoSem(n) && !n.sinSueldo && n.dias);
   const total = pendientes.reduce((a, n) => a + pagoDe(n), 0), totIcl = pendientes.reduce((a, n) => a + iclDe(n), 0);
   return `<div class="titulo ${A(0)}">💧 Sueldo de la semana</div>
-    <div class="sub">El máximo es <b>${pd} LM por cada día que viene</b> si la semana ha sido perfecta. Tú decides cuánto se lleva cada uno: escribe la cantidad o usa − y +. Si ha venido todos sus días, se lleva además <b>🌟 +${pa}</b>.</div>
+    <div class="sub">El máximo son <b>${5 * pd} LM a la semana</b> (si viene menos días, menos: 3 días ${3 * pd}, 2 días ${2 * pd}). Tú decides cuánto se lleva cada uno: escribe la cantidad o usa − y +. Si ha venido todos sus días, se lleva además <b>🌟 +${pa}</b>.</div>
     ${S.estado.horario !== undefined ? cajaHorario(1) : ''}
-    <div class="tabla-dias ${A(1)}">${[5, 4, 3, 2, 1].map(d => `<span><b>${d} ${d === 1 ? 'día' : 'días'}</b>máx. ${d * pd}</span>`).join('')}</div>
     ${pctIcl() ? `<div class="icl-info ${A(1)}">🏛️ <b>ICL · Impuesto Colaborativo Lluvia (${pctIcl()}%)</b>: de cada sueldo se quita el ${pctIcl()}% y va al <b>Bote Común</b>. ${[100, 80, 60, 40, 20].map(x => `<span>${x} → ${Math.round(x * pctIcl() / 100)}</span>`).join('')}</div>` : ''}
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
       <span class="marcados"><b id="numMarcados">${pendientes.length}</b> marcados · <span id="totalSueldo">${total}</span> LM${pctIcl() ? ` · <span class="icl-tot">🏛️ <span id="totalIcl">${totIcl}</span> al Bote</span>` : ''}</span></div>
@@ -1965,7 +1964,7 @@ const AYUDA = [
       p: 'Pulsa <b>Esc</b>, haz clic en la ✕ o haz clic fuera de la ficha.' },
   ]},
   { s: '💧 Sueldo y Bote', items: [
-    { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b> y lo máximo es 20 LM por cada día que viene el niño si la semana ha sido perfecta (5 días = 100, 3 días = 60, 2 días = 40). En <b>Sueldo</b>: los días se eligen con el botón <b>📅</b> de cada niño, y <b>cuánto cobra</b> se escribe en el número verde o con − y + (de 1 en 1; si lo mantienes pulsado va solo). Nunca deja pasar del máximo. Pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
+    { ic: '💧', t: 'Pagar el sueldo', d: 'El sueldo es <b>semanal</b> y el máximo son <b>100 LM</b> (si viene menos días, menos: 3 días = 60, 2 días = 40). En <b>Sueldo</b>: los días se eligen con el botón <b>📅</b> de cada niño, y <b>cuánto cobra</b> se escribe en el número verde o con − y + (de 1 en 1; si lo mantienes pulsado va solo). Nunca deja pasar del máximo. Pulsa <b>Pagar sueldo de la semana</b>. Solo se paga una vez por semana, y los que tienen una incidencia no cobran.', demo: 'sueldo' },
     { ic: '📅', t: 'Qué días viene', d: 'Pulsa el botón <b>📅 L M X J V</b> (en la ficha del niño, debajo del nombre, o en Sueldo) y toca los días para quitarlos o ponerlos. Los días en azul son los que viene. Con eso se calcula su sueldo máximo y el descuento de la tienda (si viene menos de 5 días).' },
     { ic: '🏛️', t: 'ICL · Impuesto Colaborativo Lluvia', d: 'De cada sueldo se quita un <b>5%</b> que va al <b>Bote Común</b>: 100 → 5, 80 → 4, 60 → 3, 40 → 2, 20 → 1. Sale en la fila de cada niño y en el total. Los movimientos del niño lo enseñan como "ICL".' },
     { ic: '🕒', t: 'Horario', d: 'En <b>Sueldo</b>, arriba, elige el horario: <b>📚 Curso</b> (de tarde), <b>🎄 Navidad</b>, <b>🎭 Carnavales</b>, <b>🐣 Semana Santa</b> (de mañana) o <b>☀️ Verano</b>. Fuera del curso todos los niños cuentan como que vienen los 5 días (sueldo máx. 100 y precio normal). Al volver a Curso, cada uno recupera sus días.' },
