@@ -740,12 +740,40 @@ function lluviClave_(clave) {
   clave = String(clave || '').trim();
   // Las claves nuevas de Google empiezan por "AQ." y las antiguas por "AIza"
   if (!/^[A-Za-z0-9._\-]{20,300}$/.test(clave)) throw new Error('Esa clave no parece buena: copia la clave entera de Google AI Studio (sin espacios)');
-  // Se prueba antes de guardarla
-  const r = llamarGemini_({ contents: [{ role: 'user', parts: [{ text: 'Di solo: hola' }] }], generationConfig: { maxOutputTokens: 20 } }, clave);
-  if (!r.candidates) throw new Error('Google no ha aceptado la clave');
-  PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', clave);
+  // Se prueba pidiendo la lista de modelos (es rápido) y de paso se elige el mejor modelo disponible
+  const modelo = elegirModeloLluvi_(clave);
+  const pr = PropertiesService.getScriptProperties();
+  pr.setProperty('GEMINI_KEY', clave);
+  if (modelo) pr.setProperty('LLUVI_MODELO_AUTO', modelo);
+  CacheService.getScriptCache().remove('lluvi_modelo');
   invalidar_();
-  return { listo: true, estado: estado_() };
+  return { listo: true, modelo: modelo, estado: estado_() };
+}
+
+// Pide a Google los modelos que puede usar esta clave y elige el mejor "flash"
+function elegirModeloLluvi_(clave) {
+  const t0 = Date.now();
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', {
+    method: 'get', muteHttpExceptions: true, headers: { 'x-goog-api-key': clave },
+  });
+  const code = res.getResponseCode();
+  let j = {};
+  try { j = JSON.parse(res.getContentText()); } catch (e) {}
+  console.log('Lluvi · lista de modelos: ' + code + ' en ' + (Date.now() - t0) + ' ms');
+  if (code === 400 || code === 401 || code === 403) throw new Error('Google no acepta la clave' + (j.error && j.error.message ? ' (' + String(j.error.message).slice(0, 120) + ')' : '') + '. Comprueba que la has copiado entera');
+  if (code !== 200) throw new Error('Google no responde ahora mismo (error ' + code + '). Prueba en un momento');
+  return mejorModelo_((j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0).map(m => String(m.name).replace(/^models\//, '')));
+}
+
+// De una lista de nombres de modelo, el mejor para Lluvi: el "gemini-X.Y-flash" estable más nuevo
+function mejorModelo_(nombres) {
+  const raros = /(lite|image|tts|live|audio|embed|vision|robotics|transcribe|translate|thinking|exp|preview|-\d{3}$)/;
+  const flash = nombres.map(n => ({ n: n, m: n.match(/^gemini-(\d+(?:\.\d+)?)-flash/) }))
+    .filter(x => x.m && !raros.test(x.n)).sort((a, b) => Number(b.m[1]) - Number(a.m[1]));
+  if (flash.length) return flash[0].n;
+  if (nombres.indexOf('gemini-flash-latest') >= 0) return 'gemini-flash-latest';
+  const cualquiera = nombres.find(n => /flash/.test(n) && !/(image|tts|live|audio|embed)/.test(n));
+  return cualquiera || '';
 }
 
 // Ejecuta esta función UNA vez desde el editor para dar permiso a Lluvi de hablar con Google.
@@ -763,9 +791,13 @@ function llamarGemini_(cuerpo, clave) {
   const cache = CacheService.getScriptCache();
   const propio = String(conf_('LLUVI_MODELO') || '').trim();
   const bueno = cache.get('lluvi_modelo');
-  const lista = [propio, bueno].concat(LLUVI_MODELOS).filter((m, i, a) => m && a.indexOf(m) === i);
+  const auto = PropertiesService.getScriptProperties().getProperty('LLUVI_MODELO_AUTO') || '';
+  const lista = [propio, bueno, auto].concat(LLUVI_MODELOS).filter((m, i, a) => m && a.indexOf(m) === i);
   let ultimo = '', claveMala = false;
+  const inicio = Date.now();
   for (let i = 0; i < lista.length; i++) {
+    if (Date.now() - inicio > 100000) break; // no dejar al profe esperando eternamente
+    const t0 = Date.now();
     const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + lista[i] + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { 'x-goog-api-key': clave }, payload: JSON.stringify(cuerpo),
@@ -773,6 +805,7 @@ function llamarGemini_(cuerpo, clave) {
     const code = res.getResponseCode();
     let j = {};
     try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    console.log('Lluvi · ' + lista[i] + ': ' + code + ' en ' + (Date.now() - t0) + ' ms' + (code !== 200 && j.error ? ' · ' + String(j.error.message || '').slice(0, 150) : ''));
     if (code === 200) { cache.put('lluvi_modelo', lista[i], 21600); return j; }
     const msg = String((j.error && j.error.message) || '');
     ultimo = msg;
