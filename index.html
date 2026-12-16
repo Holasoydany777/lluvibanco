@@ -977,6 +977,92 @@
     *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
     .lluvia{ display:none; }
   }
+
+  /* ============================== LLUVI ============================== */
+  .lluvi-fab{ display:none; position:fixed; right:16px; bottom:calc(88px + env(safe-area-inset-bottom)); z-index:45; align-items:center; gap:8px; padding:7px 16px 7px 7px; border-radius:999px;
+    background:linear-gradient(135deg,#2A86DD,var(--azul-osc)); color:#fff; font-weight:800; font-size:15px; box-shadow:0 8px 22px rgba(18,62,134,.38), inset 0 1px 0 rgba(255,255,255,.35); animation:lluvi-entra .6s cubic-bezier(.2,.9,.3,1.4) both; }
+  body.panel .lluvi-fab{ display:flex; }
+  body.lluvi-abierta .lluvi-fab{ display:none; }
+  .lluvi-fab img{ width:38px; height:38px; animation:lluvi-flota 3.2s ease-in-out 1s infinite; }
+  .lluvi-fab:active{ transform:scale(.94); }
+  @keyframes lluvi-entra{ from{ opacity:0; transform:translateY(30px) scale(.6); } }
+  @keyframes lluvi-flota{ 0%,100%{ transform:translateY(0) rotate(0); } 50%{ transform:translateY(-3px) rotate(-6deg); } }
+  @media (min-width: 900px){ .lluvi-fab{ right:28px; bottom:28px; padding:8px 20px 8px 8px; font-size:16px; } .lluvi-fab img{ width:44px; height:44px; } }
+
+  .lluvi{ position:fixed; inset:0; z-index:58; display:flex; flex-direction:column; background:var(--fondo); animation:lluvi-sube .32s cubic-bezier(.2,.9,.3,1.1) both; }
+  .lluvi.cerrando{ animation:lluvi-baja .22s ease-in both; }
+  @keyframes lluvi-sube{ from{ transform:translateY(40px); opacity:0; } }
+  @keyframes lluvi-baja{ to{ transform:translateY(40px); opacity:0; } }
+  @media (min-width: 900px){
+    .lluvi{ inset:auto 28px 28px auto; width:430px; height:min(720px, calc(100vh - 56px)); border-radius:26px; overflow:hidden; box-shadow:0 24px 70px rgba(15,35,80,.35); }
+  }
+  .ll-head{ display:flex; align-items:center; gap:12px; padding:calc(12px + env(safe-area-inset-top)) 14px 12px 16px; background:linear-gradient(135deg,#2A86DD,var(--azul-osc)); color:#fff; flex:none; }
+  @media (min-width: 900px){ .ll-head{ padding-top:14px; } }
+  .ll-head img{ width:44px; height:44px; }
+  .ll-head .t{ flex:1; line-height:1.15; }
+  .ll-head .t b{ display:block; font-size:19px; }
+  .ll-head .t small{ font-size:12px; opacity:.85; }
+  .ll-head button{ width:38px; height:38px; border-radius:12px; background:rgba(255,255,255,.16); color:#fff; font-size:17px; }
+  .ll-head button:active{ background:rgba(255,255,255,.3); }
+
+  .ll-cuerpo{ flex:1; overflow-y:auto; padding:16px 14px 10px; display:flex; flex-direction:column; gap:12px; overscroll-behavior:contain; }
+  .ll-msg{ display:flex; gap:8px; align-items:flex-end; max-width:100%; animation:lluvi-msg .3s ease-out both; }
+  @keyframes lluvi-msg{ from{ opacity:0; transform:translateY(8px); } }
+  .ll-msg.yo{ justify-content:flex-end; }
+  .ll-msg .av{ width:30px; height:30px; flex:none; }
+  .ll-burbuja{ max-width:84%; padding:10px 14px; border-radius:18px; font-size:14.5px; line-height:1.45; word-wrap:break-word; overflow-wrap:anywhere; }
+  .ll-msg.yo .ll-burbuja{ background:var(--azul); color:#fff; border-bottom-right-radius:6px; }
+  .ll-msg.ella .ll-burbuja{ background:#fff; color:var(--tinta); border-bottom-left-radius:6px; box-shadow:0 2px 10px rgba(30,70,140,.08); }
+  .ll-burbuja ul{ margin:4px 0 2px 18px; } .ll-burbuja li{ margin:2px 0; }
+  .ll-burbuja.error{ background:var(--rojo-cl) !important; color:#9B1C1C !important; }
+  .ll-escribe{ display:flex; gap:5px; padding:14px 16px; }
+  .ll-escribe i{ width:8px; height:8px; border-radius:50%; background:var(--cielo); animation:ll-punto 1s ease-in-out infinite; }
+  .ll-escribe i:nth-child(2){ animation-delay:.15s; } .ll-escribe i:nth-child(3){ animation-delay:.3s; }
+  @keyframes ll-punto{ 0%,100%{ transform:translateY(0); opacity:.5; } 40%{ transform:translateY(-6px); opacity:1; } }
+
+  .ll-props{ display:flex; flex-direction:column; gap:8px; margin:2px 0 0 38px; max-width:calc(100% - 38px); }
+  .ll-prop{ background:#fff; border-radius:16px; padding:10px 12px; display:flex; align-items:center; gap:10px; box-shadow:0 2px 10px rgba(30,70,140,.08); border:2px solid transparent; animation:lluvi-msg .3s ease-out both; }
+  .ll-prop .e{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; background:var(--cielo-cl); }
+  .ll-prop.t-plus .e{ background:var(--verde-cl); } .ll-prop.t-multa .e{ background:var(--rojo-cl); } .ll-prop.t-tienda .e, .ll-prop.t-bote .e{ background:var(--oro-cl); }
+  .ll-prop .c{ flex:1; min-width:0; font-size:13px; line-height:1.3; color:var(--gris); }
+  .ll-prop .c b{ display:block; font-size:14.5px; color:var(--tinta); }
+  .ll-prop .c .av{ color:#B4500B; font-weight:600; }
+  .ll-prop .imp{ font-weight:800; font-size:16px; white-space:nowrap; }
+  .ll-prop .imp.mas{ color:var(--verde); } .ll-prop .imp.menos{ color:var(--rojo); }
+  .ll-prop .bts{ display:flex; gap:6px; flex:none; }
+  .ll-prop .si{ background:var(--verde); color:#fff; font-weight:700; font-size:13px; padding:8px 11px; border-radius:11px; }
+  .ll-prop .no{ background:#EEF2F8; color:var(--gris); font-size:13px; width:32px; border-radius:11px; }
+  .ll-prop.hecho{ border-color:var(--verde); } .ll-prop.hecho .bts::after{ content:'✓ Apuntado'; color:var(--verde); font-weight:800; font-size:13px; }
+  .ll-prop.quitado{ opacity:.45; } .ll-prop.quitado .bts::after{ content:'Descartado'; color:var(--gris); font-size:12px; }
+  .ll-prop.guardando .bts::after{ content:'Guardando…'; color:var(--azul); font-size:12px; font-weight:700; }
+  .ll-prop.hecho .bts button, .ll-prop.quitado .bts button, .ll-prop.guardando .bts button{ display:none; }
+  .ll-todo{ align-self:flex-start; background:var(--verde); color:#fff; font-weight:700; font-size:13.5px; padding:9px 14px; border-radius:12px; box-shadow:0 4px 12px rgba(34,181,115,.3); }
+
+  .ll-hola{ text-align:center; padding:14px 8px 4px; }
+  .ll-hola img{ width:92px; height:92px; animation:lluvi-flota 3.2s ease-in-out infinite; }
+  .ll-hola h3{ font-size:21px; margin-top:6px; color:var(--azul-osc); }
+  .ll-hola p{ font-size:14px; color:var(--gris); margin-top:6px; line-height:1.5; }
+  .ll-sug{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; }
+  .ll-sug button{ background:#fff; color:var(--azul-osc); font-size:13px; font-weight:600; padding:9px 13px; border-radius:14px; box-shadow:0 2px 10px rgba(30,70,140,.08); text-align:left; }
+  .ll-sug button:active{ transform:scale(.96); }
+
+  .ll-pie{ flex:none; display:flex; gap:8px; align-items:flex-end; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); background:#fff; border-top:1px solid #E6ECF6; }
+  .ll-pie textarea{ flex:1; resize:none; border:2px solid #E1E8F4; border-radius:18px; padding:10px 14px; font-family:inherit; font-size:15px; line-height:1.35; max-height:120px; outline:none; background:var(--fondo); color:var(--tinta); }
+  .ll-pie textarea:focus{ border-color:var(--cielo); background:#fff; }
+  .ll-pie .env{ width:44px; height:44px; border-radius:50%; background:var(--azul); color:#fff; font-size:18px; flex:none; display:flex; align-items:center; justify-content:center; }
+  .ll-pie .env:disabled{ background:#C9D4E6; }
+  .ll-nota{ font-size:11px; color:var(--gris); text-align:center; padding:0 14px 6px; background:#fff; flex:none; }
+
+  .ll-clave{ background:#fff; border-radius:20px; padding:18px; box-shadow:0 2px 12px rgba(30,70,140,.08); font-size:14px; line-height:1.5; }
+  .ll-clave h3{ font-size:17px; color:var(--azul-osc); margin-bottom:8px; }
+  .ll-clave ol{ margin:6px 0 12px 20px; } .ll-clave li{ margin:5px 0; }
+  .ll-clave a{ color:var(--azul); font-weight:700; }
+  .ll-clave input{ width:100%; border:2px solid #E1E8F4; border-radius:14px; padding:11px 13px; font-family:inherit; font-size:14px; outline:none; }
+  .ll-clave input:focus{ border-color:var(--cielo); }
+  .ll-clave button{ margin-top:10px; width:100%; background:var(--azul); color:#fff; font-weight:700; font-size:15px; padding:12px; border-radius:14px; }
+  .ll-clave small{ display:block; color:var(--gris); margin-top:10px; font-size:12px; }
+  html.apple .lluvi-fab{ background:linear-gradient(135deg,rgba(42,134,221,.92),rgba(18,62,134,.92)); -webkit-backdrop-filter:blur(14px) saturate(1.6); backdrop-filter:blur(14px) saturate(1.6); }
+  @media (prefers-reduced-motion: reduce){ .lluvi-fab, .lluvi-fab img, .ll-hola img, .lluvi, .ll-msg, .ll-prop{ animation:none !important; } }
 </style>
 </head>
 <body>
@@ -1394,7 +1480,7 @@ async function entrar(pin) {
   try { await api('login'); localStorage.setItem('lluvi_pin', pin); sonar('ok'); transicion(() => arrancarPanel()); }
   catch (e) { S.pin = ''; sonar('error'); vistaLogin(e.message); }
 }
-function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; sonar('cerrar'); transicion(() => vistaLogin()); }
+function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; LL.msgs = []; guardarLL(); cerrarLluvi(); sonar('cerrar'); transicion(() => vistaLogin()); }
 
 /* ============================ PANEL ============================ */
 function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); } }
@@ -1458,6 +1544,7 @@ function pintarPanel(anim = true) {
   despuesDeTab();
   montarNav();
   montarDeslizar();
+  lluviMontar();
 }
 function despuesDeTab() {
   const barra = document.querySelector('.barra-bote');
@@ -1938,6 +2025,11 @@ const AYUDA = [
     { ic: '🔄', t: 'Actualizar',
       m: 'Arriba del todo, arrastra la pantalla hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', dm: 'pull',
       p: 'Pulsa <b>F5</b> (en Mac <b>Cmd + R</b>) para traer lo último que hayan apuntado otros monitores desde el móvil o desde otro ordenador.' },
+  ]},
+  { s: '💧 Lluvi, la ayudante', items: [
+    { ic: '💧', t: 'Hablar con Lluvi', d: 'Pulsa el botón <b>💧 Lluvi</b> (abajo a la derecha) y pregúntale lo que quieras: dudas de las normas, cómo va un niño, quién lleva más multas o ideas para el grupo.' },
+    { ic: '✅', t: 'Apuntar hablando', d: 'Escríbele por ejemplo «ponle un plus de compañerismo a Hamma». Lluvi te lo deja <b>preparado</b> y solo se guarda cuando pulsas <b>✅ Apuntar</b>. Si no te convence, pulsa ✕.' },
+    { ic: '🔑', t: 'La clave de Lluvi', d: 'Lluvi funciona con Gemini, la IA gratis de Google. La primera vez pide una clave de <b>aistudio.google.com/apikey</b>: se pega una vez y sirve para todos los profes.' },
   ]},
   { s: '👧 Apuntar a un niño', items: [
     { ic: '📶', t: 'Abrir su ficha',
@@ -2482,6 +2574,8 @@ function demoApi(action, d) {
   const propios = id => DB.movs.filter(m => m.id === id).sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
   const add = (id, tipo, concepto, emoji, importe) => DB.movs.push({ fecha: new Date().toISOString(), id, tipo, concepto, emoji, importe });
   if (action !== 'familia' && S.pin !== '1234') throw new Error('PIN incorrecto (en la demo es 1234)');
+  if (action === 'lluvi') return demoLluvi(d);
+  if (action === 'lluviClave') return { listo: true };
   if (['movimiento','sueldo','deshacer','bote'].includes(action)) {
     const r = demoBase(action, d);
     return { ...r, estado: demoApi('estado', {}), movimientos: d.id ? propios(d.id).slice(0, 60) : undefined };
@@ -2659,6 +2753,217 @@ new MutationObserver(() => document.body.classList.toggle('ficha-abierta', !!doc
   if (S.pin) return arrancarPanel();
   vistaLogin();
 })();
+
+/* ============================ LLUVI (IA) ============================ */
+// Chat con Lluvi, la ayudante de los profes. Lluvi solo PROPONE apuntes:
+// no se guarda nada hasta que el profe pulsa "✅ Apuntar".
+const LL = { abierta: false, cargando: false, msgs: [] };
+try { LL.msgs = JSON.parse(sessionStorage.getItem('lluvi_chat') || '[]'); } catch (e) { LL.msgs = []; }
+function guardarLL() { try { sessionStorage.setItem('lluvi_chat', JSON.stringify(LL.msgs.slice(-40))); } catch (e) {} }
+
+function lluviMontar() {
+  if (document.querySelector('.lluvi-fab')) return;
+  const b = document.createElement('button');
+  b.className = 'lluvi-fab'; b.setAttribute('aria-label', 'Hablar con Lluvi, la ayudante');
+  b.innerHTML = `<img src="${LOGO}" alt="">Lluvi`;
+  b.onclick = abrirLluvi;
+  document.body.appendChild(b);
+}
+function abrirLluvi() {
+  if (LL.abierta) return;
+  LL.abierta = true; sonar('abrir');
+  document.body.classList.add('lluvi-abierta');
+  const el = document.createElement('div');
+  el.className = 'lluvi'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lluvi, la ayudante');
+  document.body.appendChild(el);
+  pintarLluvi(true);
+  if (matchMedia('(min-width: 900px)').matches) setTimeout(() => { const t = document.getElementById('llTexto'); if (t) t.focus(); }, 250);
+}
+function cerrarLluvi() {
+  const el = document.querySelector('.lluvi'); if (!el) return;
+  LL.abierta = false; sonar('cerrar');
+  document.body.classList.remove('lluvi-abierta');
+  if (QUIETO) return el.remove();
+  el.classList.add('cerrando'); setTimeout(() => el.remove(), 220);
+}
+function nuevaLluvi() {
+  if (LL.cargando) return;
+  if (LL.msgs.some(m => (m.propuestas || []).some(p => p.estado === 'pendiente')) && !confirm('Hay apuntes sin guardar. ¿Empezar una conversación nueva igualmente?')) return;
+  LL.msgs = []; guardarLL(); sonar('deshacer'); pintarLluvi();
+}
+
+// Texto de Lluvi: **negrita**, listas con "-" y saltos de línea
+function lluviFormato(t) {
+  const lineas = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').split('\n');
+  let html = '', lista = false;
+  lineas.forEach(l => {
+    const m = l.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)/);
+    if (m) { if (!lista) { html += '<ul>'; lista = true; } html += `<li>${m[1]}</li>`; return; }
+    if (lista) { html += '</ul>'; lista = false; }
+    html += l.trim() ? l + '<br>' : '<br>';
+  });
+  if (lista) html += '</ul>';
+  return html.replace(/(<br>)+$/, '').replace(/^(<br>)+/, '').replace(/(<br>){3,}/g, '<br><br>');
+}
+
+const LL_SUG = ['¿Qué multa es jugar con el agua?', '¿Quién tiene más Lluvimonedas?', '¿Cómo va la semana del grupo?', 'Dame un reto para esta semana', 'Dos niños se pelean por un juego, ¿qué hago?'];
+
+function pintarLluvi(primera) {
+  const el = document.querySelector('.lluvi'); if (!el) return;
+  const E = S.estado || {};
+  const sinClave = !DEMO && E.lluvi === false;
+  const abierto = S.abierto && E.ninos ? (E.ninos.find(n => n.id === S.abierto) || {}).nombre : '';
+  const sug = abierto ? [`¿Cómo va la semana de ${abierto}?`, `Ponle un plus de compañerismo a ${abierto}`].concat(LL_SUG.slice(0, 3)) : LL_SUG;
+  let cuerpo = '';
+  if (sinClave) {
+    cuerpo = `<div class="ll-hola"><img src="${LOGO}" alt=""><h3>¡Hola! Soy Lluvi 💧</h3><p>Antes de empezar necesito mi clave de Google. Solo hay que ponerla <b>una vez</b> y sirve para todos los profes.</p></div>
+      <div class="ll-clave"><h3>🔑 Cómo sacar la clave (gratis)</h3><ol>
+        <li>Entra en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google.</li>
+        <li>Pulsa <b>Create API key</b> (Crear clave de API).</li>
+        <li>Copia la clave y pégala aquí abajo.</li></ol>
+        <input id="llClave" type="password" autocomplete="off" placeholder="Pega aquí la clave (empieza por AIza…)" onkeydown="if(event.key==='Enter')guardarClaveLluvi()">
+        <button id="llClaveBt" onclick="guardarClaveLluvi()">Guardar clave</button>
+        <small>La clave se guarda escondida en tu Apps Script, no en la web. Lluvi usa Gemini, la IA de Google: verá los nombres, saldos y apuntes de los niños para poder ayudaros.</small></div>`;
+  } else if (!LL.msgs.length) {
+    cuerpo = `<div class="ll-hola"><img src="${LOGO}" alt=""><h3>¡Hola! Soy Lluvi 💧</h3><p>Pregúntame dudas de las normas, cómo va cada niño o pídeme ideas.<br>También puedo <b>preparar apuntes</b>: tú los confirmas con <b>✅ Apuntar</b>.</p>
+      <div class="ll-sug">${sug.map(s => `<button onclick="enviarLluvi(this.textContent)">${esc(s)}</button>`).join('')}</div></div>`;
+  } else {
+    LL.msgs.forEach((m, i) => {
+      if (m.rol === 'user') { cuerpo += `<div class="ll-msg yo"><div class="ll-burbuja">${esc(m.texto)}</div></div>`; return; }
+      cuerpo += `<div class="ll-msg ella"><img class="av" src="${LOGO}" alt=""><div class="ll-burbuja ${m.error ? 'error' : ''}">${lluviFormato(m.texto)}</div></div>`;
+      const ps = m.propuestas || [];
+      if (ps.length) {
+        cuerpo += `<div class="ll-props">${ps.map((p, j) => `<div class="ll-prop t-${esc(p.tipo)} ${p.estado !== 'pendiente' ? esc(p.estado) : ''}">
+          <div class="e">${esc(p.emoji || '💧')}</div>
+          <div class="c"><b>${esc(p.nombre)}</b>${esc(p.concepto)}${p.incidencia ? ' · sin sueldo toda la semana' : ''}${p.aviso ? `<br><span class="av">⚠️ ${esc(p.aviso)}</span>` : ''}</div>
+          ${p.incidencia ? '' : `<div class="imp ${p.importe > 0 ? 'mas' : 'menos'}">${p.importe > 0 ? '+' : '−'}${Math.abs(p.importe)}</div>`}
+          <div class="bts"><button class="si" onclick="apuntarLluvi(${i},${j})">✅ Apuntar</button><button class="no" aria-label="Descartar" onclick="descartarLluvi(${i},${j})">✕</button></div></div>`).join('')}
+          ${ps.filter(p => p.estado === 'pendiente').length > 1 ? `<button class="ll-todo" onclick="apuntarTodoLluvi(${i})">✅ Apuntar todo (${ps.filter(p => p.estado === 'pendiente').length})</button>` : ''}</div>`;
+      }
+    });
+    if (LL.cargando) cuerpo += `<div class="ll-msg ella"><img class="av" src="${LOGO}" alt=""><div class="ll-burbuja"><div class="ll-escribe"><i></i><i></i><i></i></div></div></div>`;
+  }
+  const viejo = document.getElementById('llTexto');
+  const borrador = viejo ? viejo.value : '';
+  el.innerHTML = `<div class="ll-head"><img src="${LOGO}" alt=""><div class="t"><b>Lluvi</b><small>${abierto ? 'Con la ficha de ' + esc(abierto) + ' abierta' : 'La ayudante de los profes · IA'}</small></div>
+      ${LL.msgs.length ? '<button onclick="nuevaLluvi()" aria-label="Conversación nueva" title="Conversación nueva">🧹</button>' : ''}<button onclick="cerrarLluvi()" aria-label="Cerrar">✕</button></div>
+    <div class="ll-cuerpo" id="llCuerpo">${cuerpo}</div>
+    ${sinClave ? '' : `<div class="ll-pie"><textarea id="llTexto" rows="1" placeholder="Escribe a Lluvi…" ${LL.cargando ? 'disabled' : ''}
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();enviarLluvi()}"></textarea>
+      <button class="env" onclick="enviarLluvi()" aria-label="Enviar" ${LL.cargando ? 'disabled' : ''}>➤</button></div>
+    <div class="ll-nota">Lluvi puede equivocarse: revisa cada apunte antes de guardarlo.</div>`}`;
+  const t = document.getElementById('llTexto');
+  if (t && borrador) t.value = borrador;
+  const c = document.getElementById('llCuerpo');
+  if (c) c.scrollTop = c.scrollHeight;
+  if (t && !LL.cargando && !primera && matchMedia('(min-width: 900px)').matches) t.focus();
+}
+
+// Lo que se manda a Gemini: el texto y, si hubo apuntes, cómo quedaron
+function lluviHistorial() {
+  return LL.msgs.filter(m => !m.error).slice(-20).map(m => {
+    let texto = m.texto;
+    const ps = m.propuestas || [];
+    if (ps.length) texto += '\n[Apuntes preparados: ' + ps.map(p => `${p.nombre} ${p.importe > 0 ? '+' : ''}${p.importe} ${p.concepto} (${({ hecho: 'apuntado', quitado: 'descartado', pendiente: 'sin confirmar todavía', guardando: 'guardándose' })[p.estado] || p.estado})`).join('; ') + ']';
+    return { rol: m.rol, texto };
+  });
+}
+
+async function enviarLluvi(texto) {
+  if (LL.cargando) return;
+  const t = document.getElementById('llTexto');
+  texto = String(texto ?? (t ? t.value : '')).trim();
+  if (!texto) return;
+  if (t) t.value = '';
+  LL.msgs.push({ rol: 'user', texto });
+  LL.cargando = true; sonar('tecla'); pintarLluvi();
+  const abierto = S.abierto && S.estado ? (S.estado.ninos.find(n => n.id === S.abierto) || {}).nombre : '';
+  try {
+    const r = await api('lluvi', { mensajes: lluviHistorial(), abierto: abierto || '' });
+    LL.msgs.push({ rol: 'model', texto: r.texto || '…', propuestas: (r.propuestas || []).map(p => ({ ...p, estado: 'pendiente' })) });
+    sonar(r.propuestas && r.propuestas.length ? 'chispa' : 'ok');
+  } catch (e) {
+    let msg = e.message || 'No he podido contestar';
+    if (/permission|permiso|UrlFetchApp|external_request/i.test(msg)) msg = 'Me falta permiso para hablar con Google. Hay que abrir el Apps Script, elegir la función **probarLluvi**, darle a Ejecutar y aceptar los permisos (solo una vez).';
+    else if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg = 'No hay conexión 😕 Prueba otra vez en un momento.';
+    else if (/todavía no tiene su clave/.test(msg) && S.estado) { S.estado.lluvi = false; }
+    LL.msgs.push({ rol: 'model', texto: msg, error: true });
+    sonar('error');
+  }
+  LL.cargando = false; guardarLL(); pintarLluvi();
+}
+
+async function guardarClaveLluvi() {
+  const inp = document.getElementById('llClave'), bt = document.getElementById('llClaveBt');
+  const clave = inp ? inp.value.trim() : '';
+  if (!clave) return inp && inp.focus();
+  bt.disabled = true; bt.textContent = 'Probando la clave…';
+  try {
+    const r = await api('lluviClave', { clave }, '🔑 Probando la clave de Lluvi');
+    if (r.estado) setEstado(r.estado);
+    S.estado.lluvi = true; sonar('fanfarria'); toast('💧 ¡Lluvi ya está lista!', 'g');
+    pintarLluvi();
+  } catch (e) {
+    let msg = e.message;
+    if (/permission|permiso|UrlFetchApp|external_request/i.test(msg)) msg = 'Falta dar permiso en Apps Script: elige la función probarLluvi, pulsa Ejecutar y acepta los permisos. Luego vuelve a pegar la clave.';
+    sonar('error'); toast(msg, 'r'); bt.disabled = false; bt.textContent = 'Guardar clave';
+  }
+}
+
+function descartarLluvi(i, j) {
+  const p = LL.msgs[i] && LL.msgs[i].propuestas[j]; if (!p || p.estado !== 'pendiente') return;
+  p.estado = 'quitado'; sonar('deshacer'); guardarLL(); pintarLluvi();
+}
+async function apuntarLluvi(i, j, sinPreguntar) {
+  const p = LL.msgs[i] && LL.msgs[i].propuestas[j]; if (!p || p.estado !== 'pendiente') return false;
+  if (p.incidencia && !sinPreguntar && !confirm(`🚨 Incidencia: ${p.nombre} se queda SIN SUELDO toda la semana (se le quita lo cobrado esta semana y no cobra hasta el lunes). ¿Seguro?`)) return false;
+  p.estado = 'guardando'; pintarLluvi();
+  try {
+    const r = p.accion === 'bote'
+      ? await api('bote', { id: p.id, cantidad: -p.importe })
+      : await api('movimiento', { id: p.id, tipo: p.tipo, concepto: p.concepto, emoji: p.emoji, importe: p.importe });
+    p.estado = 'hecho';
+    if (r.aviso) { p.aviso = r.aviso; toast(r.aviso, 'o'); }
+    sonar(p.importe > 0 ? 'moneda' : p.tipo === 'tienda' ? 'compra' : p.tipo === 'bote' ? 'bote' : 'multa');
+    // el historial que devuelve es del niño apuntado: solo vale si es el de la ficha abierta
+    if (r.movimientos && S.abierto !== p.id) delete r.movimientos;
+    if (typeof seq !== 'undefined') seq++;
+    aplicar(r);
+  } catch (e) { p.estado = 'pendiente'; sonar('error'); toast(e.message, 'r'); }
+  guardarLL(); pintarLluvi();
+  return p.estado === 'hecho';
+}
+async function apuntarTodoLluvi(i) {
+  const ps = (LL.msgs[i] && LL.msgs[i].propuestas) || [];
+  const inc = ps.filter(p => p.estado === 'pendiente' && p.incidencia);
+  if (inc.length && !confirm(`🚨 Hay ${inc.length === 1 ? 'una incidencia' : inc.length + ' incidencias'} (${inc.map(p => p.nombre).join(', ')}): se quedan SIN SUELDO toda la semana. ¿Seguro?`)) return;
+  for (let j = 0; j < ps.length; j++) if (ps[j].estado === 'pendiente') { const ok = await apuntarLluvi(i, j, true); if (!ok) break; }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && LL.abierta && !document.querySelector('.overlay')) cerrarLluvi(); });
+// En la demo no hay IA: Lluvi contesta con unas cuantas respuestas de ejemplo
+async function demoLluvi(d) {
+  await new Promise(ok => setTimeout(ok, 900));
+  const ult = ((d.mensajes || []).slice(-1)[0] || {}).texto || '';
+  const q = ult.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const E = S.estado;
+  const nino = E.ninos.find(n => q.includes(n.nombre.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').split(' ')[0])) || (d.abierto ? E.ninos.find(n => n.nombre === d.abierto) : null);
+  const busca = tipo => E.catalogo.filter(c => c.tipo === tipo).find(c => c.concepto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/^plus (de )?/, '').split(' ').some(w => w.length > 3 && q.includes(w)));
+  if (nino && /(pon|dale|plus|suma|premia|quita|multa)/.test(q)) {
+    const tipo = /(quita|multa)/.test(q) ? 'multa' : 'plus';
+    const c = busca(tipo) || E.catalogo.find(x => x.tipo === tipo && (tipo === 'plus' ? /compa/i.test(x.concepto) : /norma/i.test(x.concepto)));
+    return { texto: `Te lo dejo preparado para **${nino.nombre}** 👇 He elegido «${c.concepto}». Dale a ✅ Apuntar si está bien.`, propuestas: [{ id: nino.id, nombre: nino.nombre, accion: 'movimiento', tipo, concepto: c.concepto, emoji: c.emoji, importe: c.importe }] };
+  }
+  if (/(quien|ranking|mas lluvimonedas|mas lm|mas dinero)/.test(q)) {
+    const top = E.ninos.slice().sort((a, b) => b.saldo - a.saldo).slice(0, 3);
+    return { texto: `Ahora mismo van así 🏆\n- ${top.map(n => `**${n.nombre}**: ${n.saldo} LM`).join('\n- ')}`, propuestas: [] };
+  }
+  if (nino) return { texto: `**${nino.nombre}** tiene **${nino.saldo} LM**. Esta semana ha ganado ${nino.semana.ganado}, multas ${nino.semana.multas} y ha gastado ${nino.semana.gastado} 💧`, propuestas: [] };
+  if (/agua/.test(q)) return { texto: 'Jugar o gastar agua es una **multa amarilla: −5 LM** 🚰. Si es la primera vez, podéis avisar antes de multar.', propuestas: [] };
+  if (/reto/.test(q)) return { texto: 'Reto de la semana: **«Cazadores de gracias»** 🙏\nCada niño tiene que dar las gracias de verdad a 3 compañeros distintos. Quien lo consiga, +2 de Reto de la semana. ¡Y si lo consigue todo el grupo, +10 al Bote!', propuestas: [] };
+  if (/pele|conflict|discut/.test(q)) return { texto: 'Prueba así:\n- Separa con calma y que cada uno cuente su versión sin interrumpir.\n- Pregunta: «¿Cómo lo podemos arreglar?» y deja que propongan ellos.\n- Si lo arreglan bien, ¡Lluvi-reparación +1 para los dos! 🔄', propuestas: [] };
+  return { texto: 'Esto es la **demo**, así que aquí no tengo IA de verdad 💧 En la app real te contesto a todo: normas, saldos, ideas… Prueba a escribirme «Ponle un plus a ' + (E.ninos[0] || {}).nombre + '».', propuestas: [] };
+}
 </script>
 </body>
 </html>

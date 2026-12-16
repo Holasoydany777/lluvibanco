@@ -187,6 +187,8 @@ function manejar_(d) {
     case 'recuperar':  return conLock_(() => tras_(recuperar_(d.id, d.limpieza), d.id));
     case 'papelera':   return papelera_();
     case 'vaciar':     return conLock_(() => { vaciar_(d.limpieza); invalidar_(); return papelera_(); });
+    case 'lluvi':      return lluvi_(d);
+    case 'lluviClave': return lluviClave_(d.clave);
   }
   throw new Error('Acción desconocida');
 }
@@ -429,6 +431,7 @@ function estadoDatos_() {
     plusAsistencia: plusAsistencia_(),
     icl: icl_(),
     horario: horario_(),
+    lluvi: !!lluviKey_(),
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     catalogo: catalogo,
@@ -718,6 +721,305 @@ function guardarNino_(d) {
   filas.slice(1).forEach(f => { const k = Number(String(f[0]).replace('N', '')); if (k > max) max = k; });
   sh.appendRow(['N' + (max + 1), nombre, nuevoToken_(), true, 5]);
   return {};
+}
+
+/* ================================ LLUVI =============================== */
+// Lluvi es la ayudante con IA de los profes. Funciona con Gemini (la IA gratis de Google).
+// La clave de Gemini se pega UNA vez desde la app (💧 Lluvi) y se guarda en las
+// Propiedades del script, nunca en la hoja ni en la web.
+// Lluvi puede LEER los datos, pero NO apunta nada: solo PROPONE apuntes y el profe
+// los confirma con el botón "Apuntar" (que usa las acciones de siempre).
+
+const LLUVI_MODELOS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-flash-lite-latest'];
+const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+function lluviKey_() { return PropertiesService.getScriptProperties().getProperty('GEMINI_KEY') || ''; }
+
+function lluviClave_(clave) {
+  clave = String(clave || '').trim();
+  if (!/^[A-Za-z0-9_\-]{20,80}$/.test(clave)) throw new Error('Esa clave no parece buena: copia la clave entera de Google AI Studio');
+  // Se prueba antes de guardarla
+  const r = llamarGemini_({ contents: [{ role: 'user', parts: [{ text: 'Di solo: hola' }] }], generationConfig: { maxOutputTokens: 20 } }, clave);
+  if (!r.candidates) throw new Error('Google no ha aceptado la clave');
+  PropertiesService.getScriptProperties().setProperty('GEMINI_KEY', clave);
+  invalidar_();
+  return { listo: true, estado: estado_() };
+}
+
+// Ejecuta esta función UNA vez desde el editor para dar permiso a Lluvi de hablar con Google.
+function probarLluvi() {
+  const clave = lluviKey_();
+  if (!clave) { Logger.log('Permiso dado ✅. Ahora pega la clave de Gemini desde la app (botón 💧 Lluvi).'); return; }
+  const r = lluvi_({ mensajes: [{ rol: 'user', texto: '¡Hola Lluvi! Preséntate en una frase.' }] });
+  Logger.log('Lluvi dice: ' + r.texto);
+}
+
+// Llama a Gemini probando los modelos de la lista hasta que uno funcione
+function llamarGemini_(cuerpo, clave) {
+  clave = clave || lluviKey_();
+  if (!clave) throw new Error('Lluvi todavía no tiene su clave de Gemini');
+  const cache = CacheService.getScriptCache();
+  const propio = String(conf_('LLUVI_MODELO') || '').trim();
+  const bueno = cache.get('lluvi_modelo');
+  const lista = [propio, bueno].concat(LLUVI_MODELOS).filter((m, i, a) => m && a.indexOf(m) === i);
+  let ultimo = '';
+  for (let i = 0; i < lista.length; i++) {
+    const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + lista[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': clave }, payload: JSON.stringify(cuerpo),
+    });
+    const code = res.getResponseCode();
+    let j = {};
+    try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    if (code === 200) { cache.put('lluvi_modelo', lista[i], 21600); return j; }
+    const msg = String((j.error && j.error.message) || '');
+    ultimo = msg;
+    if (code === 429) {
+      if (i < lista.length - 1) continue; // otro modelo puede tener cupo
+      throw new Error('Lluvi está descansando: se ha gastado el uso gratis por ahora. Prueba en un minuto 💤');
+    }
+    if (code === 400 && /api key|API_KEY/i.test(msg) || code === 401 || code === 403) throw new Error('La clave de Gemini no funciona. Pégala otra vez desde 💧 Lluvi');
+    if (code === 404 || (code === 400 && /model|not (found|supported)/i.test(msg))) continue; // modelo que no existe: se prueba el siguiente
+    if (code >= 500) continue;
+    throw new Error('Gemini: ' + (msg || ('error ' + code)));
+  }
+  throw new Error('Lluvi no ha podido conectar con Gemini' + (ultimo ? ' (' + ultimo.slice(0, 120) + ')' : ''));
+}
+
+function sinTildes_(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function buscarNinoNombre_(nombre) {
+  const q = sinTildes_(nombre);
+  if (!q) throw new Error('Falta el nombre del niño');
+  const ninos = ninos_();
+  let r = ninos.filter(n => sinTildes_(n.nombre) === q || n.id.toLowerCase() === q);
+  if (!r.length) r = ninos.filter(n => sinTildes_(n.nombre).split(' ')[0] === q.split(' ')[0]);
+  if (!r.length) r = ninos.filter(n => sinTildes_(n.nombre).indexOf(q) >= 0 || q.indexOf(sinTildes_(n.nombre)) >= 0);
+  if (!r.length) throw new Error('No hay ningún niño que se llame "' + nombre + '"');
+  if (r.length > 1) throw new Error('Hay varios que encajan con "' + nombre + '": ' + r.map(n => n.nombre).join(', ') + '. Pregunta cuál.');
+  return r[0];
+}
+
+function catalogoActual_() { return estado_().catalogo; }
+
+// Busca en el catálogo lo más parecido a lo que ha dicho el profe
+function buscarCatalogo_(tipos, concepto) {
+  const q = sinTildes_(concepto).replace(/^plus (de )?/, '');
+  if (!q) return null;
+  const cat = catalogoActual_().filter(c => tipos.indexOf(c.tipo) >= 0);
+  const limpio = c => sinTildes_(c.concepto).replace(/^plus (de )?/, '');
+  return cat.find(c => limpio(c) === q)
+    || cat.find(c => limpio(c).indexOf(q) >= 0 || q.indexOf(limpio(c)) >= 0)
+    || null;
+}
+
+function precioConDias_(importe, n) {
+  if (importe >= 0) return importe;
+  const d = Math.min(5, n.dias === undefined ? 5 : n.dias);
+  if (d >= 5 || d <= 0) return importe;
+  return -Math.max(1, Math.round(-importe * d / 5));
+}
+
+// Comprueba y prepara un apunte propuesto por Lluvi. No escribe nada en la hoja.
+function prepararApunte_(a) {
+  const n = buscarNinoNombre_(a.nino);
+  const movs = movs_();
+  const saldo = saldo_(movs, n.id);
+  const tipo = String(a.tipo || '').toLowerCase();
+  const cant = Math.abs(Math.round(Number(a.cantidad) || 0));
+  const concepto = String(a.concepto || '').trim().slice(0, 80);
+  const base = { id: n.id, nombre: n.nombre, saldo: saldo };
+
+  if (tipo === 'plus') {
+    const c = buscarCatalogo_(['plus'], concepto);
+    if (c) return Object.assign(base, { accion: 'movimiento', tipo: 'plus', concepto: c.concepto, emoji: c.emoji, importe: c.importe });
+    if (!cant || cant > 50) throw new Error('Para una recompensa extra di cuántas LM (de 1 a 50)');
+    return Object.assign(base, { accion: 'movimiento', tipo: 'plus', concepto: concepto || 'Recompensa extra', emoji: String(a.emoji || '✨').slice(0, 8), importe: cant });
+  }
+  if (tipo === 'multa') {
+    if (/incidencia/.test(sinTildes_(concepto))) {
+      const inc = catalogoActual_().find(c => c.tipo === 'multa' && /^incidencia/i.test(c.concepto));
+      return Object.assign(base, { accion: 'movimiento', tipo: 'multa', concepto: inc ? inc.concepto : 'Incidencia: toda la semana sin sueldo', emoji: '🚨', importe: 0, incidencia: true });
+    }
+    const c = buscarCatalogo_(['multa'], concepto);
+    let imp = c ? c.importe : -cant;
+    if (!c && (!cant || cant > 50)) throw new Error('Para una multa especial di cuántas LM quita (de 1 a 50)');
+    const r = Object.assign(base, { accion: 'movimiento', tipo: 'multa', concepto: c ? c.concepto : (concepto || 'Multa'), emoji: c ? c.emoji : String(a.emoji || '✏️').slice(0, 8), importe: imp });
+    if (saldo + imp < 0) r.aviso = saldo === 0 ? n.nombre + ' está a 0 LM: mejor una tarea de ayuda' : 'Solo se le pueden quitar ' + saldo + ' LM (la cuenta no baja de 0)';
+    return r;
+  }
+  if (tipo === 'tienda') {
+    const c = buscarCatalogo_(['tienda', 'salida'], concepto);
+    let imp = c ? precioConDias_(c.importe, n) : -cant;
+    if (!c && (!cant || cant > 500)) throw new Error('No encuentro ese premio en la tienda. Si es un premio especial, di su precio');
+    if (saldo < -imp) throw new Error(n.nombre + ' solo tiene ' + saldo + ' LM y el premio cuesta ' + (-imp));
+    return Object.assign(base, { accion: 'movimiento', tipo: 'tienda', concepto: c ? c.concepto : (concepto || 'Premio especial'), emoji: c ? c.emoji : '🎁', importe: imp });
+  }
+  if (tipo === 'bote') {
+    if (!cant) throw new Error('Di cuántas LM mete en el Bote');
+    if (saldo < cant) throw new Error(n.nombre + ' solo tiene ' + saldo + ' LM');
+    return Object.assign(base, { accion: 'bote', tipo: 'bote', concepto: 'Al Bote Común', emoji: '🏆', importe: -cant });
+  }
+  throw new Error('Tipo de apunte no válido (plus, multa, tienda o bote)');
+}
+
+function verHistorial_(a) {
+  const n = buscarNinoNombre_(a.nino);
+  const cuantos = Math.max(1, Math.min(40, Math.round(Number(a.cuantos) || 20)));
+  const tz = Session.getScriptTimeZone();
+  const lista = movs_().filter(m => m.id === n.id).sort((x, y) => y.fecha - x.fecha).slice(0, cuantos)
+    .map(m => Utilities.formatDate(m.fecha, tz, 'dd/MM HH:mm') + ' · ' + m.tipo + ' · ' + m.concepto + ' · ' + (m.importe > 0 ? '+' : '') + m.importe + ' LM');
+  return { nino: n.nombre, saldo: saldo_(movs_(), n.id), movimientos: lista.length ? lista : ['(sin movimientos)'] };
+}
+
+function lluviFecha_() {
+  const tz = Session.getScriptTimeZone(), d = new Date();
+  const dia = Number(Utilities.formatDate(d, tz, 'u')) % 7; // 1 = lunes … 7 = domingo
+  return DIAS_ES[dia] + ' ' + Utilities.formatDate(d, tz, 'd') + ' de ' + MESES_ES[Number(Utilities.formatDate(d, tz, 'M')) - 1] + ' de ' + Utilities.formatDate(d, tz, 'yyyy') + ', ' + Utilities.formatDate(d, tz, 'HH:mm');
+}
+
+function lluviSistema_(abierto) {
+  const E = estado_();
+  const sd = E.sueldoDiario;
+  const hor = HORARIOS[E.horario] || HORARIOS.curso;
+  const grupos = { plus: '⭐ PLUSES', multa: '⚠️ MULTAS', tienda: '🛍️ TIENDA', salida: '🚌 SALIDAS (premios Arcoíris)' };
+  const cat = Object.keys(grupos).map(t => {
+    const l = E.catalogo.filter(c => c.tipo === t);
+    return l.length ? grupos[t] + ':\n' + l.map(c => '- ' + c.emoji + ' ' + c.concepto + ': ' + (c.importe > 0 ? '+' : '') + c.importe + ' LM').join('\n') : '';
+  }).filter(Boolean).join('\n');
+  const ninos = E.ninos.map(n => '- ' + n.nombre + ': ' + n.saldo + ' LM · esta semana ganado ' + n.semana.ganado + ', multas ' + n.semana.multas + ', gastado ' + n.semana.gastado
+    + ' · viene ' + n.dias + ' días (' + (n.diasSem || '-') + ')' + (n.cobradoSemana ? ' · ya ha cobrado el sueldo esta semana (' + n.cobradoSemana + ' LM)' : ' · aún no ha cobrado el sueldo esta semana')
+    + (n.sinSueldo ? ' · 🚨 tiene INCIDENCIA esta semana (sin sueldo)' : '')).join('\n');
+  const total = E.ninos.reduce((s, n) => s + n.saldo, 0);
+
+  return [
+    'Eres Lluvi 💧, la ayudante con IA de los profes (monitores) del ' + E.centro + ', un centro de tarde al que vienen unos 15 niños y niñas de 4 a 12 años. Eres una gotita de agua simpática, la mascota de las Lluvimonedas.',
+    '',
+    'CÓMO HABLAS',
+    '- En español de España, cercano y alegre, como una compañera más del equipo. Frases cortas y claras.',
+    '- Respuestas cortas: normalmente 1 a 5 líneas. Usa listas solo si ayudan. Algún emoji, sin pasarte.',
+    '- Hablas con los PROFES, no con los niños. Llama a los niños por su nombre y sin juzgarlos ("ha tenido una semana complicada", nunca "es malo").',
+    '- Si no sabes algo o no está en los datos, dilo. NUNCA te inventes saldos, movimientos ni normas.',
+    '',
+    'LO QUE PUEDES HACER',
+    '1) Resolver dudas de las normas de las Lluvimonedas (abajo las tienes todas).',
+    '2) Consultar saldos y la semana de cada niño (datos de abajo, al día). Para ver lo que se le ha apuntado a un niño, usa la herramienta ver_historial.',
+    '3) Preparar apuntes con la herramienta proponer_apunte (pluses, multas, compras de la tienda o meter LM en el Bote). IMPORTANTE: tú NO apuntas nada. Cada propuesta le sale al profe como una tarjeta con el botón "✅ Apuntar" y solo se guarda si la pulsa. Así que nunca digas "ya está apuntado"; di algo como "Te lo dejo preparado, dale a Apuntar".',
+    '   - Usa una llamada por niño. Si te piden algo "a todos", haz una propuesta por cada niño.',
+    '   - Si el profe no dice el plus o la multa exacta, elige la del catálogo que mejor encaje y explícale cuál has elegido. Si de verdad no está claro, pregunta.',
+    '   - Si el nombre del niño no está claro o hay varios parecidos, pregunta antes.',
+    '   - Si la herramienta da un error (no le llega el dinero, nombre raro...), cuéntaselo al profe con tus palabras.',
+    '4) Dar ideas a los profes: retos de la semana, juegos, dinámicas de grupo, cómo llevar un conflicto entre niños, cómo motivar a alguien que va flojo. Adáptalo a 4-12 años y a un grupo de unos 15.',
+    '',
+    'LO QUE NO HACES (diles dónde se hace en la app)',
+    '- Pagar el sueldo: se hace en la pestaña 💧 Sueldo (allí el profe pone cuánto cobra cada uno y pulsa Pagar).',
+    '- Deshacer o quitar apuntes: en la ficha del niño (botón deshacer) o retirando la multa. Empezar de cero y recuperar: pestaña 🗑️ Papelera.',
+    '- Cambiar el horario, los días de cada niño, añadir niños o salidas, el PIN o las tarjetas: eso lo hacen los profes en la app.',
+    '- Si algo es serio de verdad (un niño se ha hecho daño, sospecha de maltrato, un niño en peligro, salud), di con calma que avisen al responsable del centro y a la familia y sigan el protocolo del centro. No des diagnósticos médicos ni psicológicos.',
+    '',
+    'NORMAS DE LAS LLUVIMONEDAS (LM)',
+    '- Las LM son el dinero del centro: se ganan portándose bien y se gastan en premios. Cada niño tiene una tarjeta NFC: su familia acerca el móvil y ve su saldo y sus movimientos.',
+    '- SUELDO semanal: lo deciden los profes según cómo ha ido la semana. Máximo ' + sd + ' LM por cada día que viene (5 días = ' + (5 * sd) + ' LM, 3 días = ' + (3 * sd) + ', 2 días = ' + (2 * sd) + '). Se cobra una vez a la semana.',
+    '- ICL (Impuesto Colaborativo Lluvia): de cada sueldo, el ' + E.icl + ' % va al Bote Común (de 100 LM, ' + Math.round(100 * E.icl / 100) + ' al Bote).',
+    '- PLUSES: de +1 a +5 (ver catálogo). Además, recompensa extra libre si un niño hace algo muy especial.',
+    '- MULTAS como un semáforo: amarillas −5 (faltas pequeñas), naranjas −10 (más serias), rojas −15 (empujar, pegar, tirar cosas). Multa especial libre con su motivo. El profe que esté decide si multa o avisa primero.',
+    '- INCIDENCIA: para algo muy grave. El niño se queda sin sueldo toda la semana (se le quita lo cobrado esa semana) hasta el lunes.',
+    '- La cuenta NUNCA baja de 0. Si un niño está a 0, en vez de multa toca una tarea de ayuda.',
+    '- Siempre se puede mejorar: los profes pueden retirar una multa de las dos últimas semanas si el niño cambia de actitud; la Lluvi-reparación (+1) es arreglar algo que ha hecho mal; y se puede dejar la cuenta a 0 para empezar de cero (va a la Papelera y se puede recuperar).',
+    '- TIENDA: premios Gota (15 LM), Tormenta (30 LM) y Arcoíris (Cofre misterioso 35 LM, salidas con su precio, premios especiales). Si no le llega, no puede comprarlo.',
+    '- DESCUENTO por días: quien viene menos días paga menos (precio × días / 5: con 3 días paga el 60 %, con 2 días el 40 %). En vacaciones todos pagan el precio normal. Los precios del catálogo son los de 5 días: al preparar una compra el descuento se aplica solo.',
+    '- HORARIOS: curso normal (de tarde) y Navidad, Carnavales, Semana Santa y Verano (de mañana). En vacaciones todos cuentan como que vienen los 5 días.',
+    '- BOTE COMÚN: la hucha del grupo. Se llena con el ICL, con LM que los niños quieran meter de su cuenta y con +10 cuando todo el grupo tiene un día genial (eso lo suman los profes). Metas de premio de grupo: 200, 300 y 400 LM. Nunca baja de 0.',
+    '',
+    'LA APP (Lluvibanco, panel de profes)',
+    '- Pestañas: 👧 Niños (tocas un niño y se abre su ficha con Pluses, Multas, Tienda y Más), 💧 Sueldo, 📊 Resumen, 💳 Tarjetas, 🗑️ Papelera y ❓ Ayuda.',
+    '',
+    'DATOS DE AHORA (' + lluviFecha_() + ')',
+    '- Horario: ' + hor.emoji + ' ' + hor.nombre,
+    '- Bote Común: ' + E.bote + ' LM (meta final ' + E.metaBote + ')',
+    '- Total en las cuentas de los niños: ' + total + ' LM',
+    'NIÑOS (saldo actual):',
+    ninos,
+    '',
+    'CATÁLOGO',
+    cat,
+    abierto ? '\nAhora mismo el profe tiene abierta la ficha de ' + abierto + '. Si dice "ponle", "quítale" o similar sin nombre, se refiere a ' + abierto + '.' : '',
+  ].join('\n');
+}
+
+const LLUVI_HERRAMIENTAS = [{
+  functionDeclarations: [
+    {
+      name: 'ver_historial',
+      description: 'Lista los últimos movimientos apuntados a un niño (fecha, tipo, concepto e importe) y su saldo.',
+      parameters: { type: 'object', properties: {
+        nino: { type: 'string', description: 'Nombre del niño' },
+        cuantos: { type: 'integer', description: 'Cuántos movimientos (máx. 40). Por defecto 20' },
+      }, required: ['nino'] },
+    },
+    {
+      name: 'proponer_apunte',
+      description: 'Prepara un apunte para UN niño. No se guarda: al profe le sale una tarjeta con el botón Apuntar. Para varios niños, llama una vez por niño.',
+      parameters: { type: 'object', properties: {
+        nino: { type: 'string', description: 'Nombre del niño' },
+        tipo: { type: 'string', enum: ['plus', 'multa', 'tienda', 'bote'], description: 'plus = ganar LM, multa = quitar LM, tienda = comprar un premio, bote = el niño mete LM de su cuenta en el Bote Común' },
+        concepto: { type: 'string', description: 'El plus, multa o premio, con el nombre del catálogo si existe (ej. "Plus compañerismo", "Palabrota", "Cofre misterioso"). Si no está en el catálogo, el motivo en pocas palabras.' },
+        cantidad: { type: 'integer', description: 'LM en positivo. Solo hace falta si no está en el catálogo (recompensa extra, multa especial, premio especial) o para el Bote.' },
+      }, required: ['nino', 'tipo', 'concepto'] },
+    },
+  ],
+}];
+
+function lluvi_(d) {
+  const mensajes = (Array.isArray(d.mensajes) ? d.mensajes : []).slice(-20)
+    .map(m => ({ role: m.rol === 'model' ? 'model' : 'user', parts: [{ text: String(m.texto || '').slice(0, 2000) }] }))
+    .filter(m => m.parts[0].text);
+  if (!mensajes.length || mensajes[mensajes.length - 1].role !== 'user') throw new Error('Escribe algo a Lluvi');
+  // Gemini quiere que la conversación empiece por el usuario
+  while (mensajes.length && mensajes[0].role !== 'user') mensajes.shift();
+
+  const contenidos = mensajes;
+  const propuestas = [];
+  const sistema = lluviSistema_(String(d.abierto || '').slice(0, 40));
+  let texto = '';
+  for (let vuelta = 0; vuelta < 5; vuelta++) {
+    const r = llamarGemini_({
+      systemInstruction: { parts: [{ text: sistema }] },
+      contents: contenidos,
+      tools: LLUVI_HERRAMIENTAS,
+      generationConfig: { temperature: 0.6, maxOutputTokens: 1500 },
+    });
+    const cand = r.candidates && r.candidates[0];
+    const contenido = cand && cand.content;
+    const partes = (contenido && contenido.parts) || [];
+    const llamadas = partes.filter(p => p.functionCall);
+    const dicho = partes.filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
+    if (!llamadas.length) { texto = dicho; break; }
+    contenidos.push(contenido);
+    const respuestas = llamadas.map(p => {
+      const f = p.functionCall, args = f.args || {};
+      let res;
+      try {
+        if (f.name === 'ver_historial') res = verHistorial_(args);
+        else if (f.name === 'proponer_apunte') {
+          if (propuestas.length >= 20) throw new Error('Demasiados apuntes de golpe (máx. 20)');
+          const ap = prepararApunte_(args);
+          propuestas.push(ap);
+          res = { preparado: true, resumen: ap.nombre + ': ' + ap.emoji + ' ' + ap.concepto + ' ' + (ap.importe > 0 ? '+' : '') + ap.importe + ' LM' + (ap.incidencia ? ' (incidencia: sin sueldo toda la semana)' : ''), aviso: ap.aviso || '', nota: 'Pendiente: el profe tiene que pulsar Apuntar' };
+        } else res = { error: 'Herramienta desconocida' };
+      } catch (e) { res = { error: String(e.message || e) }; }
+      const fr = { name: f.name, response: res };
+      if (f.id) fr.id = f.id;
+      return { functionResponse: fr };
+    });
+    contenidos.push({ role: 'user', parts: respuestas });
+    if (dicho) texto = dicho;
+  }
+  if (!texto) texto = propuestas.length ? 'Te lo dejo preparado 👇 Dale a ✅ Apuntar para guardarlo.' : 'Uy, me he quedado en blanco 💧 ¿Me lo repites de otra forma?';
+  return { texto: texto, propuestas: propuestas };
 }
 
 /* ============================== UTILIDADES =========================== */
