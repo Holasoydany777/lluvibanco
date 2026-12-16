@@ -18,7 +18,8 @@
     var q = new URLSearchParams(location.search).get('glass');
     var ua = navigator.userAgent || '';
     var apple = /iPhone|iPad|iPod|Macintosh|Mac OS X/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (q === '1' || (apple && q !== '0')) document.documentElement.classList.add('apple');
+    var o = {}; try { o = JSON.parse(localStorage.getItem('lluvi_opc')) || {}; } catch (e) {}
+    if (q === '1' || o.cristal === 'si' || (apple && q !== '0' && o.cristal !== 'no')) document.documentElement.classList.add('apple');
   })();
 </script>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K">
@@ -217,6 +218,8 @@
   .fam-izq, .fam-der{ display:contents; }
   .fam-movs{ order:4; } .fam-bote{ order:5; } .fam-grid .pie{ order:6; }
   .moneda{ order:1; } .fam-saldo{ order:2; } .fam-semana{ order:3; }
+  .fam-grid > .fam-izq > .escena, .fam-grid > .fam-izq > .aviso-app{ order:2; } .fam-saldo{ margin-bottom:4px; }
+  .fam-izq > .escena{ margin:0 0 14px; } .fam-izq > .aviso-app.fam{ order:2; }
   .velo{ display:none; }
   .nav-marca{ display:none; }
 
@@ -1265,6 +1268,96 @@
   body.adm-pend #tab{ padding-bottom:90px; }
   .nav button[data-tab=admin] i{ position:relative; }
   body.adm-pend .nav button[data-tab=admin] i::after{ content:attr(data-n); position:absolute; top:-6px; right:-12px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:#FFC93C; color:#5a3900; font-size:10.5px; font-weight:800; font-style:normal; line-height:17px; }
+  /* ===== Navidad y Reyes ===== */
+  .hero-top{ position:relative; }
+  .gorro{ position:absolute; left:-9px; top:-17px; width:38px; transform:rotate(-22deg); pointer-events:none; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+  .corona-logo{ position:absolute; left:7px; top:-15px; font-size:21px; transform:rotate(-14deg); pointer-events:none; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+  .luces{ position:absolute; left:0; right:0; height:24px; display:flex; justify-content:space-around; pointer-events:none; z-index:3; }
+  .luces::before{ content:''; position:absolute; left:0; right:0; top:3px; height:2px; background:rgba(25,45,30,.55); border-radius:2px; }
+  .luces i{ position:relative; width:9px; height:13px; margin-top:5px; border-radius:50% 50% 46% 46%; background:var(--c); box-shadow:0 0 9px 2px var(--c); animation: bombilla 1.5s ease-in-out infinite alternate; animation-delay:var(--d); }
+  .luces i::before{ content:''; position:absolute; left:2px; top:-3px; width:5px; height:4px; border-radius:1px; background:#2E3B2E; }
+  .luces i:nth-child(odd){ transform:rotate(9deg); } .luces i:nth-child(even){ transform:rotate(-9deg); }
+  @keyframes bombilla{ from{ opacity:.35; box-shadow:0 0 2px 0 var(--c); } to{ opacity:1; box-shadow:0 0 12px 3px var(--c); } }
+  .panel-head > .luces{ bottom:-13px; }
+  .hero > .luces{ top:0; }
+  html.navidad .panel-head, html.navidad .hero{ background:linear-gradient(165deg,#E53935 0%,#B71C1C 55%,#7F0F14 100%); }
+  html.apple.navidad .panel-head, html.apple.navidad .hero{ background:linear-gradient(165deg, rgba(229,57,53,.66), rgba(127,15,20,.74)); }
+  html.reyes .panel-head, html.reyes .hero{ background:linear-gradient(165deg,#4B3AA8 0%,#2D2170 55%,#160F42 100%); }
+  html.apple.reyes .panel-head, html.apple.reyes .hero{ background:linear-gradient(165deg, rgba(75,58,168,.68), rgba(22,15,66,.78)); }
+  .copos{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .copos i{ position:absolute; top:-12px; border-radius:50%; background:#fff; box-shadow:0 0 5px rgba(255,255,255,.9);
+    animation-name: copoCae, copoVaiven; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+  @keyframes copoCae{ to{ top:104%; } }
+  @keyframes copoVaiven{ from{ margin-left:-12px; } to{ margin-left:12px; } }
+  .nieve-capa{ position:fixed; inset:0; z-index:15; pointer-events:none; }
+  .nieve-capa .copos i{ box-shadow:0 0 0 1px rgba(140,180,235,.45), 0 0 6px rgba(255,255,255,.95); }
+  html.quieto .copos, html.quieto .nieve-capa{ display:none; }
+  html.quieto .luces i, html.quieto .bola, html.quieto .punta, html.quieto .cielo-estrellas i{ animation:none; opacity:1; }
+  .escena{ position:relative; height:156px; border-radius:24px; overflow:hidden; margin-top:14px; box-shadow:0 10px 26px rgba(20,30,80,.2); isolation:isolate; }
+  .escena-txt{ position:absolute; left:18px; top:16px; z-index:5; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.45); max-width:58%; }
+  .escena-txt b{ display:block; font-size:19px; font-weight:800; line-height:1.2; }
+  .escena-txt small{ display:block; margin-top:4px; font-size:13px; font-weight:600; opacity:.95; }
+  .navidad-escena{ background:linear-gradient(180deg,#0F2E5C 0%,#1D5596 65%,#3A7BC4 100%); }
+  .navidad-escena .copos{ z-index:1; }
+  .navidad-escena .arbol{ position:absolute; right:4%; bottom:0; height:148px; z-index:2; }
+  .navidad-escena::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:16px; background:#fff; border-radius:50% 50% 0 0 / 100% 100% 0 0; z-index:1; opacity:.95; }
+  .bola{ animation: titila 1.6s ease-in-out infinite alternate; animation-delay:var(--d); }
+  .punta{ transform-box:fill-box; transform-origin:center; animation: brillaPunta 2.2s ease-in-out infinite; }
+  @keyframes titila{ from{ opacity:.35; } to{ opacity:1; } }
+  @keyframes brillaPunta{ 50%{ transform:scale(1.18) rotate(8deg); filter:drop-shadow(0 0 6px #FFE27A); } }
+  .reyes-escena .escena-txt b{ font-size:17px; } .reyes-escena{ height:200px; background:linear-gradient(180deg,#110C33 0%,#2A1F6E 58%,#5A3E9E 100%); }
+  .cielo-estrellas{ position:absolute; inset:0; z-index:0; }
+  .cielo-estrellas i{ position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:#fff; animation: titila 2.4s ease-in-out infinite alternate; }
+  .estrella-oriente{ position:absolute; right:6px; top:4px; width:150px; z-index:1; animation: estrellaBrilla 3s ease-in-out infinite; }
+  @keyframes estrellaBrilla{ 50%{ filter:drop-shadow(0 0 10px rgba(255,236,150,.9)); } }
+  .dunas{ position:absolute; left:0; right:0; bottom:0; height:50px; z-index:2; } .dunas svg{ display:block; width:100%; height:100%; }
+  .caravana{ position:absolute; bottom:12px; left:-340px; display:flex; z-index:3; animation: caravana 32s linear infinite; animation-delay:-11s; }
+  .caravana .camello{ width:94px; height:94px; margin-right:4px; flex:none; overflow:visible; }
+  @keyframes caravana{ from{ left:-310px; } to{ left:100%; } }
+  .camello .cuerpo, .camello .rey{ animation: bambolea .9s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -.3s); }
+  @keyframes bambolea{ to{ transform:translateY(2.5px); } }
+  .camello .pata{ transform-box:fill-box; transform-origin:50% 0; animation: paso .9s ease-in-out infinite alternate; animation-delay:calc(var(--i) * -.3s); }
+  .camello .pata.b{ animation-direction:alternate-reverse; }
+  @keyframes paso{ from{ transform:rotate(-13deg); } to{ transform:rotate(13deg); } }
+  html.quieto .caravana{ animation:none; left:calc(50% - 160px); } html.quieto .camello *{ animation:none !important; }
+  @media (min-width:900px){ .escena{ height:180px; } .reyes-escena{ height:210px; } .escena-txt b, .reyes-escena .escena-txt b{ font-size:22px; } .caravana .camello{ width:116px; height:116px; } .navidad-escena .arbol{ height:172px; right:8%; } }
+  /* fondos (⚙️ Opciones) */
+  html[data-fondo] body{ background:transparent; }
+  html[data-fondo]:not(.apple) body::before{ content:''; position:fixed; inset:-25%; z-index:-1; pointer-events:none; }
+  html:not(.apple)[data-fondo="lluvia"] body::before, html[data-fondo="liso"] body::before{ display:none; }
+  html:not(.apple)[data-fondo="lluvia"]{ background:var(--fondo); }
+  html[data-fondo="liso"]{ background:#F3F7FD; }
+  html[data-fondo="navidad"]{ background:#FFF6EE; }
+  html[data-fondo="navidad"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(229,57,53,.62), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(255,201,60,.85), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(46,158,91,.62), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(255,138,128,.55), transparent 70%), radial-gradient(30% 26% at 52% 50%, rgba(255,255,255,.7), transparent 70%), #FFF6EE; }
+  html[data-fondo="nieve"]{ background:#EEF7FF; }
+  html[data-fondo="nieve"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(191,230,255,.95), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(255,255,255,1), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(143,184,240,.7), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(210,228,255,.9), transparent 70%), #EEF7FF; }
+  html[data-fondo="reyes"]{ background:#EFE8FF; }
+  html[data-fondo="reyes"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(91,63,176,.5), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(255,201,60,.82), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(176,122,242,.68), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(70,90,210,.4), transparent 70%), #EFE8FF; }
+  html[data-fondo="atardecer"]{ background:#FFF0E6; }
+  html[data-fondo="atardecer"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(255,154,90,.82), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(255,214,107,.75), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(165,124,240,.68), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(255,111,168,.7), transparent 70%), #FFF0E6; }
+  html[data-fondo="oceano"]{ background:#E6FBFF; }
+  html[data-fondo="oceano"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(42,214,201,.72), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(127,211,255,.9), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(42,134,221,.55), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(120,240,220,.6), transparent 70%), #E6FBFF; }
+  html[data-fondo="bosque"]{ background:#EEFBF1; }
+  html[data-fondo="bosque"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(123,224,166,.85), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(255,214,107,.5), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(30,158,91,.5), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(200,242,160,.85), transparent 70%), #EEFBF1; }
+  html[data-fondo="caramelo"]{ background:#FFF2FA; }
+  html[data-fondo="caramelo"] body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(255,179,217,.85), transparent 70%), radial-gradient(34% 30% at 86% 14%, rgba(201,178,255,.8), transparent 70%), radial-gradient(40% 34% at 78% 78%, rgba(168,240,216,.8), transparent 70%), radial-gradient(34% 34% at 18% 86%, rgba(255,230,160,.6), transparent 70%), #FFF2FA; }
+  /* ⚙️ Opciones */
+  .overlay .box.opc-box{ max-height:calc(100vh - 32px); overflow-y:auto; max-width:460px; padding:22px 18px; }
+  .opc h3{ text-align:center; margin-top:0; } .opc-sub{ text-align:center; color:var(--gris); font-size:13px; margin:2px 0 6px; } .opc-sub.izq{ text-align:left; margin:0 0 8px; }
+  .opc-tit{ font-size:12px; font-weight:800; color:var(--gris); text-transform:uppercase; letter-spacing:.05em; margin:18px 2px 8px; }
+  .opc-fondos{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .opc-fondos button{ display:flex; align-items:center; gap:9px; background:#F2F6FD; border:2px solid transparent; border-radius:14px; padding:7px 9px; font-weight:700; font-size:13px; color:var(--tinta); text-align:left; transition:transform .15s, border-color .2s; }
+  .opc-fondos button i{ width:30px; height:30px; border-radius:10px; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.08); }
+  .opc-fondos button.on{ border-color:var(--azul); background:#EAF3FF; } .opc-fondos button:active{ transform:scale(.96); }
+  .opc-fila{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 2px; border-bottom:1px solid #EEF2F8; }
+  .opc-fila.col{ flex-direction:column; align-items:stretch; gap:8px; }
+  .opc-fila b{ display:block; font-size:14px; } .opc-fila small{ font-size:12px; color:var(--gris); }
+  .opc-fila.apagada{ opacity:.45; }
+  .opc-rango{ width:150px; accent-color:var(--azul); }
+  .opc-seg{ display:flex; flex-wrap:wrap; gap:6px; }
+  .opc-seg button{ flex:1; min-width:0; background:#F2F6FD; color:var(--azul-osc); font-weight:700; font-size:13px; padding:9px 8px; border-radius:12px; border:2px solid transparent; white-space:nowrap; }
+  .opc-seg button.on{ background:var(--azul); color:#fff; } .opc-seg.dos button{ flex:1 1 calc(50% - 6px); }
+  .acc.opc-bt{ font-size:17px; }
 </style>
 </head>
 <body>
@@ -1280,7 +1373,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-admin';
+const APP_VER = '2026-12-16-navidad';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1483,6 +1576,7 @@ let QUIETO = QUIETO_SIS; // también se apaga desde el modo admin (Funciones →
 const COLORES_FIESTA = ['#FFC93C','#5CC2FF','#22B573','#FF8A3D','#E5729A','#B48CFF','#FFFFFF'];
 function lluvia(n) {
   if (QUIETO) return '';
+  if (FIESTA) return copos(Math.round(n * 1.8));
   let h = '<div class="lluvia">';
   for (let i = 0; i < n; i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(0.8 + Math.random() * 0.9).toFixed(2)}s;animation-delay:-${(Math.random() * 2).toFixed(2)}s;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)}"></i>`;
   return h + '</div>';
@@ -1606,15 +1700,16 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   const esEdu = !!S.pin;
   const A = anim ? 'aparece' : '';
   $app.innerHTML = `${bannerDemo()}
-  <div class="hero">${lluvia(16)}${gotasSvg}
-    <div class="hero-top"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco</small>${esc(d.centro || 'Centro Lluvia')}</div>
-      <span style="margin-left:auto"></span>${botonSonido()}${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Apuntar</button>` : ''}</div>
+  <div class="hero">${lluvia(16)}${gotasSvg}${lucesFiesta()}
+    <div class="hero-top"><img src="${LOGO}" alt="">${gorroFiesta()}<div class="t"><small>Lluvibanco</small>${esc(d.centro || 'Centro Lluvia')}</div>
+      <span style="margin-left:auto"></span>${botonOpciones()}${botonSonido()}${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Apuntar</button>` : ''}</div>
     <div class="saludo ${A}" style="--i:1">${d.foto ? `<img class="fam-foto" src="${d.foto}" alt="">` : ''}<div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
   </div>
   <div class="wrap fam-grid"><div class="fam-izq">
     <div class="moneda ${anim ? 'entra' : ''}" id="moneda" onclick="tocarMoneda()"><img src="${LOGO}" alt="Lluvimoneda"></div>
     <div class="saldo-box fam-saldo ${A}" style="--i:6"><div class="num" id="contador">${anim || desde !== null ? (desde ?? 0) : d.saldo}<small>LM</small></div><div class="lbl">Lluvimonedas ahorradas</div></div>
 
+    ${escenaFiesta()}
     ${appVal('txt_aviso_fam') ? `<div class="aviso-app fam">📣 ${esc(appVal('txt_aviso_fam'))}</div>` : ''}
     <div class="card fam-semana ${A}" style="--i:8"><h2>📅 Esta semana</h2>
       <div class="stats">
@@ -1767,8 +1862,8 @@ function pintarPanel(anim = true) {
   ANIM = anim && !QUIETO;
   const E = S.estado;
   $app.innerHTML = `${bannerDemo()}
-  <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt="" onclick="toqueLogo()"><div class="t"><small>${esc(appVal('txt_titulo') || 'Lluvibanco · Educadores')}</small>${esc(E.centro)}</div>
-    <span style="margin-left:auto"></span>${botonSonido()}<button class="acc" onclick="salir()">Salir</button></div></div>
+  <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt="" onclick="toqueLogo()">${gorroFiesta()}<div class="t"><small>${esc(appVal('txt_titulo') || 'Lluvibanco · Educadores')}</small>${esc(E.centro)}</div>
+    <span style="margin-left:auto"></span>${botonOpciones()}${botonSonido()}<button class="acc" onclick="salir()">Salir</button></div>${lucesFiesta()}</div>
   ${appVal('txt_aviso') ? `<div class="aviso-app">📣 ${esc(appVal('txt_aviso'))}</div>` : ''}
   <div class="wrap" id="tab">${tabHTML(S.tab)}</div>
   <div class="fondo-nav" aria-hidden="true"></div><nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-fantasma" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>${esc(appVal('txt_marca') || 'Lluvibanco')}</b></div>${TABS.map(k =>
@@ -1927,6 +2022,7 @@ function tabNinos() {
   const total = E.ninos.reduce((a, n) => a + n.saldo, 0), cobrados = E.ninos.filter(n => pagadoSem(n)).length;
   return `<div class="saludo-panel ${A(0)}"><span class="mano">👋</span> ${saludoHora()} <small>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</small></div>
     ${enVacaciones() ? `<button class="banner-horario ${A(0)}" onclick="cambiarTab('sueldo')">${horarioAct()[1]} <span><b>Horario de ${horarioAct()[2]}${horarioAct()[3] ? ' (' + horarioAct()[3] + ')' : ''}</b>Todos los niños cuentan como que vienen los 5 días</span><i>›</i></button>` : ''}
+    ${FIESTA ? `<div class="${A(0)}">${escenaFiesta()}</div>` : ''}
     ${leer('vioAyuda') ? '' : `<button class="aviso-ayuda ${A(0)}" onclick="cambiarTab('ayuda')"><span>📖</span><div><b>¿Primera vez por aquí?</b>Mira la Ayuda: te explica cada botón</div><i>›</i></button>`}
     <div class="rapido">
       <div class="${A(1, 'pop-in')}"><b data-contar="${total}" data-suf=" LM">${total} LM</b><small>en las cuentas</small></div>
@@ -3741,6 +3837,221 @@ async function guardarFoto(quitar) {
   } catch (e) { sonar('error'); toast(e.message, 'r'); }
 }
 
+/* ============================ NAVIDAD Y REYES ============================ */
+// Modo navideño automático del 1 de diciembre al 8 de enero. En la semana (de lunes a domingo) en la que cae
+// el 6 de enero salen los Reyes Magos con sus camellos. Se puede forzar o quitar en ⚙️ Opciones (por móvil)
+// y apagar para todos desde el modo admin (Funciones).
+function fiestaPorFecha(d = new Date()) {
+  const m = d.getMonth(), dia = d.getDate(), y = d.getFullYear();
+  const reyes = new Date(m === 11 ? y + 1 : y, 0, 6);
+  const lunes = new Date(reyes); lunes.setDate(6 - ((reyes.getDay() + 6) % 7)); lunes.setHours(0, 0, 0, 0);
+  const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6); domingo.setHours(23, 59, 59, 999);
+  if (d >= lunes && d <= domingo) return 'reyes';
+  if (m === 11 || (m === 0 && dia <= 8)) return 'navidad';
+  return '';
+}
+let FIESTA = '';
+function calcFiesta() {
+  const f = opc('fiestas');
+  if (f === 'no') return '';
+  if (f === 'navidad' || f === 'reyes') return f;
+  return appVal('fiestas') === false ? '' : fiestaPorFecha();
+}
+function diasParaReyes(d = new Date()) {
+  const hoy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const r = new Date(d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(), 0, 6);
+  return Math.round((r - hoy) / 864e5);
+}
+function frasesFiesta(d = new Date()) {
+  const m = d.getMonth(), dia = d.getDate(), faltan = diasParaReyes(d);
+  const cuenta = faltan > 1 ? `Faltan ${faltan} días para Reyes 👑` : faltan === 1 ? '¡Mañana es el día de Reyes! 👑' : faltan === 0 ? '¡Hoy es el día de Reyes! 🎁' : '¡Los Reyes ya han pasado por aquí! 🎁';
+  let tit = FIESTA === 'reyes' ? '¡Llegan los Reyes Magos!' : '¡Felices fiestas!';
+  if (m === 11 && dia === 24) tit = '¡Feliz Nochebuena!';
+  else if (m === 11 && dia === 25) tit = '¡Feliz Navidad!';
+  else if (m === 11 && dia === 31) tit = '¡Feliz Nochevieja!';
+  else if (m === 0 && dia === 1) tit = '¡Feliz Año Nuevo!';
+  else if (m === 0 && dia === 5) tit = '¡Esta noche vienen los Reyes!';
+  else if (m === 0 && dia === 6) tit = '¡Felices Reyes!';
+  return { tit, cuenta };
+}
+
+// ---------- dibujos (hechos a mano en SVG) ----------
+const GORRO_SVG = `<svg class="gorro" viewBox="0 0 64 56" aria-hidden="true"><path d="M8 40 C12 22 26 8 44 10 C54 11 60 18 58 26 C56 20 50 18 46 22 C42 28 44 36 44 40 Z" fill="#FF3B47" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 38 C18 26 28 16 40 14" stroke="#FF6670" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/><rect x="4" y="36" width="44" height="12" rx="6" fill="#fff"/><circle cx="57" cy="30" r="6.5" fill="#fff"/></svg>`;
+
+function lucesHTML(n = 18) {
+  const c = ['#FF4D5E', '#FFD34D', '#3DDC84', '#4DB8FF', '#FF8AD8'];
+  let h = '<div class="luces" aria-hidden="true">';
+  for (let i = 0; i < n; i++) h += `<i style="--c:${c[i % c.length]};--d:${(i % 3) * .5 + (i % 2) * .25}s"></i>`;
+  return h + '</div>';
+}
+function copos(n, cls = '') {
+  let h = `<div class="copos ${cls}" aria-hidden="true">`;
+  for (let i = 0; i < n; i++) {
+    const s = 3 + Math.random() * 5;
+    h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;animation-duration:${(5 + Math.random() * 7).toFixed(1)}s,${(2.5 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 10).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s;opacity:${(.5 + Math.random() * .5).toFixed(2)}"></i>`;
+  }
+  return h + '</div>';
+}
+
+// Un camello (mirando a la derecha) con un Rey Mago encima
+function camelloRey(rey, i) {
+  const R = {
+    melchor: { manto: '#C62828', manto2: '#FFB300', piel: '#F6C9A0', pelo: '#FFFFFF', barba: '#FFFFFF', regalo: '#FFD54F', lazo: '#C62828', manta: '#1E88E5' },
+    gaspar: { manto: '#2E7D32', manto2: '#FFCA28', piel: '#F3C29B', pelo: '#8D5524', barba: '#8D5524', regalo: '#E040FB', lazo: '#FFEB3B', manta: '#E53935' },
+    baltasar: { manto: '#6A1B9A', manto2: '#FFD54F', piel: '#8B5A3C', pelo: '#2B1B14', barba: '#2B1B14', regalo: '#4FC3F7', lazo: '#FF7043', manta: '#FB8C00' },
+  }[rey];
+  const camel = '#D9A35F', camelOsc = '#B9813F', camelCl = '#EBC287';
+  const corona = rey === 'baltasar'
+    ? `<path d="M64 6 C58 6 54 11 55 17 L73 17 C74 11 70 6 64 6 Z" fill="#fff"/><path d="M55 15 h18 v4 h-18 z" fill="${R.manto2}"/><circle cx="64" cy="10" r="2.4" fill="#E53935"/>`
+    : `<path d="M54 18 L55 8 L59 13 L64 5 L69 13 L73 8 L74 18 Z" fill="#FFC93C" stroke="#D99A00" stroke-width="1.2" stroke-linejoin="round"/><circle cx="64" cy="12" r="1.8" fill="#E53935"/>`;
+  return `<svg class="camello" viewBox="0 0 150 150" style="--i:${i}" aria-hidden="true">
+    <g class="patas">
+      <path class="pata a" d="M46 96 L44 140" stroke="${camelOsc}" stroke-width="7" stroke-linecap="round"/>
+      <path class="pata b" d="M58 96 L60 140" stroke="${camel}" stroke-width="7" stroke-linecap="round"/>
+      <path class="pata b" d="M96 96 L94 140" stroke="${camelOsc}" stroke-width="7" stroke-linecap="round"/>
+      <path class="pata a" d="M108 94 L110 140" stroke="${camel}" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g class="cuerpo">
+      <path d="M28 84 C26 90 22 96 20 104" stroke="${camelOsc}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M28 82 C28 66 40 60 52 60 C58 40 82 36 94 50 C100 56 104 62 112 66 C120 72 120 92 106 98 L46 100 C34 100 28 92 28 82 Z" fill="${camel}"/>
+      <path d="M112 70 C122 66 126 54 128 40" stroke="${camel}" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <ellipse cx="136" cy="36" rx="15" ry="9.5" fill="${camel}"/>
+      <ellipse cx="148" cy="38" rx="4" ry="5" fill="${camelCl}"/>
+      <path d="M126 28 l-3 -7 l6 4 z" fill="${camelOsc}"/>
+      <circle cx="137" cy="32" r="2" fill="#2B1B14"/>
+      <path d="M142 42 q4 2 7 0" stroke="#7A4E25" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M46 62 C56 56 84 54 98 64 L100 80 C84 84 60 84 44 80 Z" fill="${R.manta}"/>
+      <path d="M44 80 C60 84 84 84 100 80" stroke="${R.manto2}" stroke-width="3" fill="none"/>
+      ${[48, 56, 64, 72, 80, 88, 96].map(x => `<circle cx="${x}" cy="${83 + (x === 48 || x === 96 ? -1 : 1)}" r="2.2" fill="${R.manto2}"/>`).join('')}
+    </g>
+    <g class="rey">
+      <path d="M50 62 C50 44 56 32 64 32 C72 32 78 44 80 62 Z" fill="${R.manto}"/>
+      <path d="M64 33 L64 62" stroke="${R.manto2}" stroke-width="3"/>
+      <path d="M50 62 C56 58 72 58 80 62" stroke="${R.manto2}" stroke-width="3" fill="none"/>
+      <path d="M58 64 C60 72 62 76 66 78" stroke="${R.manto}" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <circle cx="64" cy="24" r="9.5" fill="${R.piel}"/>
+      <path d="M55 22 C55 14 73 14 73 22 C71 18 57 18 55 22 Z" fill="${R.pelo}"/>
+      <path d="M56 26 C56 38 72 38 72 26 C69 30 59 30 56 26 Z" fill="${R.barba}"/>
+      <circle cx="61" cy="23" r="1.3" fill="#2B1B14"/><circle cx="67" cy="23" r="1.3" fill="#2B1B14"/>
+      <path d="M62 28 q2 1.5 4 0" stroke="#7A3B2E" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      ${corona}
+      <g class="regalo"><rect x="72" y="40" width="15" height="13" rx="2" fill="${R.regalo}"/><rect x="78" y="40" width="3" height="13" fill="${R.lazo}"/><rect x="72" y="45" width="15" height="3" fill="${R.lazo}"/><path d="M79.5 40 c-4 -5 -8 -2 -4 0 M79.5 40 c4 -5 8 -2 4 0" stroke="${R.lazo}" stroke-width="2" fill="none"/></g>
+      <path d="M74 50 C70 46 68 42 70 38" stroke="${R.manto}" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>`;
+}
+function escenaReyes() {
+  const f = frasesFiesta();
+  let estrellas = '';
+  for (let i = 0; i < 22; i++) estrellas += `<i style="left:${(i * 47 % 100)}%;top:${(i * 29 % 55) + 4}%;animation-delay:-${(i % 7) * .4}s;--s:${1 + (i % 3)}px"></i>`;
+  return `<div class="escena reyes-escena" role="img" aria-label="Los tres Reyes Magos en sus camellos siguiendo la estrella">
+    <div class="cielo-estrellas" aria-hidden="true">${estrellas}</div>
+    <svg class="estrella-oriente" viewBox="0 0 120 80" aria-hidden="true"><defs><radialGradient id="brilloEst"><stop offset="0" stop-color="#FFF6C8"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient><linearGradient id="colaEst" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></linearGradient></defs>
+      <path d="M92 18 L8 74 L20 76 L96 22 Z" fill="url(#colaEst)"/><circle cx="94" cy="18" r="18" fill="url(#brilloEst)"/>
+      <path d="M94 4 L97 15 L108 18 L97 21 L94 32 L91 21 L80 18 L91 15 Z" fill="#FFF3B0"/></svg>
+    <div class="dunas" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 34 C60 14 120 16 180 32 C240 48 300 20 400 26 L400 60 L0 60 Z" fill="#C98F4E"/><path d="M0 44 C80 30 150 40 230 46 C300 52 350 38 400 40 L400 60 L0 60 Z" fill="#E3AE6A"/></svg></div>
+    <div class="caravana" aria-hidden="true">${camelloRey('baltasar', 2)}${camelloRey('gaspar', 1)}${camelloRey('melchor', 0)}</div>
+    <div class="escena-txt"><b>👑 ${esc(f.tit)}</b><small>${esc(f.cuenta)}</small></div>
+  </div>`;
+}
+function escenaNavidad() {
+  const f = frasesFiesta();
+  const bolas = [[100, 38, '#FF4D5E'], [86, 58, '#FFD34D'], [114, 62, '#4DB8FF'], [96, 80, '#FF8AD8'], [78, 92, '#3DDC84'], [122, 90, '#FF4D5E'], [108, 104, '#FFD34D'], [70, 114, '#4DB8FF'], [132, 116, '#FF8AD8'], [92, 120, '#FF4D5E']];
+  return `<div class="escena navidad-escena" role="img" aria-label="Un árbol de Navidad con regalos bajo la nieve">
+    ${copos(26, 'en-escena')}
+    <svg class="arbol" viewBox="0 0 200 160" aria-hidden="true">
+      <ellipse cx="100" cy="150" rx="90" ry="12" fill="#fff" opacity=".9"/>
+      <rect x="92" y="126" width="16" height="20" rx="3" fill="#8B5A2B"/>
+      <path d="M100 18 L136 70 L118 70 L150 108 L126 108 L160 134 L40 134 L74 108 L50 108 L82 70 L64 70 Z" fill="#1F8A4C"/>
+      <path d="M100 18 L136 70 L118 70 L150 108 L126 108 L160 134 L100 134 Z" fill="#17703D"/>
+      <path d="M72 76 Q100 88 128 74 M62 112 Q100 126 140 110" stroke="#FFE27A" stroke-width="2.5" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/>
+      ${bolas.map(([x, y, c], i) => `<circle class="bola" cx="${x}" cy="${y}" r="5" fill="${c}" style="--d:${(i % 4) * .35}s"/>`).join('')}
+      <path class="punta" d="M100 4 L104 14 L115 15 L107 22 L109 33 L100 27 L91 33 L93 22 L85 15 L96 14 Z" fill="#FFD34D" stroke="#F0A800" stroke-width="1.5" stroke-linejoin="round"/>
+      <g><rect x="40" y="128" width="26" height="20" rx="3" fill="#E53935"/><rect x="51" y="128" width="4" height="20" fill="#FFD34D"/><rect x="40" y="135" width="26" height="4" fill="#FFD34D"/></g>
+      <g><rect x="132" y="124" width="30" height="24" rx="3" fill="#4DB8FF"/><rect x="145" y="124" width="4" height="24" fill="#fff"/><rect x="132" y="133" width="30" height="4" fill="#fff"/><path d="M147 124 c-6 -7 -11 -2 -5 0 M147 124 c6 -7 11 -2 5 0" stroke="#fff" stroke-width="2.5" fill="none"/></g>
+      <g><rect x="112" y="136" width="18" height="12" rx="2" fill="#B48CFF"/><rect x="119" y="136" width="3" height="12" fill="#3DDC84"/></g>
+    </svg>
+    <div class="escena-txt"><b>🎄 ${esc(f.tit)}</b><small>${esc(f.cuenta)}</small></div>
+  </div>`;
+}
+const escenaFiesta = () => FIESTA === 'reyes' ? escenaReyes() : FIESTA === 'navidad' ? escenaNavidad() : '';
+const lucesFiesta = () => FIESTA ? lucesHTML(innerWidth > 900 ? 34 : 18) : '';
+const gorroFiesta = () => FIESTA === 'navidad' ? GORRO_SVG : FIESTA === 'reyes' ? '<span class="corona-logo" aria-hidden="true">👑</span>' : '';
+function capaNieve() {
+  let c = document.querySelector('.nieve-capa');
+  const quiero = FIESTA && opc('nieve') !== false && !QUIETO;
+  if (!quiero) { if (c) c.remove(); return; }
+  if (!c) { c = document.createElement('div'); c.className = 'nieve-capa'; c.innerHTML = copos(innerWidth > 900 ? 40 : 24); document.body.appendChild(c); }
+}
+
+/* ============================ ⚙️ OPCIONES (de cada móvil) ============================ */
+const OPC_DEF = { fondo: 'auto', fiestas: 'auto', nieve: true, animaciones: 'auto', tam: 100, volumen: 90, cristal: 'auto' };
+let OPC = { ...OPC_DEF, ...(leer('opc') || {}) };
+const opc = k => OPC[k] !== undefined ? OPC[k] : OPC_DEF[k];
+const FONDOS = [
+  ['auto', '✨ Automático', 'En fiestas, navideño; si no, el de siempre', 'linear-gradient(135deg,#5CC2FF,#C62828 55%,#2E7D32)'],
+  ['lluvia', '💧 Lluvia', 'El de siempre', 'linear-gradient(135deg,#48B4FF,#FFC428 40%,#A06EFF 70%,#28CD8C)'],
+  ['navidad', '🎄 Navidad', 'Rojo, verde y dorado', 'linear-gradient(135deg,#E53935,#FFC93C 45%,#2E9E5B)'],
+  ['nieve', '❄️ Nieve', 'Blanco y azul hielo', 'linear-gradient(135deg,#FFFFFF,#BFE6FF 50%,#8FB8F0)'],
+  ['reyes', '👑 Noche de Reyes', 'Morado, dorado y estrellas', 'linear-gradient(135deg,#5B3FB0,#FFC93C 50%,#B07AF2)'],
+  ['atardecer', '🌅 Atardecer', 'Naranja, rosa y lila', 'linear-gradient(135deg,#FF9A5A,#FF6FA8 50%,#A57CF0)'],
+  ['oceano', '🌊 Océano', 'Turquesa y azul', 'linear-gradient(135deg,#2AD6C9,#2A86DD 55%,#7FD3FF)'],
+  ['bosque', '🌲 Bosque', 'Verdes', 'linear-gradient(135deg,#7BE0A6,#1E9E5B 50%,#C8F2A0)'],
+  ['caramelo', '🍭 Caramelo', 'Rosa, lila y menta', 'linear-gradient(135deg,#FFB3D9,#C9B2FF 50%,#A8F0D8)'],
+  ['liso', '⬜ Liso', 'Sin manchas de color (gasta menos)', 'linear-gradient(135deg,#F3F7FD,#E6EDF7)'],
+];
+function fondoActivo() { const f = opc('fondo'); return f === 'auto' ? (FIESTA === 'reyes' ? 'reyes' : FIESTA === 'navidad' ? 'navidad' : 'lluvia') : f; }
+function aplicarOpciones() {
+  const raiz = document.documentElement;
+  FIESTA = calcFiesta();
+  raiz.classList.toggle('navidad', FIESTA === 'navidad');
+  raiz.classList.toggle('reyes', FIESTA === 'reyes');
+  raiz.dataset.fondo = fondoActivo();
+  const a = opc('animaciones');
+  QUIETO = a === 'no' ? true : a === 'si' ? false : (QUIETO_SIS || appVal('animaciones') === false);
+  const tam = (Number(appVal('tam')) || 100) * (Number(opc('tam')) || 100) / 100;
+  document.body.style.zoom = Math.abs(tam - 100) > .5 ? String(tam / 100) : '';
+  raiz.classList.toggle('quieto', QUIETO);
+  if (SON.out) SON.out.gain.value = 0.9 * (Number(opc('volumen')) || 0) / 90;
+  capaNieve();
+}
+function guardarOpc(k, v) {
+  OPC[k] = v; guardar('opc', OPC);
+  aplicarOpciones();
+  if (k === 'cristal') { toast('🔄 Cambiando el estilo…'); setTimeout(() => location.reload(), 500); return; }
+  repintarVista();
+}
+function repintarVista() {
+  if (document.body.classList.contains('panel') && S.estado) { const y = scrollY; pintarPanel(false); scrollTo(0, y); }
+  else if (typeof FAM !== 'undefined' && FAM && document.querySelector('.fam-grid')) { const t = new URLSearchParams(location.search).get('t'); if (t) pintarFamilia(t, FAM, null, false); }
+}
+function botonOpciones() { return `<button class="acc opc-bt" onclick="abrirOpciones()" aria-label="Opciones">⚙️</button>`; }
+function abrirOpciones() {
+  sonar('abrir');
+  const sel = (k, ops) => `<div class="opc-seg">${ops.map(([v, t]) => `<button class="${String(opc(k)) === String(v) ? 'on' : ''}" onclick="guardarOpc('${k}', ${typeof v === 'number' ? v : `'${v}'`});abrirOpciones()">${t}</button>`).join('')}</div>`;
+  const sw = (k, on, fn) => `<label class="adm-sw"><input type="checkbox" ${on ? 'checked' : ''} onchange="${fn}"><i></i></label>`;
+  const hoy = fiestaPorFecha();
+  const o = overlay(`<div class="opc">
+    <h3>⚙️ Opciones</h3><p class="opc-sub">Solo cambian en este aparato.</p>
+    <div class="opc-tit">🎨 Fondo</div>
+    <div class="opc-fondos">${FONDOS.map(([k, t, h, g]) => `<button class="${opc('fondo') === k ? 'on' : ''}" onclick="guardarOpc('fondo','${k}');abrirOpciones()" title="${esc(h)}"><i style="background:${g}"></i><span>${t}</span></button>`).join('')}</div>
+    <div class="opc-tit">🔊 Sonido</div>
+    <div class="opc-fila"><div><b>Sonidos de la app</b><small>Los «clics», monedas y avisos</small></div>${sw('sonido', SON.on, 'cambiarSonido();abrirOpciones()')}</div>
+    <div class="opc-fila ${SON.on ? '' : 'apagada'}"><div><b>Volumen</b><small>${opc('volumen')}%</small></div><input class="opc-rango" type="range" min="10" max="100" step="10" value="${opc('volumen')}" ${SON.on ? '' : 'disabled'} oninput="this.closest('.opc-fila').querySelector('small').textContent=this.value+'%';OPC.volumen=+this.value;guardar('opc',OPC);aplicarOpciones()" onchange="sonar('moneda')"></div>
+    <div class="opc-tit">🎄 Navidad y Reyes</div>
+    <p class="opc-sub izq">${hoy === 'reyes' ? 'Ahora es la semana de Reyes 👑' : hoy === 'navidad' ? 'Ahora es Navidad: va solo hasta el 8 de enero 🎄' : 'Se pone solo del 1 de diciembre al 8 de enero, y los Reyes en su semana.'}</p>
+    ${sel('fiestas', [['auto', '✨ Automático'], ['navidad', '🎄 Navidad'], ['reyes', '👑 Reyes'], ['no', '🚫 Nada']]).replace('opc-seg', 'opc-seg dos')}
+    <div class="opc-fila ${FIESTA ? '' : 'apagada'}"><div><b>Nieve que cae</b><small>Copos por toda la pantalla</small></div>${sw('nieve', opc('nieve') !== false, "guardarOpc('nieve',this.checked)")}</div>
+    <div class="opc-tit">✨ Pantalla</div>
+    <div class="opc-fila col"><div><b>Animaciones</b><small>Apágalas si el móvil va lento</small></div>${sel('animaciones', [['auto', 'Automático'], ['si', 'Sí'], ['no', 'No']])}</div>
+    <div class="opc-fila col"><div><b>Estilo cristal</b><small>El efecto de cristal (va mejor en iPhone y Mac)</small></div>${sel('cristal', [['auto', 'Automático'], ['si', 'Sí'], ['no', 'No']])}</div>
+    <div class="opc-fila"><div><b>Tamaño de todo</b><small>${opc('tam')}%</small></div><input class="opc-rango" type="range" min="80" max="130" step="5" value="${opc('tam')}" oninput="this.closest('.opc-fila').querySelector('small').textContent=this.value+'%'" onchange="guardarOpc('tam',+this.value)"></div>
+    <div class="adm-cod-bts"><button class="btn l" onclick="OPC={...OPC_DEF};guardar('opc',OPC);aplicarOpciones();repintarVista();abrirOpciones();toast('↩️ Opciones como al principio')">↩️ Como al principio</button><button class="btn" onclick="cerrarOverlay()">Listo</button></div>
+  </div>`);
+  o.querySelector('.box').classList.add('adm-box', 'opc-box');
+  o.addEventListener('click', e => { if (e.target === o) cerrarOverlay(); });
+}
+
 /* ============================ MODO ADMINISTRADOR ============================ */
 // Se desbloquea con el código de administrador (lo comprueba el servidor; aquí no está escrito):
 //  · escribiéndolo en el buscador de niños, · tocando 5 veces el logo de arriba, · o en Ayuda → Modo administrador.
@@ -3752,6 +4063,7 @@ const APP_DEF = [
   ...Object.keys(TAB_NOMBRES).map(k => ({ k: 'tab_' + k, g: 'f', t: `Pestaña ${TAB_INFO[k][0]} ${TAB_NOMBRES[k]}`, h: 'Si la apagas, no sale en el menú', d: true })),
   { k: 'lluvi', g: 'f', t: 'Botón de Lluvi (la IA)', h: 'El botón redondo de abajo a la derecha', d: true, css: 'lluvi' },
   { k: 'animaciones', g: 'f', t: 'Animaciones', h: 'Apágalas si algún móvil va lento', d: true },
+  { k: 'fiestas', g: 'f', t: 'Navidad y Reyes automáticos', h: 'Del 1 de diciembre al 8 de enero, y los Reyes en su semana', d: true },
   { k: 'lluvia', g: 'f', t: 'Lluvia animada de la cabecera', d: true, css: 'lluvia' },
   { k: 'escaner', g: 'f', t: 'Botón «Escanear tarjeta»', d: true, css: 'escaner' },
   { k: 'buscador', g: 'f', t: 'Buscador de niños', d: true, css: 'buscador' },
@@ -3799,9 +4111,7 @@ function aplicarApp(app) {
     if (x.css) raiz.classList.toggle('app-no-' + x.css, v === false);
     if (x.v) { if (APP_ACT[x.k] && /^#[0-9a-f]{6}$/i.test(APP_ACT[x.k])) raiz.style.setProperty(x.v, APP_ACT[x.k]); else raiz.style.removeProperty(x.v); }
   });
-  const tam = Number(appVal('tam')) || 100;
-  document.body.style.zoom = tam !== 100 ? String(tam / 100) : '';
-  QUIETO = QUIETO_SIS || appVal('animaciones') === false;
+  aplicarOpciones(); // animaciones, tamaño, fondo y fiestas (mezcla lo del admin con las ⚙️ Opciones del móvil)
 }
 function calcTabs() {
   return TABS_TODAS.filter(k => k === 'ninos' || appVal('tab_' + k) !== false).concat(ADM.token ? ['admin'] : []);
