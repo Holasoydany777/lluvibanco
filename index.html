@@ -1014,6 +1014,7 @@
   .ll-msg.yo .ll-burbuja{ background:var(--azul); color:#fff; border-bottom-right-radius:6px; }
   .ll-msg.ella .ll-burbuja{ background:#fff; color:var(--tinta); border-bottom-left-radius:6px; box-shadow:0 2px 10px rgba(30,70,140,.08); }
   .ll-burbuja ul{ margin:4px 0 2px 18px; } .ll-burbuja li{ margin:2px 0; }
+  .ll-rayo{ display:inline-block; margin-left:6px; font-size:11px; opacity:.55; vertical-align:middle; }
   .ll-burbuja.error{ background:var(--rojo-cl) !important; color:#9B1C1C !important; }
   .ll-escribe{ display:flex; gap:5px; padding:14px 16px; }
   .ll-escribe i{ width:8px; height:8px; border-radius:50%; background:var(--cielo); animation:ll-punto 1s ease-in-out infinite; }
@@ -1118,7 +1119,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-cambios';
+const APP_VER = '2026-12-16-rapida';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1141,7 +1142,7 @@ let S = { pin: localStorage.getItem('lluvi_pin') || '', estado: null, tab: 'nino
 /* ============================ API ============================ */
 // carga: texto para la pantalla de carga (acciones grandes: borrar, pagar…). Sin texto, las escrituras
 // enseñan una pastilla pequeña de "Guardando…". Las lecturas no enseñan nada.
-const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi'];
+const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar'];
 async function api(action, data = {}, carga) {
   const fin = SOLO_LEER.includes(action) ? null : carga ? pantallaCarga(carga) : guardando();
   try {
@@ -2855,6 +2856,7 @@ function abrirLluvi() {
   el.className = 'lluvi'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Lluvi, la ayudante');
   document.body.appendChild(el);
   pintarLluvi(true);
+  calentarLluvi();
   if (matchMedia('(min-width: 900px)').matches) setTimeout(() => { const t = document.getElementById('llTexto'); if (t) t.focus(); }, 250);
 }
 function cerrarLluvi() {
@@ -2908,7 +2910,7 @@ function pintarLluvi(primera) {
   } else {
     LL.msgs.forEach((m, i) => {
       if (m.rol === 'user') { cuerpo += `<div class="ll-msg yo"><div class="ll-burbuja">${esc(m.texto)}</div></div>`; return; }
-      cuerpo += `<div class="ll-msg ella"><img class="av" src="${LOGO}" alt=""><div class="ll-burbuja ${m.error ? 'error' : ''}">${lluviFormato(m.texto)}</div></div>`;
+      cuerpo += `<div class="ll-msg ella"><img class="av" src="${LOGO}" alt=""><div class="ll-burbuja ${m.error ? 'error' : ''}">${lluviFormato(m.texto)}${m.rapida ? '<span class="ll-rayo" title="Respuesta al momento, sin IA">⚡</span>' : ''}</div></div>`;
       const ps = m.propuestas || [];
       if (ps.length) {
         cuerpo += `<div class="ll-props">${ps.map((p, j) => p.accion === 'cambio' ? `<div class="ll-prop t-cambio ${p.estado !== 'pendiente' ? esc(p.estado) : ''}">
@@ -2958,6 +2960,8 @@ async function enviarLluvi(texto) {
   if (!texto) return;
   if (t) t.value = '';
   LL.msgs.push({ rol: 'user', texto });
+  const rapida = lluviRapida(texto);
+  if (rapida) { LL.msgs.push({ rol: 'model', texto: rapida, rapida: true }); sonar('ok'); guardarLL(); pintarLluvi(); return; }
   LL.cargando = true; sonar('tecla'); pintarLluvi();
   const abierto = S.abierto && S.estado ? (S.estado.ninos.find(n => n.id === S.abierto) || {}).nombre : '';
   try {
@@ -3129,6 +3133,72 @@ async function cargarDiario() {
   if (S.tab === 'historial' && !S.abierto) { ANIM = false; repintarDiario(); }
 }
 function masDiario() { DIARIO.dias = Math.min(60, DIARIO.dias + 7); sonar('clic'); cargarDiario(); repintarDiario(); }
+
+// ⚡ Respuestas al momento (sin IA) para las preguntas más comunes: saldos, quién tiene más,
+// cuánto vale una multa, un plus o un premio y cómo va el Bote. Si no está clarísimo, contesta Gemini.
+const sinAcentos = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function lluviRapida(texto) {
+  const E = S.estado; if (!E || !E.ninos) return null;
+  const q = sinAcentos(texto).replace(/[¿?¡!.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/\b(pon|ponle|dale|quitale|apunta|apuntale|multa a|cambia|cambiale|sube|baja|compra|suma|resta|anade|borra|por que|porque|historial|ultim|ayer|hoy)\b/.test(q)) return null;
+  const palabras = q.split(' ');
+  const ninos = E.ninos.filter(n => { const p = sinAcentos(n.nombre).split(' ')[0]; return p.length > 1 && palabras.includes(p); });
+  const lm = v => `**${v} LM**`;
+  // 1) ¿cuánto tiene X?
+  if (ninos.length === 1 && /\b(cuant[oa]s?|saldo|tiene|lleva)\b/.test(q) && !/\b(multas?|plus|pluses|semana|dias|viene)\b/.test(q)) {
+    const n = ninos[0], s = n.semana || {};
+    return `**${n.nombre}** tiene ${lm(n.saldo)} 💧\nEsta semana: +${s.ganado || 0} ganado · ${s.multas ? '−' + s.multas : '0'} en multas · ${s.gastado ? '−' + s.gastado : '0'} gastado.`;
+  }
+  // 2) ¿quién tiene más / menos?
+  if (!ninos.length && /\bquien(es)?\b/.test(q) && /\b(mas|menos)\b/.test(q)) {
+    const menos = /\bmenos\b/.test(q);
+    let campo = 'saldo', que = 'Lluvimonedas', suf = ' LM';
+    if (/\bmultas?\b/.test(q)) { campo = 'multas'; que = 'multas esta semana'; }
+    else if (/\b(plus|pluses|gana|ganado)\b/.test(q)) { campo = 'ganado'; que = 'ganado esta semana'; }
+    else if (!/\b(lm|lluvimonedas|dinero|saldo|tiene|rico|ahorrado)\b/.test(q)) return null;
+    const val = n => campo === 'saldo' ? n.saldo : (n.semana || {})[campo] || 0;
+    const lista = E.ninos.slice().sort((a, b) => menos ? val(a) - val(b) : val(b) - val(a)).slice(0, 3);
+    if (campo === 'multas' && !menos && !val(lista[0])) return 'Esta semana **nadie** tiene multas 🎉';
+    return `${menos ? 'Con menos' : 'Con más'} ${que} ${menos ? '👇' : '🏆'}\n` + lista.map((n, i) => `- ${['🥇', '🥈', '🥉'][i]} **${n.nombre}**: ${campo === 'multas' ? '−' : ''}${val(n)}${campo === 'multas' ? ' LM' : suf}`).join('\n');
+  }
+  // 3) el Bote
+  if (/\bbote\b/.test(q) && /\b(cuant[oa]|como va|hay|lleva|tiene|falta)\b/.test(q) && !/\b(llena|meter|mete|funciona)\b/.test(q)) {
+    const metas = [200, 300, 400, E.metaBote || 400].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
+    const sig = metas.find(m => m > E.bote);
+    return `En el Bote Común hay ${lm(E.bote)} 🏆` + (sig ? `\nFaltan **${sig - E.bote} LM** para la meta de ${sig}.` : '\n¡Ya habéis llegado a la meta final! 🎉');
+  }
+  // 4) ¿cuánto vale / qué es tal multa, plus o premio?
+  if (!ninos.length && /\b(cuanto|vale|cuesta|quita|da|dan|precio|que multa|que plus|que premio|es multa|es una multa)\b/.test(q)) {
+    const vacias = new Set(['cuanto', 'cuanta', 'vale', 'cuesta', 'quita', 'quitan', 'precio', 'multa', 'multas', 'plus', 'premio', 'premios', 'tienda', 'que', 'una', 'uno', 'del', 'los', 'las', 'por', 'para', 'con', 'esta', 'este', 'lluvimonedas', 'cosa', 'nivel', 'tipo', 'como', 'cual', 'tiene', 'dentro', 'centro']);
+    const raiz = w => w.slice(0, 5);
+    const claves = palabras.filter(w => w.length >= 4 && !vacias.has(w)).map(raiz);
+    if (!claves.length) return null;
+    // si dice "plus", "multa" o "premio", solo se busca en ese tipo
+    const tipoDicho = /\b(plus|pluses)\b/.test(q) ? ['plus'] : /\b(multa|multas)\b/.test(q) ? ['multa'] : /\b(premio|premios|tienda|cuesta|comprar)\b/.test(q) ? ['tienda', 'salida'] : null;
+    const notas = E.catalogo.filter(c => !tipoDicho || tipoDicho.includes(c.tipo)).map(c => {
+      const ws = sinAcentos(c.concepto).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(w => w.length >= 4).map(raiz);
+      return { c, p: claves.filter(k => ws.includes(k)).length };
+    }).filter(x => x.p > 0).sort((a, b) => b.p - a.p);
+    if (!notas.length || (notas[1] && notas[1].p === notas[0].p)) return null; // no está claro: mejor que conteste Gemini
+    const c = notas[0].c;
+    if (c.tipo === 'multa') {
+      if (/^incidencia/i.test(c.concepto)) return `🚨 La **incidencia** deja al niño **sin sueldo toda la semana** (hasta el lunes).`;
+      const vals = [...new Set(E.catalogo.filter(x => x.tipo === 'multa' && x.importe < 0).map(x => x.importe))].sort((a, b) => b - a);
+      const nivel = ['🟡 leve', '🟠 grave', '🔴 muy grave'][Math.min(2, vals.indexOf(c.importe))] || 'multa';
+      return `${c.emoji} **${c.concepto}** es una multa ${nivel}: **−${Math.abs(c.importe)} LM**.`;
+    }
+    if (c.tipo === 'plus') return `${c.emoji} **${c.concepto}** da **+${c.importe} LM** ⭐`;
+    const p = -c.importe;
+    return `${c.emoji} **${c.concepto}** cuesta **${p} LM** 🛍️` + (E.horario === 'curso' || !E.horario ? `\nCon descuento: ${Math.max(1, Math.round(p * 3 / 5))} LM si viene 3 días · ${Math.max(1, Math.round(p * 2 / 5))} LM si viene 2.` : '');
+  }
+  return null;
+}
+let lluviCaliente = 0;
+function calentarLluvi() {
+  if (DEMO || !S.estado || S.estado.lluvi === false || Date.now() - lluviCaliente < 240000) return;
+  lluviCaliente = Date.now();
+  api('lluviCalentar').catch(() => {});
+}
 </script>
 </body>
 </html>

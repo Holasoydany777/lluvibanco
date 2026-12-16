@@ -208,6 +208,7 @@ function manejar_(d) {
     case 'lluvi':      return lluvi_(d);
     case 'cambio':     return conLock_(() => { const hecho = aplicarCambio_(d.cambio); invalidar_(); return { hecho: hecho, estado: estado_() }; });
     case 'lluviClave': return lluviClave_(d.clave);
+    case 'lluviCalentar': lluviSistema_(''); lluviKey_(); return { listo: true };
   }
   throw new Error('Acción desconocida');
 }
@@ -1325,6 +1326,18 @@ function lluvi_(d) {
       if (f.id) fr.id = f.id;
       return { functionResponse: fr };
     });
+    // ⚡ Si solo ha preparado apuntes o cambios, no hace falta volver a preguntar a Gemini:
+    // la respuesta se escribe aquí y así se ahorra una llamada entera.
+    if (llamadas.every(p => p.functionCall.name !== 'ver_historial')) {
+      const errores = respuestas.map(x => x.functionResponse.response.error).filter(Boolean);
+      const avisos = respuestas.map(x => x.functionResponse.response.aviso).filter(Boolean);
+      const lineas = [];
+      if (propuestas.length) lineas.push(dicho || (propuestas.length === 1 ? 'Te lo dejo preparado 👇 Dale al botón verde para confirmarlo.' : 'Te dejo ' + propuestas.length + ' cosas preparadas 👇 Confírmalas con el botón verde.'));
+      avisos.forEach(x => lineas.push('⚠️ ' + x));
+      if (errores.length) lineas.push((propuestas.length ? 'Pero ' : '') + (errores.length === 1 ? 'no he podido: ' + errores[0] : 'no he podido con esto:\n- ' + errores.join('\n- ')));
+      texto = lineas.join('\n');
+      break;
+    }
     contenidos.push({ role: 'user', parts: respuestas });
     if (dicho) texto = dicho;
   }
