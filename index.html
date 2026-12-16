@@ -1104,6 +1104,41 @@
   .dia-esqueleto div{ height:38px; border-radius:12px; background:linear-gradient(90deg,#EEF2F8 25%,#F7F9FD 50%,#EEF2F8 75%); background-size:200% 100%; animation:dia-brillo 1.2s linear infinite; }
   @keyframes dia-brillo{ to{ background-position:-200% 0; } }
   .nav button{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* ============================ FOTOS ============================ */
+  .av.foto{ background:#E7EEF9 !important; overflow:hidden; padding:0; }
+  .av.foto img{ width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+  .ficha-av{ position:relative; width:58px; height:58px; flex:none; border-radius:50%; padding:0; background:rgba(255,255,255,.25); box-shadow:0 0 0 3px rgba(255,255,255,.7); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:24px; color:#fff; }
+  .ficha-av img{ width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .ficha-av .cam{ position:absolute; right:-4px; bottom:-4px; width:24px; height:24px; border-radius:50%; background:#fff; font-size:13px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  .ficha-av:active{ transform:scale(.94); }
+  @media (min-width: 900px){ .ficha-av{ width:70px; height:70px; font-size:28px; } }
+  .overlay .box.foto, html.apple .overlay .box.foto{ max-width:400px; padding:20px 16px; max-height:calc(100vh - 32px); overflow-y:auto; background:#fff !important; -webkit-backdrop-filter:none; backdrop-filter:none; }
+  @media (max-height: 760px){ .foto-prev canvas{ width:118px; height:118px; } .av-grid button{ font-size:19px; padding:3px 0; } }
+  .foto-box h3{ margin:0 0 12px; }
+  .foto-tabs{ display:flex; background:#EEF2F8; border-radius:14px; padding:4px; gap:4px; margin-bottom:14px; }
+  .foto-tabs button{ flex:1; padding:9px; border-radius:11px; font-weight:700; font-size:14px; color:var(--gris); background:none; }
+  .foto-tabs button.on{ background:#fff; color:var(--azul-osc); box-shadow:0 2px 8px rgba(30,70,140,.12); }
+  .foto-prev{ display:flex; justify-content:center; margin-bottom:12px; }
+  .foto-prev canvas{ width:150px; height:150px; border-radius:50%; box-shadow:0 6px 20px rgba(30,70,140,.22), 0 0 0 4px #fff; touch-action:none; cursor:grab; background:#EEF3FB; }
+  .av-tit{ text-align:left; font-size:12.5px; font-weight:800; color:var(--gris); margin:8px 2px 6px; text-transform:uppercase; letter-spacing:.04em; }
+  .av-grid{ display:grid; grid-template-columns:repeat(8, 1fr); gap:4px; }
+  .av-grid.cosas{ grid-template-columns:repeat(6, 1fr); }
+  .av-grid button{ font-size:22px; padding:5px 0; border-radius:10px; background:#F4F7FC; border:2px solid transparent; line-height:1.2; }
+  .av-grid button.on{ border-color:var(--azul); background:#E4F0FF; }
+  .av-fondos{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; }
+  .av-fondos button{ width:30px; height:30px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px #E1E8F4; }
+  .av-fondos button.on{ box-shadow:0 0 0 3px var(--azul); }
+  .btn.azar{ width:100%; margin-top:12px; background:#F1ECFF; color:#5A36C9; }
+  .foto-zoom{ display:flex; align-items:center; gap:10px; margin-top:12px; font-size:18px; }
+  .foto-zoom input{ flex:1; }
+  .foto-nota{ font-size:12.5px; color:var(--gris); margin-top:8px; }
+  .foto-acc{ display:flex; gap:8px; margin-top:16px; }
+  .foto-acc .btn{ flex:1; padding-left:8px; padding-right:8px; }
+  .foto-acc .btn:disabled{ opacity:.5; }
+  .btn.ghost{ background:#EEF2F8; color:var(--tinta); }
+  .btn.r.ghost{ background:var(--rojo-cl); color:var(--rojo); }
+  .fam-foto{ width:84px; height:84px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 4px rgba(255,255,255,.85), 0 8px 22px rgba(0,0,0,.2); margin:0 auto 8px; display:block; }
 </style>
 </head>
 <body>
@@ -1119,7 +1154,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-rapida2';
+const APP_VER = '2026-12-16-fotos';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1446,7 +1481,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
   <div class="hero">${lluvia(16)}${gotasSvg}
     <div class="hero-top"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco</small>${esc(d.centro || 'Centro Lluvia')}</div>
       <span style="margin-left:auto"></span>${botonSonido()}${esEdu ? `<button class="acc" onclick="location.href='?edu=1&t=${esc(token)}'">✏️ Apuntar</button>` : ''}</div>
-    <div class="saludo ${A}" style="--i:1"><div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
+    <div class="saludo ${A}" style="--i:1">${d.foto ? `<img class="fam-foto" src="${d.foto}" alt="">` : ''}<div class="hola">La cuenta de</div><div class="nom">${esc(d.nombre)}</div></div>
   </div>
   <div class="wrap fam-grid"><div class="fam-izq">
     <div class="moneda ${anim ? 'entra' : ''}" id="moneda" onclick="tocarMoneda()"><img src="${LOGO}" alt="Lluvimoneda"></div>
@@ -1541,10 +1576,10 @@ async function entrar(pin) {
   try { await api('login'); localStorage.setItem('lluvi_pin', pin); sonar('ok'); transicion(() => arrancarPanel()); }
   catch (e) { S.pin = ''; sonar('error'); vistaLogin(e.message); }
 }
-function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; LL.msgs = []; guardarLL(); cerrarLluvi(); sonar('cerrar'); transicion(() => vistaLogin()); }
+function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; FOTOS = {}; guardar('fotos', {}); LL.msgs = []; guardarLL(); cerrarLluvi(); sonar('cerrar'); transicion(() => vistaLogin()); }
 
 /* ============================ PANEL ============================ */
-function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); } }
+function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); setTimeout(sincronizarFotos, 0); } }
 function aplicar(r, mio) {
   if (mio !== undefined && mio !== seq) return; // llegó una respuesta más nueva
   if (r.estado) setEstado(r.estado);
@@ -1744,7 +1779,7 @@ function montarDeslizar() {
   }, { passive: true });
 }
 
-function avatar(n, i) { return `<div class="av" style="background:${COLORES[i % COLORES.length]}">${esc(n.nombre.trim().charAt(0).toUpperCase() || '?')}</div>`; }
+function avatar(n, i) { const f = fotoDe(n); return f ? `<div class="av foto"><img src="${f}" alt=""></div>` : `<div class="av" style="background:${COLORES[i % COLORES.length]}">${esc(n.nombre.trim().charAt(0).toUpperCase() || '?')}</div>`; }
 
 let SALDOS_PREV = {};
 function tabNinos() {
@@ -2116,6 +2151,7 @@ const AYUDA = [
     { ic: '🧹', t: 'Empezar de cero',
       m: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén el dedo</b> sobre el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>, y todo queda guardado en la pestaña <b>🗑️ Papelera</b>.',
       p: 'En <b>✏️ Más</b>, abajo del todo: <b>mantén pulsado el clic</b> sobre el botón rojo hasta que se llene y confirma. Se borra todo lo del niño y su saldo queda a 0. Si te equivocas, sale <b>↩️ Recuperar</b>, y todo queda guardado en la pestaña <b>🗑️ Papelera</b>.', demo: 'mantener' },
+    { ic: '📷', t: 'Foto o avatar', d: 'En la ficha, pulsa el círculo de la izquierda (el del 📷). Puedes <b>crear un avatar</b> (personaje, color y complemento, o 🎲 al azar) o <b>poner una foto</b> desde la cámara o la galería. Si es una foto real, pide permiso a la familia antes.' },
     { ic: '🏷️', t: 'Cambiar nombre', d: 'En la ficha, debajo del nombre, pulsa <b>✏️ Cambiar nombre</b>, escríbelo y pulsa ✓. Solo el nombre, sin apellidos.' },
     { ic: '⬇️', t: 'Cerrar la ficha',
       m: 'Pulsa la ✕ de arriba o desliza la cabecera azul hacia abajo.', dm: 'close',
@@ -2386,6 +2422,7 @@ function pintarNino(anim = false, soloCuerpo = false) {
     return;
   }
   sh.innerHTML = `${bannerDemo()}<div class="sheet-head"><div class="fila"><button class="x" onclick="cerrarNino()">✕</button>
+      <button class="ficha-av" onclick="abrirFoto('${n.id}')" aria-label="Foto de perfil" title="Foto de perfil">${fotoDe(n) ? `<img src="${fotoDe(n)}" alt="">` : esc(n.nombre.trim().charAt(0).toUpperCase() || '?')}<span class="cam">📷</span></button>
       <div class="nm-box" id="nmBox"><div class="nm">${esc(n.nombre)}</div><div class="nm-botones"><button class="cambiar-nombre" onclick="editarNombre()">✏️ Cambiar nombre</button>${botonDias(n, true)}</div></div><div class="sd"><b class="${cambioSaldo}" id="saldoNino">${n.saldo}</b><small>LM</small></div></div></div>
     <div class="wrap">
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
@@ -2654,11 +2691,13 @@ function demoApi(action, d) {
   function demoBase(action, d) {
   switch (action) {
     case 'familia': { const n = DB.ninos.find(x => x.token === d.t); if (!n) throw new Error('Tarjeta no reconocida');
-      return { centro: 'Centro Lluvia', nombre: n.nombre, saldo: saldo(n.id), semana: semana(n.id), movimientos: propios(n.id).slice(0, 40), bote: bote(), metaBote: 400 }; }
+      return { centro: 'Centro Lluvia', nombre: n.nombre, foto: (DB.fotos || {})[n.id] || '', saldo: saldo(n.id), semana: semana(n.id), movimientos: propios(n.id).slice(0, 40), bote: bote(), metaBote: 400 }; }
     case 'login': return { centro: 'Centro Lluvia' };
     case 'estado': { const vac = (DB.horario || 'curso') !== 'curso'; return { centro: 'Centro Lluvia', sueldoDiario: 20, icl: 5, horario: DB.horario || 'curso', bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
-      ninos: DB.ninos.map(n => ({ ...n, diasSemCurso: n.diasSem ?? 'LMXJV'.slice(0, n.dias ?? 5), dias: vac ? 5 : (n.dias ?? 5), diasSem: vac ? 'LMXJV' : n.diasSem, cobradoSemana: DB.movs.filter(m => m.id === n.id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0), pagadoSemana: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes), saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) }; }
+      ninos: DB.ninos.map(n => ({ ...n, diasSemCurso: n.diasSem ?? 'LMXJV'.slice(0, n.dias ?? 5), dias: vac ? 5 : (n.dias ?? 5), diasSem: vac ? 'LMXJV' : n.diasSem, cobradoSemana: DB.movs.filter(m => m.id === n.id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0), pagadoSemana: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes), saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy), fotoV: DB.fotos && DB.fotos[n.id] ? DB.fotos[n.id].length + '-' + DB.fotos[n.id].slice(-12) : '' })) }; }
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
+    case 'fotos': return { fotos: { ...(DB.fotos || {}) } };
+    case 'foto': { DB.fotos = DB.fotos || {}; if (d.foto) DB.fotos[d.id] = d.foto; else delete DB.fotos[d.id]; return { estado: demoApi('estado', {}), fotos: { ...DB.fotos } }; }
     case 'diario': { const dias = Math.max(1, Math.min(60, d.dias || 7)); const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - (dias - 1));
       const nom = id => id === 'BOTE' ? 'Bote Común' : (DB.ninos.find(n => n.id === id) || {}).nombre || '?';
       return { diario: DB.movs.filter(m => new Date(m.fecha) >= desde).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).map(m => ({ f: m.fecha, id: m.id, n: nom(m.id), t: m.tipo, c: m.concepto, e: m.emoji, i: m.importe })), dias, hayMas: DB.movs.some(m => new Date(m.fecha) < desde) }; }
@@ -3250,6 +3289,143 @@ function lluviRapidaApunte(texto) {
   }
   const que = item ? `${item.emoji} ${item.concepto}` : `${libre.emoji} ${libre.concepto}`;
   return { texto: props.length === 1 ? `Te lo dejo preparado 👇 (${que})` : `Te dejo ${props.length} apuntes preparados 👇 (${que})`, propuestas: props };
+}
+
+/* ===================== FOTOS DE PERFIL Y AVATARES ===================== */
+// Las fotos se guardan en el móvil (localStorage) y solo se vuelven a pedir si cambian.
+let FOTOS = leer('fotos') || {};
+let pidiendoFotos = false;
+const fotoDe = n => n && n.fotoV && FOTOS[n.id] && FOTOS[n.id].v === n.fotoV ? FOTOS[n.id].src : '';
+async function sincronizarFotos() {
+  const E = S.estado; if (!E || !E.ninos || !S.pin || pidiendoFotos) return;
+  let falta = false, cambio = false;
+  const ids = new Set(E.ninos.map(n => n.id));
+  E.ninos.forEach(n => { if (n.fotoV && (!FOTOS[n.id] || FOTOS[n.id].v !== n.fotoV)) falta = true; if (!n.fotoV && FOTOS[n.id]) { delete FOTOS[n.id]; cambio = true; } });
+  Object.keys(FOTOS).forEach(id => { if (!ids.has(id)) { delete FOTOS[id]; cambio = true; } });
+  if (cambio) guardar('fotos', FOTOS);
+  if (!falta) { if (cambio) repintarFotos(); return; }
+  pidiendoFotos = true;
+  try { ponerFotos((await api('fotos')).fotos); repintarFotos(); } catch (e) {}
+  pidiendoFotos = false;
+}
+function ponerFotos(fotos) {
+  const E = S.estado; if (!E) return;
+  FOTOS = {};
+  E.ninos.forEach(n => { if (fotos && fotos[n.id] && n.fotoV) FOTOS[n.id] = { v: n.fotoV, src: fotos[n.id] }; });
+  guardar('fotos', FOTOS);
+}
+function repintarFotos() {
+  if (document.querySelector('.overlay .foto-box')) return;
+  if (S.abierto) pintarNino(); else if (document.body.classList.contains('panel')) pintarPanel(false);
+}
+
+const AV_CARAS = ['🦊', '🐼', '🦁', '🐸', '🦄', '🐙', '🐶', '🐱', '🐯', '🐨', '🐵', '🦖', '🐧', '🐰', '🐻', '🦉', '🐢', '🐝', '🦋', '🐬', '🦕', '🐮', '🐷', '🐲', '👽', '🤖', '👻', '🧙', '🦸', '🧜', '⚽', '🌈'];
+const AV_FONDOS = [['#5CC2FF', '#1E63C9'], ['#7BE0A6', '#159A63'], ['#FFD66B', '#FF8A3D'], ['#FF9EC4', '#E5562B'], ['#C9B2FF', '#6A43D6'], ['#7FE7E0', '#2AA7C9'], ['#FFE680', '#D18A0B'], ['#FFB3B3', '#C2417F'], ['#B5F2FF', '#4F86E0'], ['#E7E9EE', '#8A93A6']];
+const AV_COSAS = ['', '👑', '🎩', '🧢', '🕶️', '🎀', '⭐', '🎧', '🌸', '⚡', '💧', '🎓'];
+let FE = null; // estado del editor de foto
+
+function abrirFoto(id) {
+  const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
+  const r = Math.random, al = a => a[Math.floor(r() * a.length)];
+  FE = { id, nombre: n.nombre, modo: 'avatar', img: null, zoom: 1, dx: 0, dy: 0, cara: al(AV_CARAS), fondo: Math.floor(r() * AV_FONDOS.length), cosa: '', tenia: !!fotoDe(n) };
+  sonar('abrir');
+  const o = overlay(`<div class="foto-box">
+    <h3>📷 Foto de ${esc(n.nombre)}</h3>
+    <div class="foto-tabs"><button data-m="avatar" onclick="modoFoto('avatar')">✨ Avatar</button><button data-m="foto" onclick="modoFoto('foto')">📷 Foto</button></div>
+    <div class="foto-prev"><canvas id="fotoCanvas" width="192" height="192" aria-label="Vista previa"></canvas></div>
+    <div id="fotoControles"></div>
+    <div class="foto-acc">${FE.tenia ? '<button class="btn r ghost" onclick="guardarFoto(true)">🗑️ Quitar</button>' : ''}<button class="btn ghost" onclick="cerrarOverlay()">Cancelar</button><button class="btn g" id="fotoGuardar" onclick="guardarFoto()">Guardar</button></div>
+    <input type="file" id="fotoArchivo" accept="image/*" hidden onchange="cargarFotoArchivo(this.files[0])">
+  </div>`);
+  o.querySelector('.box').classList.add('foto');
+  o.addEventListener('click', e => { if (e.target === o) cerrarOverlay(); });
+  modoFoto('avatar');
+}
+function modoFoto(m) {
+  FE.modo = m;
+  document.querySelectorAll('.foto-tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  const c = document.getElementById('fotoControles');
+  if (m === 'avatar') {
+    c.innerHTML = `<div class="av-tit">Personaje</div><div class="av-grid">${AV_CARAS.map(x => `<button class="${FE.cara === x ? 'on' : ''}" onclick="FE.cara='${x}';marcarAv(this);dibujarFoto()">${x}</button>`).join('')}</div>
+      <div class="av-tit">Color</div><div class="av-fondos">${AV_FONDOS.map((f, i) => `<button class="${FE.fondo === i ? 'on' : ''}" style="background:linear-gradient(135deg,${f[0]},${f[1]})" aria-label="Color ${i + 1}" onclick="FE.fondo=${i};marcarAv(this);dibujarFoto()"></button>`).join('')}</div>
+      <div class="av-tit">Complemento</div><div class="av-grid cosas">${AV_COSAS.map(x => `<button class="${FE.cosa === x ? 'on' : ''}" onclick="FE.cosa='${x}';marcarAv(this);dibujarFoto()">${x || '🚫'}</button>`).join('')}</div>
+      <button class="btn azar" onclick="avatarAzar()">🎲 Al azar</button>`;
+  } else {
+    c.innerHTML = `<button class="btn" style="width:100%" onclick="document.getElementById('fotoArchivo').click()">${FE.img ? '🔄 Elegir otra' : '📷 Hacer foto o elegir de la galería'}</button>
+      ${FE.img ? `<label class="foto-zoom">🔍<input type="range" min="1" max="3" step="0.01" value="${FE.zoom}" oninput="FE.zoom=+this.value;dibujarFoto()"></label><p class="foto-nota">Arrastra la foto para colocarla.</p>` : '<p class="foto-nota">Pide permiso a la familia antes de poner una foto real del niño.</p>'}`;
+  }
+  dibujarFoto();
+  montarArrastreFoto();
+}
+function marcarAv(b) { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sonar('clic'); }
+function avatarAzar() {
+  const al = a => a[Math.floor(Math.random() * a.length)];
+  FE.cara = al(AV_CARAS); FE.fondo = Math.floor(Math.random() * AV_FONDOS.length); FE.cosa = Math.random() < .6 ? al(AV_COSAS.slice(1)) : '';
+  sonar('chispa'); modoFoto('avatar');
+}
+function dibujarFoto() {
+  const cv = document.getElementById('fotoCanvas'); if (!cv || !FE) return;
+  const x = cv.getContext('2d'), W = cv.width;
+  x.clearRect(0, 0, W, W);
+  if (FE.modo === 'avatar') {
+    const f = AV_FONDOS[FE.fondo], g = x.createLinearGradient(0, 0, W, W);
+    g.addColorStop(0, f[0]); g.addColorStop(1, f[1]);
+    x.fillStyle = g; x.fillRect(0, 0, W, W);
+    // brillo
+    const b = x.createRadialGradient(W * .3, W * .25, 4, W * .3, W * .25, W * .7); b.addColorStop(0, 'rgba(255,255,255,.45)'); b.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = b; x.fillRect(0, 0, W, W);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `${Math.round(W * .58)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    x.fillText(FE.cara, W / 2, W * .56);
+    if (FE.cosa) { x.font = `${Math.round(W * .3)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.fillText(FE.cosa, W * .74, W * .24); }
+  } else if (FE.img) {
+    const im = FE.img, base = Math.max(W / im.width, W / im.height) * FE.zoom;
+    const w = im.width * base, h = im.height * base;
+    const maxX = (w - W) / 2, maxY = (h - W) / 2;
+    FE.dx = Math.max(-maxX, Math.min(maxX, FE.dx)); FE.dy = Math.max(-maxY, Math.min(maxY, FE.dy));
+    x.drawImage(im, (W - w) / 2 + FE.dx, (W - h) / 2 + FE.dy, w, h);
+  } else {
+    x.fillStyle = '#EEF3FB'; x.fillRect(0, 0, W, W);
+    x.fillStyle = '#9AA8BF'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${Math.round(W * .35)}px sans-serif`; x.fillText('📷', W / 2, W / 2);
+  }
+  const g = document.getElementById('fotoGuardar'); if (g) g.disabled = FE.modo === 'foto' && !FE.img;
+}
+function montarArrastreFoto() {
+  const cv = document.getElementById('fotoCanvas'); if (!cv || cv._arr) return; cv._arr = true;
+  let p = null;
+  cv.addEventListener('pointerdown', e => { if (FE.modo !== 'foto' || !FE.img) return; p = { x: e.clientX, y: e.clientY, dx: FE.dx, dy: FE.dy }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!p) return; const k = cv.width / cv.getBoundingClientRect().width; FE.dx = p.dx + (e.clientX - p.x) * k; FE.dy = p.dy + (e.clientY - p.y) * k; dibujarFoto(); });
+  const fin = () => { p = null; }; cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+}
+function cargarFotoArchivo(f) {
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { sonar('error'); return toast('Eso no es una imagen', 'r'); }
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { FE.img = im; FE.zoom = 1; FE.dx = 0; FE.dy = 0; sonar('ok'); modoFoto('foto'); };
+  im.onerror = () => { sonar('error'); toast('No he podido abrir esa imagen', 'r'); };
+  im.src = url;
+}
+async function guardarFoto(quitar) {
+  if (!FE) return;
+  let foto = '';
+  if (!quitar) {
+    const cv = document.getElementById('fotoCanvas'); if (!cv) return;
+    if (FE.modo === 'foto' && !FE.img) return;
+    // fondo blanco por si la imagen tiene transparencia, y en JPEG para que ocupe poco
+    const c2 = document.createElement('canvas'); c2.width = c2.height = 192;
+    const x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 192, 192); x.drawImage(cv, 0, 0);
+    let q = .85; foto = c2.toDataURL('image/jpeg', q);
+    while (foto.length > 44000 && q > .4) { q -= .1; foto = c2.toDataURL('image/jpeg', q); }
+  } else if (!confirm(`¿Quitar la foto de ${FE.nombre}?`)) return;
+  const id = FE.id;
+  try {
+    const r = await api('foto', { id, foto }, quitar ? '🗑️ Quitando la foto' : '📷 Guardando la foto');
+    cerrarOverlay(); FE = null;
+    if (r.estado) setEstado(r.estado);
+    ponerFotos(r.fotos || {});
+    sonar(quitar ? 'deshacer' : 'fanfarria'); toast(quitar ? 'Foto quitada' : '📷 ¡Foto guardada!', 'g');
+    repintarFotos();
+  } catch (e) { sonar('error'); toast(e.message, 'r'); }
 }
 </script>
 </body>

@@ -192,6 +192,8 @@ function manejar_(d) {
     case 'login':      return { centro: conf_('NOMBRE_CENTRO') };
     case 'estado':     return estado_();
     case 'historial':  return historial_(d.id);
+    case 'fotos':      return fotos_();
+    case 'foto':       return conLock_(() => { guardarFoto_(d.id, d.foto); invalidar_(); return { estado: estado_(), fotos: fotos_().fotos }; });
     case 'diario':     return diario_(d.dias);
     case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
     case 'sueldo':     return conLock_(() => tras_(sueldo_(d.pagos || d.ids || []), null));
@@ -329,7 +331,7 @@ function ninos_() {
       const diasCurso = guardado !== null ? guardado.length : dias;
       // fuera del curso (Navidad, Carnavales, Semana Santa, Verano) todos vienen los 5 días
       const vacaciones = horario_() !== 'curso';
-      return { id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: vacaciones ? 5 : diasCurso, diasSem: vacaciones ? DIAS_SEM : diasSem, diasSemCurso: diasSem };
+      return { id: String(f[0]), nombre: String(f[1]), token: String(f[2]), dias: vacaciones ? 5 : diasCurso, diasSem: vacaciones ? DIAS_SEM : diasSem, diasSemCurso: diasSem, foto: /^data:image\//.test(String(f[6] || '')) ? String(f[6]) : '' };
     });
 }
 
@@ -425,6 +427,7 @@ function familiaDatos_(n) {
   return {
     centro: conf_('NOMBRE_CENTRO'),
     nombre: n.nombre,
+    foto: n.foto || '',
     saldo: saldo_(movs, n.id),
     semana: semana_(movs, n.id),
     movimientos: propios.map(serial_),
@@ -459,6 +462,7 @@ function estadoDatos_() {
       id: n.id, nombre: n.nombre, token: n.token,
       saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
       dias: n.dias, diasSem: n.diasSem, diasSemCurso: n.diasSemCurso, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
+      fotoV: n.foto ? huellaFoto_(n.foto) : '',
     })),
   };
 }
@@ -726,6 +730,31 @@ function catalogo_(d) {
     throw new Error('No encuentro esa salida');
   }
   throw new Error('Operación no válida');
+}
+
+/* ============================ FOTOS DE PERFIL ============================ */
+// Cada niño puede tener una foto o un avatar (columna G de Niños), guardado como imagen pequeña (192×192).
+// El estado solo lleva una "huella" de la foto; las fotos se piden aparte y la app las guarda en el móvil.
+function huellaFoto_(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i += 7) h = (h * 31 + s.charCodeAt(i)) % 1000000007;
+  return s.length.toString(36) + '-' + h.toString(36);
+}
+function fotos_() {
+  const r = {};
+  ninos_().forEach(n => { if (n.foto) r[n.id] = n.foto; });
+  return { fotos: r };
+}
+function guardarFoto_(id, foto) {
+  foto = String(foto || '');
+  if (foto && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(foto)) throw new Error('Esa imagen no vale');
+  if (foto.length > 45000) throw new Error('La imagen es demasiado grande');
+  const sh = hoja_(HOJA_NINOS), filas = sh.getDataRange().getValues();
+  if (String(filas[0][6] || '') === '') sh.getRange(1, 7).setValue('Foto (la pone la app)').setFontWeight('bold').setBackground('#1E63C9').setFontColor('#FFFFFF');
+  for (let i = 1; i < filas.length; i++) {
+    if (String(filas[i][0]) === String(id)) { sh.getRange(i + 1, 7).setValue(foto); return; }
+  }
+  throw new Error('Niño no encontrado');
 }
 
 function guardarNino_(d) {
