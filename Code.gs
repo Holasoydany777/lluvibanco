@@ -730,7 +730,8 @@ function guardarNino_(d) {
 // Lluvi puede LEER los datos, pero NO apunta nada: solo PROPONE apuntes y el profe
 // los confirma con el botón "Apuntar" (que usa las acciones de siempre).
 
-const LLUVI_MODELOS = ['gemini-flash-latest', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+// Primero los "lite": contestan en 1-2 segundos y casi nunca están saturados
+const LLUVI_MODELOS = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -745,7 +746,7 @@ function lluviClave_(clave) {
   const pr = PropertiesService.getScriptProperties();
   pr.setProperty('GEMINI_KEY', clave);
   if (modelo) pr.setProperty('LLUVI_MODELO_AUTO', modelo);
-  CacheService.getScriptCache().remove('lluvi_modelo');
+  CacheService.getScriptCache().remove('lluvi_modelo2');
   invalidar_();
   return { listo: true, modelo: modelo, estado: estado_() };
 }
@@ -767,11 +768,12 @@ function elegirModeloLluvi_(clave) {
 
 // De una lista de nombres de modelo, el mejor para Lluvi: el "gemini-X.Y-flash" estable más nuevo
 function mejorModelo_(nombres) {
-  const raros = /(lite|image|tts|live|audio|embed|vision|robotics|transcribe|translate|thinking|exp|preview|-\d{3}$)/;
-  const flash = nombres.map(n => ({ n: n, m: n.match(/^gemini-(\d+(?:\.\d+)?)-flash/) }))
+  const raros = /(image|tts|live|audio|embed|vision|robotics|transcribe|translate|thinking|exp|preview|-\d{3}$)/;
+  // el "flash-lite" estable más nuevo: rápido y de sobra para Lluvi
+  const flash = nombres.map(n => ({ n: n, m: n.match(/^gemini-(\d+(?:\.\d+)?)-flash-lite$/) }))
     .filter(x => x.m && !raros.test(x.n)).sort((a, b) => Number(b.m[1]) - Number(a.m[1]));
   if (flash.length) return flash[0].n;
-  if (nombres.indexOf('gemini-flash-latest') >= 0) return 'gemini-flash-latest';
+  if (nombres.indexOf('gemini-flash-lite-latest') >= 0) return 'gemini-flash-lite-latest';
   const cualquiera = nombres.find(n => /flash/.test(n) && !/(image|tts|live|audio|embed)/.test(n));
   return cualquiera || '';
 }
@@ -815,9 +817,13 @@ function llamarGemini_(cuerpo, clave) {
   if (!clave) throw new Error('Lluvi todavía no tiene su clave de Gemini');
   const cache = CacheService.getScriptCache();
   const propio = String(conf_('LLUVI_MODELO') || '').trim();
-  const bueno = cache.get('lluvi_modelo');
+  const bueno = cache.get('lluvi_modelo2');
   const auto = PropertiesService.getScriptProperties().getProperty('LLUVI_MODELO_AUTO') || '';
-  const lista = [propio, bueno, auto].concat(LLUVI_MODELOS).filter((m, i, a) => m && a.indexOf(m) === i);
+  // los modelos que han dicho "estoy saturado" hace poco se saltan durante 5 minutos
+  const ocupados = cache.getAll(LLUVI_MODELOS.concat([propio, bueno, auto]).filter(Boolean).map(m => 'lluvi_ocupado_' + m));
+  let lista = [propio, bueno, auto].concat(LLUVI_MODELOS).filter((m, i, a) => m && a.indexOf(m) === i);
+  const libres = lista.filter(m => !ocupados['lluvi_ocupado_' + m]);
+  if (libres.length) lista = libres;
   let ultimo = '', claveMala = false;
   const inicio = Date.now();
   for (let i = 0; i < lista.length; i++) {
@@ -831,7 +837,8 @@ function llamarGemini_(cuerpo, clave) {
     let j = {};
     try { j = JSON.parse(res.getContentText()); } catch (e) {}
     console.log('Lluvi · ' + lista[i] + ': ' + code + ' en ' + (Date.now() - t0) + ' ms' + (code !== 200 && j.error ? ' · ' + String(j.error.message || '').slice(0, 150) : ''));
-    if (code === 200) { cache.put('lluvi_modelo', lista[i], 21600); return j; }
+    if (code === 200) { cache.put('lluvi_modelo2', lista[i], 21600); return j; }
+    if (code === 429 || code === 503 || code >= 500) { cache.put('lluvi_ocupado_' + lista[i], '1', 300); if (bueno === lista[i]) cache.remove('lluvi_modelo2'); }
     const msg = String((j.error && j.error.message) || '');
     ultimo = msg;
     if (code === 429) {
