@@ -1023,6 +1023,7 @@
   .ll-props{ display:flex; flex-direction:column; gap:8px; margin:2px 0 0 38px; max-width:calc(100% - 38px); }
   .ll-prop{ background:#fff; border-radius:16px; padding:10px 12px; display:flex; align-items:center; gap:10px; box-shadow:0 2px 10px rgba(30,70,140,.08); border:2px solid transparent; animation:lluvi-msg .3s ease-out both; }
   .ll-prop .e{ width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; background:var(--cielo-cl); }
+  .ll-prop.t-cambio .e{ background:#EDE7FF; } .ll-prop.t-cambio{ border-color:#E4DBFF; }
   .ll-prop.t-plus .e{ background:var(--verde-cl); } .ll-prop.t-multa .e{ background:var(--rojo-cl); } .ll-prop.t-tienda .e, .ll-prop.t-bote .e{ background:var(--oro-cl); }
   .ll-prop .c{ flex:1; min-width:0; font-size:13px; line-height:1.3; color:var(--gris); }
   .ll-prop .c b{ display:block; font-size:14.5px; color:var(--tinta); }
@@ -1033,6 +1034,7 @@
   .ll-prop .si{ background:var(--verde); color:#fff; font-weight:700; font-size:13px; padding:8px 11px; border-radius:11px; }
   .ll-prop .no{ background:#EEF2F8; color:var(--gris); font-size:13px; width:32px; border-radius:11px; }
   .ll-prop.hecho{ border-color:var(--verde); } .ll-prop.hecho .bts::after{ content:'✓ Apuntado'; color:var(--verde); font-weight:800; font-size:13px; }
+  .ll-prop.t-cambio.hecho .bts::after{ content:'✓ Cambiado'; }
   .ll-prop.quitado{ opacity:.45; } .ll-prop.quitado .bts::after{ content:'Descartado'; color:var(--gris); font-size:12px; }
   .ll-prop.guardando .bts::after{ content:'Guardando…'; color:var(--azul); font-size:12px; font-weight:700; }
   .ll-prop.hecho .bts button, .ll-prop.quitado .bts button, .ll-prop.guardando .bts button{ display:none; }
@@ -1116,7 +1118,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-historial';
+const APP_VER = '2026-12-16-cambios';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -2091,6 +2093,7 @@ const AYUDA = [
   ]},
   { s: '💧 Lluvi, la ayudante', items: [
     { ic: '💧', t: 'Hablar con Lluvi', d: 'Pulsa el botón <b>💧 Lluvi</b> (abajo a la derecha) y pregúntale lo que quieras: dudas de las normas, cómo va un niño, quién lleva más multas o ideas para el grupo.' },
+    { ic: '🛠️', t: 'Cambiar cosas hablando', d: 'Lluvi también puede cambiar el catálogo (precio de un premio, valor de las multas o pluses, añadir o quitar cosas), el horario, los días que viene un niño, su nombre, añadir un niño nuevo, y el sueldo por día, el ICL o la meta del Bote. Te deja una tarjeta y solo se aplica cuando pulsas <b>✅ Cambiar</b>.' },
     { ic: '✅', t: 'Apuntar hablando', d: 'Escríbele por ejemplo «ponle un plus de compañerismo a Hamma». Lluvi te lo deja <b>preparado</b> y solo se guarda cuando pulsas <b>✅ Apuntar</b>. Si no te convence, pulsa ✕.' },
     { ic: '🔑', t: 'La clave de Lluvi', d: 'Lluvi funciona con Gemini, la IA gratis de Google. La primera vez pide una clave de <b>aistudio.google.com/apikey</b>: se pega una vez y sirve para todos los profes.' },
   ]},
@@ -2099,7 +2102,7 @@ const AYUDA = [
       m: 'Toca su nombre en la lista o pulsa <b>Escanear tarjeta</b> y acércala a la parte de atrás del móvil (solo Android con Chrome). En iPhone acerca la tarjeta al móvil, se abre su página y pulsa <b>✏️ Apuntar</b>.', dm: 'scan',
       p: 'Haz clic en su nombre en la lista. Para ir rápido pulsa <b>/</b>, escribe las primeras letras del nombre y pulsa <b>Enter</b>. La ficha se abre a la derecha. Las tarjetas no se pueden leer desde el ordenador.' },
     { ic: '⭐', t: 'Pluses', d: 'Suman Lluvimonedas: limpieza, orden, buenos modales, compañerismo… Un toque y la moneda vuela al saldo. ¡Pruébalo!', demo: 'plus' },
-    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">amarillas −5</span>, <span style="color:#D9661F;font-weight:700">naranjas −10</span> y <span style="color:#C73636;font-weight:700">roja −15</span>. Quedan a criterio del profe presente. La cuenta nunca baja de 0.', demo: 'multa' },
+    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">leves −1</span>, <span style="color:#D9661F;font-weight:700">graves −3</span> y <span style="color:#C73636;font-weight:700">muy graves −5</span>. Quedan a criterio del profe presente. La cuenta nunca baja de 0.', demo: 'multa' },
     { ic: '🚨', t: 'Incidencia', d: 'Está en las multas rojas. El niño se queda <b>sin sueldo toda la semana</b>: se le quita lo que cobró desde el lunes y no cobra más hasta el lunes siguiente. En la pestaña Sueldo sale marcado.' },
     { ic: '✏️', t: 'Multa personalizada', d: 'Al final de las multas: escribe el motivo y cuántas LM quitas, y pulsa <b>Multar</b>.' },
     { ic: '🙏', t: 'Retirar una multa', d: 'En <b>✏️ Más</b> salen sus multas de las últimas 2 semanas. Si ha corregido la actitud, pulsa <b>Retirar</b> y se le devuelve.' },
@@ -2143,7 +2146,7 @@ function demoHTML(k) {
   const pruebalo = '<span class="pruebalo">👆 Pruébalo</span>';
   switch (k) {
     case 'plus':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt plus demo-bt" onclick="demoAccion(this,'plus')"><span class="e">🧽</span><span class="c">Plus de limpieza</span><span class="i">+1</span></button>${pruebalo}</div>`;
-    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>20</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−5</span></button>${pruebalo}</div>`;
+    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>20</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−1</span></button>${pruebalo}</div>`;
     case 'tienda':   return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>40</b><small>LM</small></div><button class="bt tienda demo-bt" onclick="demoAccion(this,'tienda')"><span class="e">🥤</span><span class="c">Vaso extra de refresco</span><span class="i">−15</span></button>${pruebalo}</div>`;
     case 'bote':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="btn o demo-bt" onclick="demoAccion(this,'bote')">🏆 Meter 2 en el Bote</button>${pruebalo}</div>`;
     case 'deshacer': return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>11</b><small>LM</small></div><button class="btn l demo-bt" onclick="demoAccion(this,'deshacer')">↩️ Deshacer el último</button>${pruebalo}</div>`;
@@ -2166,7 +2169,7 @@ function demoAccion(btn, tipo) {
   const v = sd ? +sd.textContent : 0;
   const [sx, sy] = sd ? centro(sd) : [bx, by];
   if (tipo === 'plus') { sonar('vuela'); monedaVuela(bx, by, sx, sy, () => { sonar('moneda'); chispas(sx, sy, 14); pon(v + 1, 'sube'); }); }
-  else if (tipo === 'multa') { sonar('multa'); flotar(-5, bx, by); pon(Math.max(0, v - 5), 'baja'); }
+  else if (tipo === 'multa') { sonar('multa'); flotar(-1, bx, by); pon(Math.max(0, v - 1), 'baja'); }
   else if (tipo === 'tienda') { if (v < 15) { sonar('error'); toast('En la app real no te dejaría: no le llega 😉', 'o'); return; } sonar('compra'); for (let k = 0; k < 5; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 700); pon(v - 15, 'baja'); }
   else if (tipo === 'bote') { if (v < 2) { sonar('error'); return; } sonar('bote'); for (let k = 0; k < 2; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); pon(v - 2, 'baja'); }
   else if (tipo === 'deshacer') { sonar('deshacer'); pon(v > 10 ? v - 1 : 11, v > 10 ? 'baja' : 'sube'); }
@@ -2312,7 +2315,10 @@ function pintarNino(anim = false, soloCuerpo = false) {
     montarCerrarDeslizando(sh);
   } else if (sh.classList.contains('entrando')) sh.style.setProperty('--ya', -Math.round(performance.now() - sh._t0) + 'ms'); // sigue la animación por donde iba
   const cat = E.catalogo;
-  const nivel = c => esIncidencia(c.concepto) ? 'm3' : c.importe >= -5 ? 'm1' : c.importe >= -10 ? 'm2' : 'm3';
+  // niveles de multa según los valores que haya en el catálogo: el más pequeño es leve, el siguiente grave y el resto muy graves
+  const valoresMulta = [...new Set(cat.filter(c => c.tipo === 'multa' && c.importe < 0 && !esIncidencia(c.concepto)).map(c => c.importe))].sort((a, b) => b - a);
+  const nivelN = c => esIncidencia(c.concepto) ? 2 : Math.max(0, Math.min(2, valoresMulta.indexOf(c.importe)));
+  const nivel = c => ['m1', 'm2', 'm3'][nivelN(c)];
   let k = 0;
   const boton = c => {
     const precio = precioNino(c, n), rebaja = precio !== c.importe;
@@ -2332,9 +2338,9 @@ function pintarNino(anim = false, soloCuerpo = false) {
   } else if (S.seg === 'multa') {
     const multas = cat.filter(c => c.tipo === 'multa');
     cuerpo = `<div class="nota-multas">⚖️ Las multas quedan a criterio del profe que esté presente. Si el niño corrige la actitud, puedes retirarla desde <b>✏️ Más</b>.</div>`
-      + grupo('🟡 Multas amarillas', multas.filter(c => !esIncidencia(c.concepto) && c.importe >= -5))
-      + grupo('🟠 Multas naranjas', multas.filter(c => !esIncidencia(c.concepto) && c.importe < -5 && c.importe >= -10))
-      + grupo('🔴 Multa roja', multas.filter(c => esIncidencia(c.concepto) || c.importe < -10))
+      + grupo(`🟡 Multas leves${valoresMulta[0] ? ' (' + sig(valoresMulta[0]) + ')' : ''}`, multas.filter(c => nivelN(c) === 0))
+      + grupo(`🟠 Multas graves${valoresMulta[1] ? ' (' + sig(valoresMulta[1]) + ')' : ''}`, multas.filter(c => nivelN(c) === 1))
+      + grupo(`🔴 Multas muy graves${valoresMulta.length > 2 ? ' (' + valoresMulta.slice(2).map(sig).join(', ') + ')' : ''}`, multas.filter(c => nivelN(c) === 2))
       + formLibre('m', '✏️ Multa personalizada', 'Para cualquier cosa que no esté en la lista. Escribe el motivo y cuánto quitas.', 'Motivo (ej. Tirar la mochila)', 'Multar', 'r', 'personalizado(event,\'multa\')');
   } else if (S.seg === 'tienda') {
     const t = cat.filter(c => c.tipo === 'tienda');
@@ -2606,9 +2612,9 @@ function demoInit() {
   const nombres = ['Lucía','Hugo','Martina','Leo','Sofía','Mateo','Valeria','Daniel','Alma','Pablo','Julia','Álex','Noa','Marco'];
   const cat = [
     ['plus','Plus de limpieza',1,'🧽'],['plus','Plus orden',1,'📦'],['plus','Plus buenos modales',1,'🙋'],['plus','Plus hacer caso a la primera',1,'👂'],['plus','Plus merienda',1,'🍎'],['plus','Plus compañerismo',2,'🤝'],['plus','Plus esfuerzo',3,'💪'],['plus','Plus semana limpia',5,'🌈'],['plus','Insignia conseguida',3,'🏅'],['plus','Reto de la semana',2,'🎯'],['plus','Lluvi-reparación',1,'🔄'],
-    ['multa','Palabrota',-5,'🤬'],['multa','No cumplir una norma',-5,'📏'],['multa','Mal uso del agua',-5,'🚰'],['multa','Correr dentro del centro',-5,'🏃'],['multa','Estar en el centro con juguetes sin permiso',-5,'🧸'],['multa','No lavarse las manos con jabón',-5,'🧼'],['multa','Gritar en la hora de deberes',-5,'📢'],['multa','Jugar con la comida o tirarla',-5,'🍞'],
-    ['multa','No traer agenda o deberes',-10,'🎒'],['multa','Coger cosas de otro sin permiso',-10,'👜'],['multa','Insultar a un compañero',-10,'🗯️'],['multa','Burlarse de un compañero',-10,'🤭'],['multa','Mal uso del baño',-10,'🚽'],['multa','Faltar al respeto a un educador',-10,'🙅'],['multa','No hacer la tarea',-10,'📝'],['multa','Salir de la sala sin permiso',-10,'🚪'],['multa','Romper material',-10,'🔨'],
-    ['multa','Empujar o pegar a un compañero',-15,'✋'],['multa','Tirar cosas a alguien',-15,'🥏'],['multa','Incidencia: toda la semana sin sueldo',0,'🚨'],
+    ['multa','Palabrota',-1,'🤬'],['multa','No cumplir una norma',-1,'📏'],['multa','Mal uso del agua',-1,'🚰'],['multa','Correr dentro del centro',-1,'🏃'],['multa','Estar en el centro con juguetes sin permiso',-1,'🧸'],['multa','No lavarse las manos con jabón',-1,'🧼'],['multa','Gritar en la hora de deberes',-1,'📢'],['multa','Jugar con la comida o tirarla',-1,'🍞'],
+    ['multa','No traer agenda o deberes',-3,'🎒'],['multa','Coger cosas de otro sin permiso',-3,'👜'],['multa','Insultar a un compañero',-3,'🗯️'],['multa','Burlarse de un compañero',-3,'🤭'],['multa','Mal uso del baño',-3,'🚽'],['multa','Faltar al respeto a un educador',-3,'🙅'],['multa','No hacer la tarea',-3,'📝'],['multa','Salir de la sala sin permiso',-3,'🚪'],['multa','Romper material',-3,'🔨'],
+    ['multa','Empujar o pegar a un compañero',-5,'✋'],['multa','Tirar cosas a alguien',-5,'🥏'],['multa','Incidencia: toda la semana sin sueldo',0,'🚨'],
     ['tienda','Chuche sorpresa',-15,'🍬'],['tienda','Vaso extra de refresco',-15,'🥤'],['tienda','Dado de la suerte',-15,'🍀'],['tienda','Pegatina brillante',-15,'⭐'],['tienda','Dibujo para colorear',-15,'🖍️'],['tienda','Elegir juego de mesa',-15,'🎲'],['tienda','Carta del comodín',-15,'🃏'],
     ['tienda','Traer un juguete un viernes',-30,'🧸'],['tienda','El próximo sorteo del mando te toca a ti',-30,'🎮'],['tienda','Ir delante en el coche',-30,'🚗'],['tienda','Nota para casa',-30,'✉️'],['tienda','Escribir en la pizarra',-30,'🖊️'],['tienda','10 minutos extra de juego',-30,'⏱️'],['tienda','Juego especial del armario',-30,'🧩'],['tienda','Deberes con un amigo',-30,'👥'],['tienda','Repartir la merienda',-30,'🧃'],
     ['tienda','Cofre misterioso',-35,'🎁'],['salida','Excursión a la playa',-60,'🚌']
@@ -2669,6 +2675,12 @@ function demoApi(action, d) {
     case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } else if (d.cantidad < 0 && bote() + d.cantidad < 0) throw new Error(bote() > 0 ? `En el Bote solo hay ${bote()} LM` : 'El Bote está vacío'); DB.bote.push(d.cantidad); return { bote: bote() }; }
     case 'deshacerSueldo': { if (!d.id && DB.iclSem) { DB.bote.push(-DB.iclSem); DB.iclSem = 0; } const quitar = DB.movs.filter(m => m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && new Date(m.fecha) >= lunes && (!d.id || m.id === d.id)); const nombres = [...new Set(quitar.map(m => (DB.ninos.find(n => n.id === m.id) || {}).nombre))]; DB.movs = DB.movs.filter(m => !quitar.includes(m)); return { borrados: quitar.length, ninos: nombres, estado: demoApi('estado', {}) }; }
     case 'horario': { DB.horario = d.horario; return demoApi('estado', {}); }
+    case 'cambio': { const c = d.cambio || {};
+      if (c.que === 'catalogo' && c.op === 'valores') { const m = {}; (c.mapa || []).forEach(x => m[x.de] = x.a); DB.cat.forEach(x => { if ((x.tipo === c.tipo || (c.tipo === 'tienda' && x.tipo === 'salida')) && m[x.importe] !== undefined) x.importe = m[x.importe]; }); }
+      else if (c.que === 'catalogo' && c.op === 'anadir') DB.cat.push({ tipo: c.tipo, concepto: c.concepto, importe: c.importe, emoji: c.emoji });
+      else if (c.que === 'catalogo') { const i = DB.cat.findIndex(x => x.concepto === c.concepto); if (i < 0) throw new Error('No existe'); if (c.op === 'quitar') DB.cat.splice(i, 1); else Object.assign(DB.cat[i], { concepto: c.nuevo || c.concepto, importe: c.importe, emoji: c.emoji }); }
+      else if (c.que === 'horario') DB.horario = c.horario;
+      return { hecho: 'ok', estado: demoApi('estado', {}) }; }
     case 'nino': { if (d.id) { const n = DB.ninos.find(x => x.id === d.id); if (d.nombre) n.nombre = d.nombre; if (d.diasSem !== undefined) { n.diasSem = d.diasSem === '-' ? '' : d.diasSem; n.dias = n.diasSem.length; } if (d.nuevoToken) n.token = 'demo' + Math.random().toString(36).slice(2, 8); }
       else DB.ninos.push({ id: 'N' + (DB.ninos.length + 1), nombre: d.nombre, token: 'demo' + (DB.ninos.length + 1) }); return demoApi('estado', {}); }
   }
@@ -2872,7 +2884,7 @@ function lluviFormato(t) {
   return html.replace(/(<br>)+$/, '').replace(/^(<br>)+/, '').replace(/(<br>){3,}/g, '<br><br>');
 }
 
-const LL_SUG = ['¿Qué multa es jugar con el agua?', '¿Quién tiene más Lluvimonedas?', '¿Cómo va la semana del grupo?', 'Dame un reto para esta semana', 'Dos niños se pelean por un juego, ¿qué hago?'];
+const LL_SUG = ['¿Qué multa es jugar con el agua?', '¿Quién tiene más Lluvimonedas?', '¿Cómo va la semana del grupo?', 'Cambia el precio de la chuche a 10', 'Dame un reto para esta semana', 'Dos niños se pelean por un juego, ¿qué hago?'];
 
 function pintarLluvi(primera) {
   const el = document.querySelector('.lluvi'); if (!el) return;
@@ -2891,7 +2903,7 @@ function pintarLluvi(primera) {
         <button id="llClaveBt" onclick="guardarClaveLluvi()">Guardar clave</button>
         <small>La clave se guarda escondida en tu Apps Script, no en la web. Lluvi usa Gemini, la IA de Google: verá los nombres, saldos y apuntes de los niños para poder ayudaros.</small></div>`;
   } else if (!LL.msgs.length) {
-    cuerpo = `<div class="ll-hola"><img src="${LOGO}" alt=""><h3>¡Hola! Soy Lluvi 💧</h3><p>Pregúntame dudas de las normas, cómo va cada niño o pídeme ideas.<br>También puedo <b>preparar apuntes</b>: tú los confirmas con <b>✅ Apuntar</b>.</p>
+    cuerpo = `<div class="ll-hola"><img src="${LOGO}" alt=""><h3>¡Hola! Soy Lluvi 💧</h3><p>Pregúntame dudas de las normas, cómo va cada niño o pídeme ideas.<br>También puedo <b>preparar apuntes</b> y <b>cambiar cosas</b> (precios, multas, pluses, horario, días de cada niño…): tú lo confirmas con el botón verde.</p>
       <div class="ll-sug">${sug.map(s => `<button onclick="enviarLluvi(this.textContent)">${esc(s)}</button>`).join('')}</div></div>`;
   } else {
     LL.msgs.forEach((m, i) => {
@@ -2899,12 +2911,15 @@ function pintarLluvi(primera) {
       cuerpo += `<div class="ll-msg ella"><img class="av" src="${LOGO}" alt=""><div class="ll-burbuja ${m.error ? 'error' : ''}">${lluviFormato(m.texto)}</div></div>`;
       const ps = m.propuestas || [];
       if (ps.length) {
-        cuerpo += `<div class="ll-props">${ps.map((p, j) => `<div class="ll-prop t-${esc(p.tipo)} ${p.estado !== 'pendiente' ? esc(p.estado) : ''}">
+        cuerpo += `<div class="ll-props">${ps.map((p, j) => p.accion === 'cambio' ? `<div class="ll-prop t-cambio ${p.estado !== 'pendiente' ? esc(p.estado) : ''}">
+          <div class="e">${esc(p.emoji || '🛠️')}</div>
+          <div class="c"><b>${esc(p.titulo || 'Cambio')}</b>${esc(p.descripcion || '')}</div>
+          <div class="bts"><button class="si" onclick="apuntarLluvi(${i},${j})">✅ Cambiar</button><button class="no" aria-label="Descartar" onclick="descartarLluvi(${i},${j})">✕</button></div></div>` : `<div class="ll-prop t-${esc(p.tipo)} ${p.estado !== 'pendiente' ? esc(p.estado) : ''}">
           <div class="e">${esc(p.emoji || '💧')}</div>
           <div class="c"><b>${esc(p.nombre)}</b>${esc(p.concepto)}${p.incidencia ? ' · sin sueldo toda la semana' : ''}${p.aviso ? `<br><span class="av">⚠️ ${esc(p.aviso)}</span>` : ''}</div>
           ${p.incidencia ? '' : `<div class="imp ${p.importe > 0 ? 'mas' : 'menos'}">${p.importe > 0 ? '+' : '−'}${Math.abs(p.importe)}</div>`}
           <div class="bts"><button class="si" onclick="apuntarLluvi(${i},${j})">✅ Apuntar</button><button class="no" aria-label="Descartar" onclick="descartarLluvi(${i},${j})">✕</button></div></div>`).join('')}
-          ${ps.filter(p => p.estado === 'pendiente').length > 1 ? `<button class="ll-todo" onclick="apuntarTodoLluvi(${i})">✅ Apuntar todo (${ps.filter(p => p.estado === 'pendiente').length})</button>` : ''}</div>`;
+          ${ps.filter(p => p.estado === 'pendiente').length > 1 ? `<button class="ll-todo" onclick="apuntarTodoLluvi(${i})">✅ ${ps.every(p => p.accion === 'cambio') ? 'Cambiar' : ps.some(p => p.accion === 'cambio') ? 'Confirmar' : 'Apuntar'} todo (${ps.filter(p => p.estado === 'pendiente').length})</button>` : ''}</div>`;
       }
     });
     if (LL.cargando) cuerpo += `<div class="ll-msg ella"><img class="av" src="${LOGO}" alt=""><div class="ll-burbuja"><div class="ll-escribe"><i></i><i></i><i></i></div></div></div>`;
@@ -2931,7 +2946,7 @@ function lluviHistorial() {
   return LL.msgs.filter(m => !m.error).slice(-20).map(m => {
     let texto = m.texto;
     const ps = m.propuestas || [];
-    if (ps.length) texto += '\n[Apuntes preparados: ' + ps.map(p => `${p.nombre} ${p.importe > 0 ? '+' : ''}${p.importe} ${p.concepto} (${({ hecho: 'apuntado', quitado: 'descartado', pendiente: 'sin confirmar todavía', guardando: 'guardándose' })[p.estado] || p.estado})`).join('; ') + ']';
+    if (ps.length) texto += '\n[Preparado: ' + ps.map(p => `${p.accion === 'cambio' ? 'CAMBIO ' + p.descripcion : p.nombre + ' ' + (p.importe > 0 ? '+' : '') + p.importe + ' ' + p.concepto} (${({ hecho: 'hecho', quitado: 'descartado', pendiente: 'sin confirmar todavía', guardando: 'guardándose' })[p.estado] || p.estado})`).join('; ') + ']';
     return { rol: m.rol, texto };
   });
 }
@@ -2986,10 +3001,11 @@ async function apuntarLluvi(i, j, sinPreguntar) {
   if (p.incidencia && !sinPreguntar && !confirm(`🚨 Incidencia: ${p.nombre} se queda SIN SUELDO toda la semana (se le quita lo cobrado esta semana y no cobra hasta el lunes). ¿Seguro?`)) return false;
   p.estado = 'guardando'; pintarLluvi();
   try {
-    const r = p.accion === 'bote'
-      ? await api('bote', { id: p.id, cantidad: -p.importe })
+    const r = p.accion === 'cambio' ? await api('cambio', { cambio: p.cambio }, '🛠️ Aplicando el cambio')
+      : p.accion === 'bote' ? await api('bote', { id: p.id, cantidad: -p.importe })
       : await api('movimiento', { id: p.id, tipo: p.tipo, concepto: p.concepto, emoji: p.emoji, importe: p.importe });
     p.estado = 'hecho';
+    if (p.accion === 'cambio') { sonar('ok'); toast('🛠️ ' + (p.descripcion || 'Cambio hecho'), 'g'); if (typeof seq !== 'undefined') seq++; aplicar(r); guardarLL(); pintarLluvi(); return true; }
     if (r.aviso) { p.aviso = r.aviso; toast(r.aviso, 'o'); }
     sonar(p.importe > 0 ? 'moneda' : p.tipo === 'tienda' ? 'compra' : p.tipo === 'bote' ? 'bote' : 'multa');
     // el historial que devuelve es del niño apuntado: solo vale si es el de la ficha abierta
@@ -3020,12 +3036,17 @@ async function demoLluvi(d) {
     const c = busca(tipo) || E.catalogo.find(x => x.tipo === tipo && (tipo === 'plus' ? /compa/i.test(x.concepto) : /norma/i.test(x.concepto)));
     return { texto: `Te lo dejo preparado para **${nino.nombre}** 👇 He elegido «${c.concepto}». Dale a ✅ Apuntar si está bien.`, propuestas: [{ id: nino.id, nombre: nino.nombre, accion: 'movimiento', tipo, concepto: c.concepto, emoji: c.emoji, importe: c.importe }] };
   }
+  if (/(cambia|precio)/.test(q)) {
+    const c = E.catalogo.find(x => x.tipo === 'tienda' && q.includes(x.concepto.toLowerCase().split(' ')[0].slice(0, 5))) || E.catalogo.find(x => x.tipo === 'tienda');
+    const v = +(q.match(/(\d+)/) || [0, 10])[1];
+    return { texto: `Te dejo el cambio preparado 👇 Dale a ✅ Cambiar si está bien.`, propuestas: [{ accion: 'cambio', emoji: c.emoji, titulo: 'Cambiar tienda', descripcion: `${c.emoji} ${c.concepto}: ${c.importe} → −${v} LM`, cambio: { que: 'catalogo', op: 'editar', tipo: c.tipo, concepto: c.concepto, nuevo: c.concepto, importe: -v, emoji: c.emoji } }] };
+  }
   if (/(quien|ranking|mas lluvimonedas|mas lm|mas dinero)/.test(q)) {
     const top = E.ninos.slice().sort((a, b) => b.saldo - a.saldo).slice(0, 3);
     return { texto: `Ahora mismo van así 🏆\n- ${top.map(n => `**${n.nombre}**: ${n.saldo} LM`).join('\n- ')}`, propuestas: [] };
   }
   if (nino) return { texto: `**${nino.nombre}** tiene **${nino.saldo} LM**. Esta semana ha ganado ${nino.semana.ganado}, multas ${nino.semana.multas} y ha gastado ${nino.semana.gastado} 💧`, propuestas: [] };
-  if (/agua/.test(q)) return { texto: 'Jugar o gastar agua es una **multa amarilla: −5 LM** 🚰. Si es la primera vez, podéis avisar antes de multar.', propuestas: [] };
+  if (/agua/.test(q)) return { texto: 'Jugar o gastar agua es una **multa leve: −1 LM** 🚰. Si es la primera vez, podéis avisar antes de multar.', propuestas: [] };
   if (/reto/.test(q)) return { texto: 'Reto de la semana: **«Cazadores de gracias»** 🙏\nCada niño tiene que dar las gracias de verdad a 3 compañeros distintos. Quien lo consiga, +2 de Reto de la semana. ¡Y si lo consigue todo el grupo, +10 al Bote!', propuestas: [] };
   if (/pele|conflict|discut/.test(q)) return { texto: 'Prueba así:\n- Separa con calma y que cada uno cuente su versión sin interrumpir.\n- Pregunta: «¿Cómo lo podemos arreglar?» y deja que propongan ellos.\n- Si lo arreglan bien, ¡Lluvi-reparación +1 para los dos! 🔄', propuestas: [] };
   return { texto: 'Esto es la **demo**, así que aquí no tengo IA de verdad 💧 En la app real te contesto a todo: normas, saldos, ideas… Prueba a escribirme «Ponle un plus a ' + (E.ninos[0] || {}).nombre + '».', propuestas: [] };

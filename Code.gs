@@ -66,28 +66,28 @@ const CATALOGO_INICIAL = [
   ['plus', 'Insignia conseguida', 3, '🏅'],
   ['plus', 'Reto de la semana', 2, '🎯'],
   ['plus', 'Lluvi-reparación', 1, '🔄'],
-  // 🟡 Multas amarillas (−5)
-  ['multa', 'Palabrota', -5, '🤬'],
-  ['multa', 'No cumplir una norma', -5, '📏'],
-  ['multa', 'Mal uso del agua', -5, '🚰'],
-  ['multa', 'Correr dentro del centro', -5, '🏃'],
-  ['multa', 'Estar en el centro con juguetes sin permiso', -5, '🧸'],
-  ['multa', 'No lavarse las manos con jabón', -5, '🧼'],
-  ['multa', 'Gritar en la hora de deberes', -5, '📢'],
-  ['multa', 'Jugar con la comida o tirarla', -5, '🍞'],
-  // 🟠 Multas naranjas (−10)
-  ['multa', 'No traer agenda o deberes', -10, '🎒'],
-  ['multa', 'Coger cosas de otro sin permiso', -10, '👜'],
-  ['multa', 'Insultar a un compañero', -10, '🗯️'],
-  ['multa', 'Burlarse de un compañero', -10, '🤭'],
-  ['multa', 'Mal uso del baño', -10, '🚽'],
-  ['multa', 'Faltar al respeto a un educador', -10, '🙅'],
-  ['multa', 'No hacer la tarea', -10, '📝'],
-  ['multa', 'Salir de la sala sin permiso', -10, '🚪'],
-  ['multa', 'Romper material', -10, '🔨'],
-  // 🔴 Multa roja (−15)
-  ['multa', 'Empujar o pegar a un compañero', -15, '✋'],
-  ['multa', 'Tirar cosas a alguien', -15, '🥏'],
+  // 🟡 Multas leves (−1)
+  ['multa', 'Palabrota', -1, '🤬'],
+  ['multa', 'No cumplir una norma', -1, '📏'],
+  ['multa', 'Mal uso del agua', -1, '🚰'],
+  ['multa', 'Correr dentro del centro', -1, '🏃'],
+  ['multa', 'Estar en el centro con juguetes sin permiso', -1, '🧸'],
+  ['multa', 'No lavarse las manos con jabón', -1, '🧼'],
+  ['multa', 'Gritar en la hora de deberes', -1, '📢'],
+  ['multa', 'Jugar con la comida o tirarla', -1, '🍞'],
+  // 🟠 Multas graves (−3)
+  ['multa', 'No traer agenda o deberes', -3, '🎒'],
+  ['multa', 'Coger cosas de otro sin permiso', -3, '👜'],
+  ['multa', 'Insultar a un compañero', -3, '🗯️'],
+  ['multa', 'Burlarse de un compañero', -3, '🤭'],
+  ['multa', 'Mal uso del baño', -3, '🚽'],
+  ['multa', 'Faltar al respeto a un educador', -3, '🙅'],
+  ['multa', 'No hacer la tarea', -3, '📝'],
+  ['multa', 'Salir de la sala sin permiso', -3, '🚪'],
+  ['multa', 'Romper material', -3, '🔨'],
+  // 🔴 Multas muy graves (−5)
+  ['multa', 'Empujar o pegar a un compañero', -5, '✋'],
+  ['multa', 'Tirar cosas a alguien', -5, '🥏'],
   ['multa', 'Incidencia: toda la semana sin sueldo', 0, '🚨'],
   // 💧 Premios Gota (15)
   ['tienda', 'Chuche sorpresa', -15, '🍬'],
@@ -141,6 +141,23 @@ function actualizarCatalogo() {
   Logger.log('Catálogo actualizado: ' + filas.length + ' filas (' + salidas.length + ' salidas conservadas).');
 }
 
+// Cambia las multas de la pestaña Catálogo a los valores nuevos: leves −5 → −1, graves −10 → −3, muy graves −15 → −5.
+// Solo se aplica una vez (queda apuntado en Config como MULTAS_V2): ejecutarla otra vez no hace nada.
+function ponerValoresNuevosMultas() {
+  if (conf_('MULTAS_V2')) { Logger.log('Las multas ya tenían los valores nuevos'); return 0; }
+  const sh = hoja_(HOJA_CAT), filas = sh.getDataRange().getValues();
+  const mapa = { '-5': -1, '-10': -3, '-15': -5 };
+  let cambiadas = 0;
+  for (let i = 1; i < filas.length; i++) {
+    const v = mapa[String(Number(filas[i][2]))];
+    if (String(filas[i][0]) === 'multa' && v !== undefined) { sh.getRange(i + 1, 3).setValue(v); cambiadas++; }
+  }
+  setConf_('MULTAS_V2', 'sí', 'Las multas ya tienen los valores nuevos (leves −1, graves −3, muy graves −5)');
+  invalidar_();
+  Logger.log('Multas cambiadas: ' + cambiadas);
+  return cambiadas;
+}
+
 /* ============================ ENTRADA WEB ============================ */
 
 function doGet(e) {
@@ -189,6 +206,7 @@ function manejar_(d) {
     case 'papelera':   return papelera_();
     case 'vaciar':     return conLock_(() => { vaciar_(d.limpieza); invalidar_(); return papelera_(); });
     case 'lluvi':      return lluvi_(d);
+    case 'cambio':     return conLock_(() => { const hecho = aplicarCambio_(d.cambio); invalidar_(); return { hecho: hecho, estado: estado_() }; });
     case 'lluviClave': return lluviClave_(d.clave);
   }
   throw new Error('Acción desconocida');
@@ -738,6 +756,171 @@ function guardarNino_(d) {
   return {};
 }
 
+/* ======================= CAMBIOS (con confirmación) ======================= */
+// Lluvi PROPONE cambios (catálogo, horario, niños, ajustes) y el profe los confirma con un botón.
+// La acción 'cambio' (con PIN) es la que los aplica de verdad.
+
+const TIPOS_CAT = { plus: 'plus', pluses: 'plus', multa: 'multa', multas: 'multa', tienda: 'tienda', premio: 'tienda', premios: 'tienda', salida: 'salida', salidas: 'salida' };
+const AJUSTES = {
+  SUELDO_DIARIO: { nombre: 'Sueldo por día que viene', min: 1, max: 50, unidad: ' LM' },
+  ICL: { nombre: 'ICL (impuesto al Bote)', min: 0, max: 50, unidad: ' %' },
+  META_BOTE: { nombre: 'Meta final del Bote', min: 50, max: 5000, unidad: ' LM' },
+};
+const signoCat_ = (tipo, lm) => (tipo === 'plus' ? 1 : -1) * Math.abs(Math.round(Number(lm) || 0));
+const fmtLM_ = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+
+function filaCatalogo_(tipo, concepto) {
+  const sh = hoja_(HOJA_CAT), filas = sh.getDataRange().getValues();
+  const mismos = t => tipo === 'tienda' || tipo === 'salida' ? (t === 'tienda' || t === 'salida') : t === tipo;
+  for (let i = 1; i < filas.length; i++) if (mismos(String(filas[i][0])) && String(filas[i][1]) === concepto) return { sh, i, fila: filas[i] };
+  return null;
+}
+
+// Comprueba lo que propone Lluvi y lo deja listo para confirmar. NO cambia nada.
+function prepararCambio_(a) {
+  const que = String(a.que || '').toLowerCase();
+  if (que === 'catalogo') {
+    const op = String(a.operacion || '').toLowerCase();
+    const tipo = TIPOS_CAT[String(a.tipo || '').toLowerCase()];
+    if (!tipo) throw new Error('Di el tipo: plus, multa, tienda o salida');
+    if (op === 'cambiar_valores') {
+      // varios cambios de valor a la vez (ej. 5→1, 10→3, 15→5): se aplican juntos, sin pisarse
+      let pares = Array.isArray(a.valores) ? a.valores : [];
+      if (!pares.length && a.de_lm !== undefined) pares = [{ de_lm: a.de_lm, a_lm: a.a_lm }];
+      const mapa = [];
+      pares.forEach(x => { const de = signoCat_(tipo, x.de_lm), aa = signoCat_(tipo, x.a_lm); if (de && aa && de !== aa && !mapa.some(m => m.de === de)) mapa.push({ de: de, a: aa }); });
+      if (!mapa.length) throw new Error('Di de cuánto a cuánto (en LM)');
+      if (mapa.some(m => Math.abs(m.a) > 500)) throw new Error('Como mucho 500 LM');
+      const cat = catalogoActual_().filter(c => c.tipo === tipo || (tipo === 'tienda' && c.tipo === 'salida'));
+      const partes = mapa.map(m => { const n = cat.filter(c => c.importe === m.de).length; return n ? fmtLM_(m.de) + ' → ' + fmtLM_(m.a) + ' (' + n + ')' : ''; }).filter(Boolean);
+      if (!partes.length) throw new Error('No hay ningún ' + tipo + ' con esos valores');
+      const nombre = tipo === 'multa' ? 'multas' : tipo === 'plus' ? 'pluses' : 'premios';
+      return { accion: 'cambio', emoji: tipo === 'plus' ? '⭐' : tipo === 'multa' ? '⚠️' : '🛍️', titulo: 'Cambiar valores', descripcion: 'Valores de las ' + nombre + ': ' + partes.join(' · '), cambio: { que: 'catalogo', op: 'valores', tipo: tipo, mapa: mapa } };
+    }
+    if (op === 'anadir') {
+      const concepto = String(a.concepto || '').trim().slice(0, 60);
+      const imp = signoCat_(tipo, a.lm);
+      if (!concepto) throw new Error('Falta el nombre');
+      if (!imp && !(tipo === 'multa' && /incidencia/i.test(concepto))) throw new Error('Di cuántas LM vale (de 1 a 500)');
+      if (Math.abs(imp) > 500) throw new Error('Como mucho 500 LM');
+      if (filaCatalogo_(tipo, concepto)) throw new Error('Ya existe "' + concepto + '"');
+      const emoji = String(a.emoji || (tipo === 'plus' ? '⭐' : tipo === 'multa' ? '⚠️' : tipo === 'salida' ? '🚌' : '🎁')).slice(0, 8);
+      return { accion: 'cambio', emoji: emoji, titulo: 'Añadir ' + tipo, descripcion: 'Nuevo ' + tipo + ': ' + emoji + ' ' + concepto + ' (' + fmtLM_(imp) + ' LM)', cambio: { que: 'catalogo', op: 'anadir', tipo: tipo, concepto: concepto, importe: imp, emoji: emoji } };
+    }
+    const c = buscarCatalogo_(tipo === 'tienda' || tipo === 'salida' ? ['tienda', 'salida'] : [tipo], a.concepto);
+    if (!c) throw new Error('No encuentro "' + a.concepto + '" en el catálogo');
+    if (op === 'quitar') {
+      return { accion: 'cambio', emoji: '🗑️', titulo: 'Quitar del catálogo', descripcion: 'Quitar ' + c.emoji + ' ' + c.concepto + ' (' + fmtLM_(c.importe) + ' LM)', cambio: { que: 'catalogo', op: 'quitar', tipo: c.tipo, concepto: c.concepto } };
+    }
+    if (op === 'editar') {
+      const imp = a.lm !== undefined && a.lm !== null && a.lm !== '' ? signoCat_(c.tipo, a.lm) : c.importe;
+      if (Math.abs(imp) > 500) throw new Error('Como mucho 500 LM');
+      const nombre = String(a.nuevo_nombre || '').trim().slice(0, 60) || c.concepto;
+      const emoji = String(a.emoji || '').slice(0, 8) || c.emoji;
+      if (imp === c.importe && nombre === c.concepto && emoji === c.emoji) throw new Error('No hay nada que cambiar');
+      const partes = [];
+      if (nombre !== c.concepto) partes.push('nombre «' + nombre + '»');
+      if (imp !== c.importe) partes.push(fmtLM_(c.importe) + ' → ' + fmtLM_(imp) + ' LM');
+      if (emoji !== c.emoji) partes.push('emoji ' + emoji);
+      return { accion: 'cambio', emoji: emoji, titulo: 'Cambiar ' + c.tipo, descripcion: c.emoji + ' ' + c.concepto + ': ' + partes.join(', '), cambio: { que: 'catalogo', op: 'editar', tipo: c.tipo, concepto: c.concepto, nuevo: nombre, importe: imp, emoji: emoji } };
+    }
+    throw new Error('Operación no válida (cambiar_valores, anadir, editar o quitar)');
+  }
+  if (que === 'horario') {
+    const h = sinTildes_(a.horario).replace(/\s/g, '');
+    if (!HORARIOS[h]) throw new Error('Horario no válido: curso, navidad, carnavales, semanasanta o verano');
+    return { accion: 'cambio', emoji: HORARIOS[h].emoji, titulo: 'Cambiar horario', descripcion: 'Horario: ' + HORARIOS[h].nombre, cambio: { que: 'horario', horario: h } };
+  }
+  if (que === 'nino_dias') {
+    const n = buscarNinoNombre_(a.nino);
+    const ds = limpiarDias_(String(a.dias_semana || '').toUpperCase());
+    if (!ds) throw new Error('Di qué días viene con letras: L M X J V (ej. LXV)');
+    return { accion: 'cambio', emoji: '📅', titulo: 'Días de ' + n.nombre, descripcion: n.nombre + ' viene: ' + ds.split('').join(' ') + ' (' + ds.length + ' días)', cambio: { que: 'nino', id: n.id, diasSem: ds } };
+  }
+  if (que === 'nino_nombre') {
+    const n = buscarNinoNombre_(a.nino);
+    const nombre = String(a.nuevo_nombre || '').trim().slice(0, 40);
+    if (!nombre) throw new Error('Falta el nombre nuevo');
+    return { accion: 'cambio', emoji: '✏️', titulo: 'Cambiar nombre', descripcion: n.nombre + ' pasa a llamarse ' + nombre, cambio: { que: 'nino', id: n.id, nombre: nombre } };
+  }
+  if (que === 'nino_nuevo') {
+    const nombre = String(a.nuevo_nombre || a.nino || '').trim().slice(0, 40);
+    if (!nombre) throw new Error('Falta el nombre');
+    return { accion: 'cambio', emoji: '👧', titulo: 'Añadir niño', descripcion: 'Añadir a ' + nombre + ' (viene 5 días; luego se puede cambiar)', cambio: { que: 'nino', nombre: nombre } };
+  }
+  if (que === 'ajuste') {
+    const clave = String(a.ajuste || '').toUpperCase();
+    const def = AJUSTES[clave];
+    if (!def) throw new Error('Ajuste no válido: SUELDO_DIARIO, ICL o META_BOTE');
+    const v = Math.round(Number(a.valor));
+    if (isNaN(v) || v < def.min || v > def.max) throw new Error(def.nombre + ': entre ' + def.min + ' y ' + def.max);
+    const antes = clave === 'ICL' ? icl_() : Number(conf_(clave)) || (clave === 'META_BOTE' ? 400 : 20);
+    return { accion: 'cambio', emoji: '⚙️', titulo: 'Cambiar ajuste', descripcion: def.nombre + ': ' + antes + def.unidad + ' → ' + v + def.unidad, cambio: { que: 'ajuste', clave: clave, valor: v } };
+  }
+  throw new Error('No sé cambiar eso. Puedo cambiar el catálogo, el horario, los días o el nombre de un niño, añadir un niño y el sueldo por día, el ICL o la meta del Bote');
+}
+
+// Aplica un cambio ya confirmado por el profe (lo llama la acción 'cambio', con PIN)
+function aplicarCambio_(c) {
+  c = c || {};
+  if (c.que === 'catalogo') {
+    const tipo = TIPOS_CAT[String(c.tipo || '')];
+    if (!tipo) throw new Error('Tipo no válido');
+    if (c.op === 'valores') {
+      const mapa = {};
+      (Array.isArray(c.mapa) ? c.mapa : []).forEach(m => { const de = Math.round(Number(m.de)), a = Math.round(Number(m.a)); if (de && a && Math.abs(a) <= 500) mapa[de] = a; });
+      if (!Object.keys(mapa).length) throw new Error('Valores no válidos');
+      const sh = hoja_(HOJA_CAT), filas = sh.getDataRange().getValues(); // se leen una vez: todos los cambios van a la vez
+      let n = 0;
+      for (let i = 1; i < filas.length; i++) {
+        const t = String(filas[i][0]), v = mapa[Number(filas[i][2])];
+        if ((t === tipo || (tipo === 'tienda' && t === 'salida')) && v !== undefined) { sh.getRange(i + 1, 3).setValue(v); n++; }
+      }
+      if (!n) throw new Error('Ya no hay ninguno con esos valores');
+      return 'Cambiados ' + n;
+    }
+    if (c.op === 'anadir') {
+      const concepto = String(c.concepto || '').trim().slice(0, 60);
+      if (!concepto) throw new Error('Falta el nombre');
+      if (filaCatalogo_(tipo, concepto)) throw new Error('Ya existe "' + concepto + '"');
+      hoja_(HOJA_CAT).appendRow([tipo, concepto, signoCat_(tipo, c.importe), String(c.emoji || '⭐').slice(0, 8)]);
+      return 'Añadido';
+    }
+    const f = filaCatalogo_(tipo, String(c.concepto || ''));
+    if (!f) throw new Error('Ya no existe "' + c.concepto + '" en el catálogo');
+    if (c.op === 'quitar') { f.sh.deleteRow(f.i + 1); return 'Quitado'; }
+    if (c.op === 'editar') {
+      const nombre = String(c.nuevo || c.concepto).trim().slice(0, 60);
+      if (nombre !== c.concepto && filaCatalogo_(tipo, nombre)) throw new Error('Ya existe "' + nombre + '"');
+      const imp = Math.round(Number(c.importe));
+      if (isNaN(imp) || Math.abs(imp) > 500) throw new Error('Valor no válido');
+      f.sh.getRange(f.i + 1, 2, 1, 3).setValues([[nombre, String(f.fila[0]) === 'plus' ? Math.abs(imp) : -Math.abs(imp), String(c.emoji || f.fila[3]).slice(0, 8)]]);
+      return 'Cambiado';
+    }
+    throw new Error('Operación no válida');
+  }
+  if (c.que === 'horario') { cambiarHorario_(c.horario); return 'Horario cambiado'; }
+  if (c.que === 'nino') {
+    if (c.id) {
+      const d = { id: c.id };
+      if (c.nombre) d.nombre = c.nombre;
+      if (c.diasSem) d.diasSem = c.diasSem;
+      guardarNino_(d);
+      return 'Niño actualizado';
+    }
+    guardarNino_({ nombre: c.nombre });
+    return 'Niño añadido';
+  }
+  if (c.que === 'ajuste') {
+    const def = AJUSTES[c.clave];
+    const v = Math.round(Number(c.valor));
+    if (!def || isNaN(v) || v < def.min || v > def.max) throw new Error('Ajuste no válido');
+    setConf_(c.clave, v, def.nombre);
+    return 'Ajuste cambiado';
+  }
+  throw new Error('Cambio no válido');
+}
+
 /* ================================ LLUVI =============================== */
 // Lluvi es la ayudante con IA de los profes. Funciona con Gemini (la IA gratis de Google).
 // La clave de Gemini se pega UNA vez desde la app (💧 Lluvi) y se guarda en las
@@ -978,6 +1161,11 @@ function lluviSistema_(abierto) {
     + ' · viene ' + n.dias + ' días (' + (n.diasSem || '-') + ')' + (n.cobradoSemana ? ' · ya ha cobrado el sueldo esta semana (' + n.cobradoSemana + ' LM)' : ' · aún no ha cobrado el sueldo esta semana')
     + (n.sinSueldo ? ' · 🚨 tiene INCIDENCIA esta semana (sin sueldo)' : '')).join('\n');
   const total = E.ninos.reduce((s, n) => s + n.saldo, 0);
+  const valores = E.catalogo.filter(c => c.tipo === 'multa' && c.importe < 0).map(c => c.importe).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => b - a);
+  const nombresNivel = ['🟡 leves', '🟠 graves', '🔴 muy graves'];
+  const nivelesMultas = valores.map((v, i) => (nombresNivel[i] || '🔴 muy graves') + ' ' + v).join(', ') || 'ver catálogo';
+  const pl = E.catalogo.filter(c => c.tipo === 'plus').map(c => c.importe);
+  const rangoPluses = pl.length ? 'de +' + Math.min.apply(null, pl) + ' a +' + Math.max.apply(null, pl) : 'ver catálogo';
 
   return [
     'Eres Lluvi 💧, la ayudante con IA de los profes (monitores) del ' + E.centro + ', un centro de tarde al que vienen unos 15 niños y niñas de 4 a 12 años. Eres una gotita de agua simpática, la mascota de las Lluvimonedas.',
@@ -996,20 +1184,21 @@ function lluviSistema_(abierto) {
     '   - Si el profe no dice el plus o la multa exacta, elige la del catálogo que mejor encaje y explícale cuál has elegido. Si de verdad no está claro, pregunta.',
     '   - Si el nombre del niño no está claro o hay varios parecidos, pregunta antes.',
     '   - Si la herramienta da un error (no le llega el dinero, nombre raro...), cuéntaselo al profe con tus palabras.',
-    '4) Dar ideas a los profes: retos de la semana, juegos, dinámicas de grupo, cómo llevar un conflicto entre niños, cómo motivar a alguien que va flojo. Adáptalo a 4-12 años y a un grupo de unos 15.',
+    '4) Cambiar cosas de la app con la herramienta proponer_cambio: valores, nombres o emojis del catálogo (pluses, multas, premios de la tienda, salidas), añadir o quitar cosas del catálogo, cambiar de golpe todos los que valen X a Y (operacion cambiar_valores), el horario, los días que viene un niño, el nombre de un niño, añadir un niño nuevo, y los ajustes SUELDO_DIARIO (LM por día), ICL (%) y META_BOTE. Igual que los apuntes: tú NO cambias nada, le sale al profe una tarjeta con "✅ Cambiar" y solo se aplica si la pulsa. Si piden varios cambios distintos, una llamada por cambio. PERO si se cambian varios valores del mismo tipo (ej. multas de 5 a 1, de 10 a 3 y de 15 a 5), usa UNA sola llamada cambiar_valores con todos en la lista valores: así se aplican a la vez y no se pisan.',
+    '5) Dar ideas a los profes: retos de la semana, juegos, dinámicas de grupo, cómo llevar un conflicto entre niños, cómo motivar a alguien que va flojo. Adáptalo a 4-12 años y a un grupo de unos 15.',
     '',
     'LO QUE NO HACES (diles dónde se hace en la app)',
     '- Pagar el sueldo: se hace en la pestaña 💧 Sueldo (allí el profe pone cuánto cobra cada uno y pulsa Pagar).',
     '- Deshacer o quitar apuntes: en la ficha del niño (botón deshacer) o retirando la multa. Empezar de cero y recuperar: pestaña 🗑️ Papelera.',
-    '- Cambiar el horario, los días de cada niño, añadir niños o salidas, el PIN o las tarjetas: eso lo hacen los profes en la app.',
+    '- Cambiar el PIN, las tarjetas, dar de baja a un niño o borrar apuntes: eso lo hacen los profes en la app (o en la hoja de cálculo).',
     '- Si algo es serio de verdad (un niño se ha hecho daño, sospecha de maltrato, un niño en peligro, salud), di con calma que avisen al responsable del centro y a la familia y sigan el protocolo del centro. No des diagnósticos médicos ni psicológicos.',
     '',
     'NORMAS DE LAS LLUVIMONEDAS (LM)',
     '- Las LM son el dinero del centro: se ganan portándose bien y se gastan en premios. Cada niño tiene una tarjeta NFC: su familia acerca el móvil y ve su saldo y sus movimientos.',
     '- SUELDO semanal: lo deciden los profes según cómo ha ido la semana. Máximo ' + sd + ' LM por cada día que viene (5 días = ' + (5 * sd) + ' LM, 3 días = ' + (3 * sd) + ', 2 días = ' + (2 * sd) + '). Se cobra una vez a la semana.',
     '- ICL (Impuesto Colaborativo Lluvia): de cada sueldo, el ' + E.icl + ' % va al Bote Común (de 100 LM, ' + Math.round(100 * E.icl / 100) + ' al Bote).',
-    '- PLUSES: de +1 a +5 (ver catálogo). Además, recompensa extra libre si un niño hace algo muy especial.',
-    '- MULTAS como un semáforo: amarillas −5 (faltas pequeñas), naranjas −10 (más serias), rojas −15 (empujar, pegar, tirar cosas). Multa especial libre con su motivo. El profe que esté decide si multa o avisa primero.',
+    '- PLUSES: ' + rangoPluses + ' (ver catálogo). Además, recompensa extra libre si un niño hace algo muy especial.',
+    '- MULTAS por niveles, como un semáforo: ' + nivelesMultas + '. Multa especial libre con su motivo. El profe que esté decide si multa o avisa primero.',
     '- INCIDENCIA: para algo muy grave. El niño se queda sin sueldo toda la semana (se le quita lo cobrado esa semana) hasta el lunes.',
     '- La cuenta NUNCA baja de 0. Si un niño está a 0, en vez de multa toca una tarea de ayuda.',
     '- Siempre se puede mejorar: los profes pueden retirar una multa de las dos últimas semanas si el niño cambia de actitud; la Lluvi-reparación (+1) es arreglar algo que ha hecho mal; y se puede dejar la cuenta a 0 para empezar de cero (va a la Papelera y se puede recuperar).',
@@ -1054,6 +1243,26 @@ const LLUVI_HERRAMIENTAS = [{
         cantidad: { type: 'integer', description: 'LM en positivo. Solo hace falta si no está en el catálogo (recompensa extra, multa especial, premio especial) o para el Bote.' },
       }, required: ['nino', 'tipo', 'concepto'] },
     },
+    {
+      name: 'proponer_cambio',
+      description: 'Prepara UN cambio en la app (catálogo, horario, niños o ajustes). No se aplica: al profe le sale una tarjeta con el botón Cambiar.',
+      parameters: { type: 'object', properties: {
+        que: { type: 'string', enum: ['catalogo', 'horario', 'nino_dias', 'nino_nombre', 'nino_nuevo', 'ajuste'], description: 'Qué se cambia' },
+        operacion: { type: 'string', enum: ['cambiar_valores', 'anadir', 'editar', 'quitar'], description: 'Solo para catalogo. cambiar_valores = todos los del tipo que valen de_lm pasan a a_lm' },
+        tipo: { type: 'string', enum: ['plus', 'multa', 'tienda', 'salida'], description: 'Solo para catalogo' },
+        concepto: { type: 'string', description: 'Catálogo: nombre de lo que se edita o quita, o del nuevo que se añade' },
+        nuevo_nombre: { type: 'string', description: 'Nombre nuevo (al editar del catálogo, al renombrar o añadir un niño)' },
+        lm: { type: 'integer', description: 'Catálogo: valor en LM, en positivo (el signo lo pone la app: los pluses suman, multas y premios restan)' },
+        valores: { type: 'array', description: 'cambiar_valores: lista de cambios de valor, en positivo, que se aplican TODOS A LA VEZ (ej. [{de_lm:5,a_lm:1},{de_lm:10,a_lm:3},{de_lm:15,a_lm:5}])',
+          items: { type: 'object', properties: { de_lm: { type: 'integer' }, a_lm: { type: 'integer' } }, required: ['de_lm', 'a_lm'] } },
+        emoji: { type: 'string', description: 'Emoji (opcional)' },
+        horario: { type: 'string', enum: ['curso', 'navidad', 'carnavales', 'semanasanta', 'verano'] },
+        nino: { type: 'string', description: 'Nombre del niño (nino_dias, nino_nombre)' },
+        dias_semana: { type: 'string', description: 'nino_dias: letras de los días que viene, de L M X J V (ej. LXV)' },
+        ajuste: { type: 'string', enum: ['SUELDO_DIARIO', 'ICL', 'META_BOTE'] },
+        valor: { type: 'integer', description: 'ajuste: valor nuevo' },
+      }, required: ['que'] },
+    },
   ],
 }];
 
@@ -1093,6 +1302,11 @@ function lluvi_(d) {
           const ap = prepararApunte_(args);
           propuestas.push(ap);
           res = { preparado: true, resumen: ap.nombre + ': ' + ap.emoji + ' ' + ap.concepto + ' ' + (ap.importe > 0 ? '+' : '') + ap.importe + ' LM' + (ap.incidencia ? ' (incidencia: sin sueldo toda la semana)' : ''), aviso: ap.aviso || '', nota: 'Pendiente: el profe tiene que pulsar Apuntar' };
+        } else if (f.name === 'proponer_cambio') {
+          if (propuestas.length >= 20) throw new Error('Demasiados cambios de golpe (máx. 20)');
+          const cb = prepararCambio_(args);
+          propuestas.push(cb);
+          res = { preparado: true, resumen: cb.descripcion, nota: 'Pendiente: el profe tiene que pulsar Cambiar' };
         } else res = { error: 'Herramienta desconocida' };
       } catch (e) { res = { error: String(e.message || e) }; }
       const fr = { name: f.name, response: res };
@@ -1102,7 +1316,7 @@ function lluvi_(d) {
     contenidos.push({ role: 'user', parts: respuestas });
     if (dicho) texto = dicho;
   }
-  if (!texto) texto = propuestas.length ? 'Te lo dejo preparado 👇 Dale a ✅ Apuntar para guardarlo.' : 'Uy, me he quedado en blanco 💧 ¿Me lo repites de otra forma?';
+  if (!texto) texto = propuestas.length ? 'Te lo dejo preparado 👇 Dale al botón verde para confirmarlo.' : 'Uy, me he quedado en blanco 💧 ¿Me lo repites de otra forma?';
   return { texto: texto, propuestas: propuestas };
 }
 
