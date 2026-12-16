@@ -985,6 +985,22 @@ function probarLluvi() {
   Logger.log('Lluvi dice: ' + r.texto);
 }
 
+// Compara la velocidad de los modelos "lite" con preguntas de verdad (no apunta nada)
+function velocidadModelos() {
+  const clave = lluviKey_(), sistema = lluviSistema_('');
+  const nino = (ninos_()[0] || {}).nombre || 'Alan';
+  const preguntas = ['Ponle un plus de orden a ' + nino, '¿Qué multa es correr dentro?', 'Dame una idea de reto para esta semana'];
+  ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite'].forEach(modelo => {
+    const tiempos = preguntas.map(q => {
+      const t0 = Date.now();
+      const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': clave },
+        payload: JSON.stringify({ systemInstruction: { parts: [{ text: sistema }] }, contents: [{ role: 'user', parts: [{ text: q }] }], tools: LLUVI_HERRAMIENTAS, generationConfig: { temperature: 0.6, maxOutputTokens: 1500 } }) });
+      return (r.getResponseCode() === 200 ? '' : r.getResponseCode() + ':') + (Date.now() - t0);
+    });
+    Logger.log('🏁 ' + modelo + ': ' + tiempos.join(' · ') + ' ms');
+  });
+}
+
 // Cronometra a Lluvi de principio a fin con unas preguntas de prueba (no apunta ni cambia nada)
 function cronoLluvi() {
   const nino = (ninos_()[0] || {}).nombre || 'Hamma';
