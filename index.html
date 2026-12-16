@@ -1063,6 +1063,44 @@
   .ll-clave small{ display:block; color:var(--gris); margin-top:10px; font-size:12px; }
   html.apple .lluvi-fab{ background:linear-gradient(135deg,rgba(42,134,221,.92),rgba(18,62,134,.92)); -webkit-backdrop-filter:blur(14px) saturate(1.6); backdrop-filter:blur(14px) saturate(1.6); }
   @media (prefers-reduced-motion: reduce){ .lluvi-fab, .lluvi-fab img, .ll-hola img, .lluvi, .ll-msg, .ll-prop{ animation:none !important; } }
+
+  /* ============================ HISTORIAL ============================ */
+  .dia-filtros{ display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 14px; align-items:center; }
+  .dia-filtros button{ background:#fff; color:var(--azul-osc); font-weight:700; font-size:13.5px; padding:9px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(30,70,140,.08); border:2px solid transparent; transition:transform .15s, background .2s; }
+  .dia-filtros button.on{ background:var(--azul); color:#fff; }
+  .dia-filtros button:active{ transform:scale(.95); }
+  .dia-filtros select{ margin-left:auto; border:2px solid #E1E8F4; background:#fff; color:var(--tinta); font-family:inherit; font-weight:700; font-size:13.5px; padding:8px 12px; border-radius:14px; outline:none; max-width:100%; }
+  @media (max-width: 600px){ .dia-filtros select{ margin-left:0; width:100%; } }
+  .dia-resumen{ display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px; }
+  .dia-resumen > div{ background:#fff; border-radius:18px; padding:12px 14px; box-shadow:0 2px 12px rgba(30,70,140,.07); display:flex; flex-direction:column; }
+  .dia-resumen b{ font-size:26px; line-height:1.1; color:var(--tinta); }
+  .dia-resumen b.pos{ color:var(--verde); } .dia-resumen b.neg{ color:var(--rojo); }
+  .dia-resumen span{ font-weight:700; color:var(--tinta); font-size:13.5px; }
+  .dia-resumen small{ color:var(--gris); font-size:12.5px; }
+  .dia-resumen p{ grid-column:1/-1; font-size:12.5px; color:var(--gris); margin:-2px 2px 0; }
+  .dia-grupo{ padding:6px 0 8px !important; margin-bottom:14px; overflow:hidden; }
+  .dia-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px 8px; flex-wrap:wrap; }
+  .dia-cab h3{ font-size:16px; color:var(--azul-osc); margin:0; }
+  .dia-cab span{ display:flex; gap:6px; flex-wrap:wrap; }
+  .dia-cab em{ font-style:normal; font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; background:#EEF2F8; color:var(--gris); }
+  .dia-cab em.pos{ background:var(--verde-cl); color:var(--verde); } .dia-cab em.neg{ background:var(--rojo-cl); color:var(--rojo); }
+  .dia-item{ display:flex; align-items:center; gap:10px; padding:9px 16px; border-top:1px solid #EEF2F8; cursor:pointer; transition:background .15s; }
+  .dia-item:hover{ background:#F6F9FE; } .dia-item:active{ background:#EEF4FD; }
+  .dia-item .hora{ font-size:12px; font-weight:700; color:var(--gris); width:40px; flex:none; font-variant-numeric:tabular-nums; }
+  .dia-item .av{ width:34px; height:34px; font-size:15px; flex:none; }
+  .dia-item .av.bote{ background:var(--oro-cl); font-size:17px; }
+  .dia-item .txt{ flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+  .dia-item .txt b{ font-size:14.5px; color:var(--tinta); }
+  .dia-item .txt span{ font-size:13px; color:var(--gris); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dia-item .imp{ font-weight:800; font-size:15.5px; flex:none; min-width:44px; text-align:right; font-variant-numeric:tabular-nums; }
+  .dia-item .imp.pos{ color:var(--verde); } .dia-item .imp.neg{ color:var(--rojo); } .dia-item .imp.gasto{ color:var(--oro-osc); }
+  .dia-item.t-multa{ box-shadow:inset 4px 0 0 var(--rojo); } .dia-item.t-plus{ box-shadow:inset 4px 0 0 var(--verde); }
+  .dia-mas{ display:block; margin:4px auto 20px; }
+  .dia-fin{ text-align:center; color:var(--gris); font-size:13px; margin:6px 0 22px; }
+  .dia-esqueleto{ display:flex; flex-direction:column; gap:12px; }
+  .dia-esqueleto div{ height:38px; border-radius:12px; background:linear-gradient(90deg,#EEF2F8 25%,#F7F9FD 50%,#EEF2F8 75%); background-size:200% 100%; animation:dia-brillo 1.2s linear infinite; }
+  @keyframes dia-brillo{ to{ background-position:-200% 0; } }
+  .nav button{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 </style>
 </head>
 <body>
@@ -1078,7 +1116,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-lluvi3';
+const APP_VER = '2026-12-16-historial';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1101,7 +1139,7 @@ let S = { pin: localStorage.getItem('lluvi_pin') || '', estado: null, tab: 'nino
 /* ============================ API ============================ */
 // carga: texto para la pantalla de carga (acciones grandes: borrar, pagar…). Sin texto, las escrituras
 // enseñan una pastilla pequeña de "Guardando…". Las lecturas no enseñan nada.
-const SOLO_LEER = ['estado', 'historial', 'familia', 'login', 'papelera'];
+const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi'];
 async function api(action, data = {}, carga) {
   const fin = SOLO_LEER.includes(action) ? null : carga ? pantallaCarga(carga) : guardando();
   try {
@@ -1548,9 +1586,9 @@ async function recargar() { setEstado(await api('estado')); if (S.abierto) pinta
 
 let ANIM = true;
 const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
-const TABS = ['ninos', 'sueldo', 'resumen', 'tarjetas', 'papelera', 'ayuda'];
-const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'] };
-const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda })[k]();
+const TABS = ['ninos', 'sueldo', 'resumen', 'historial', 'tarjetas', 'papelera', 'ayuda'];
+const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], historial: ['📜', 'Historial'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'] };
+const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, historial: tabHistorial, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda })[k]();
 function pintarPanel(anim = true) {
   document.body.classList.add('panel');
   ANIM = anim && !QUIETO;
@@ -1578,6 +1616,7 @@ function despuesDeTab() {
   }
   if (S.tab === 'ayuda') guardar('vioAyuda', true);
   if (S.tab === 'papelera') cargarPapelera();
+  if (S.tab === 'historial') cargarDiario();
   if (S.tab === 'sueldo') montarMantener(document.getElementById('btnDeshacerSueldo'), deshacerSueldo);
   if (S.tab === 'ayuda') { delete SEGLUZ.ayuda; montarSegLuz(document.querySelector('.ay-modo'), 'ayuda'); }
 }
@@ -2036,15 +2075,19 @@ const AYUDA = [
   ]},
   { s: '🧭 Moverse por el panel', items: [
     { ic: '👆', t: 'Las pestañas',
-      m: 'Están en la barra de abajo: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.',
-      p: 'Están en el menú de la izquierda: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.' },
+      m: 'Están en la barra de abajo: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>📜 Historial</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.',
+      p: 'Están en el menú de la izquierda: <b>👧 Niños</b> para apuntar cosas, <b>💧 Sueldo</b> para pagar la semana, <b>📊 Resumen</b>, <b>📜 Historial</b>, <b>💳 Tarjetas</b>, <b>🗑️ Papelera</b> y <b>❓ Ayuda</b>, que es esta página.' },
     { ic: '🫧', t: 'Arrastrar la barra', solo: 'm', d: 'Pon el dedo sobre la pastilla de la pestaña elegida y deslízalo por la barra: la lupa te sigue y al soltar cambia de pestaña.', demo: 'drag' },
     { ic: '↔️', t: 'Deslizar la pantalla', solo: 'm', d: 'Desliza el dedo a la izquierda o a la derecha en cualquier parte para pasar a la pestaña de al lado.', demo: 'swipe' },
     { ic: '🫧', t: 'Arrastrar el menú', solo: 'p', d: 'Haz clic sobre la pestaña marcada del menú de la izquierda, mantén y arrastra arriba o abajo: la pastilla te sigue y al soltar cambia de pestaña. También puedes hacer clic directamente en la que quieras.' },
-    { ic: '⌨️', t: 'Atajos de teclado', solo: 'p', d: '<b>1 a 6</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
+    { ic: '⌨️', t: 'Atajos de teclado', solo: 'p', d: '<b>1 a 7</b> cambian de pestaña, <b>/</b> salta al buscador, <b>Enter</b> abre el primer niño encontrado, <b>Esc</b> cierra la ficha y <b>?</b> abre esta ayuda.', demo: 'teclas' },
     { ic: '🔄', t: 'Actualizar',
       m: 'Arriba del todo, arrastra la pantalla hacia abajo hasta que salga la Lluvimoneda y suelta. Trae lo último que hayan apuntado otros monitores.', dm: 'pull',
       p: 'Pulsa <b>F5</b> (en Mac <b>Cmd + R</b>) para traer lo último que hayan apuntado otros monitores desde el móvil o desde otro ordenador.' },
+  ]},
+  { s: '📜 Historial', items: [
+    { ic: '📜', t: 'Lo apuntado día a día', d: 'En la pestaña <b>📜 Historial</b> salen todas las multas y pluses que se apuntan, agrupados por días (hoy, ayer…), con la hora, el niño y cuánto. Toca una línea para abrir la ficha de ese niño.' },
+    { ic: '🔎', t: 'Filtrar', d: 'Arriba puedes elegir ver solo <b>multas</b>, solo <b>pluses</b>, la <b>tienda</b> o <b>todo</b> (sueldos y Bote incluidos), y elegir un niño concreto. Abajo, <b>Ver 7 días más</b> trae días anteriores.' },
   ]},
   { s: '💧 Lluvi, la ayudante', items: [
     { ic: '💧', t: 'Hablar con Lluvi', d: 'Pulsa el botón <b>💧 Lluvi</b> (abajo a la derecha) y pregúntale lo que quieras: dudas de las normas, cómo va un niño, quién lleva más multas o ideas para el grupo.' },
@@ -2609,6 +2652,9 @@ function demoApi(action, d) {
     case 'estado': { const vac = (DB.horario || 'curso') !== 'curso'; return { centro: 'Centro Lluvia', sueldoDiario: 20, icl: 5, horario: DB.horario || 'curso', bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
       ninos: DB.ninos.map(n => ({ ...n, diasSemCurso: n.diasSem ?? 'LMXJV'.slice(0, n.dias ?? 5), dias: vac ? 5 : (n.dias ?? 5), diasSem: vac ? 'LMXJV' : n.diasSem, cobradoSemana: DB.movs.filter(m => m.id === n.id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0), pagadoSemana: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes), saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy) })) }; }
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
+    case 'diario': { const dias = Math.max(1, Math.min(60, d.dias || 7)); const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - (dias - 1));
+      const nom = id => id === 'BOTE' ? 'Bote Común' : (DB.ninos.find(n => n.id === id) || {}).nombre || '?';
+      return { diario: DB.movs.filter(m => new Date(m.fecha) >= desde).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).map(m => ({ f: m.fecha, id: m.id, n: nom(m.id), t: m.tipo, c: m.concepto, e: m.emoji, i: m.importe })), dias, hayMas: DB.movs.some(m => new Date(m.fecha) < desde) }; }
     case 'limpiar': { const fuera = DB.movs.filter(m => m.id === d.id); if (!fuera.length) throw new Error('No tiene nada que limpiar'); DB.papelera = (DB.papelera || []).concat([{ id: d.id, movs: fuera, lid: 'L' + Math.random().toString(36).slice(2, 8), borrado: new Date().toISOString() }]); DB.movs = DB.movs.filter(m => m.id !== d.id); return { limpiados: fuera.length, estado: demoApi('estado', {}), movimientos: [] }; }
     case 'papelera': return { limpiezas: (DB.papelera || []).slice().reverse().map(g => ({ limpieza: g.lid, id: g.id, nombre: (DB.ninos.find(n => n.id === g.id) || {}).nombre || '?', existe: true, borrado: g.borrado, total: g.movs.reduce((a, m) => a + m.importe, 0), cantidad: g.movs.length, movimientos: g.movs.slice().sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 40) })) };
     case 'vaciar': { const pap = DB.papelera || []; const j = pap.findIndex(g => g.lid === d.limpieza); if (j < 0) throw new Error('No encuentro eso'); pap.splice(j, 1); return demoBase('papelera', {}); }
@@ -2662,7 +2708,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (S.abierto) return;
-  if (['1', '2', '3', '4', '5', '6'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
+  if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
   if (e.key === '?') { cambiarTab('ayuda'); return; }
   if (e.key === '/') { e.preventDefault(); if (S.tab !== 'ninos') cambiarTab('ninos'); setTimeout(() => document.querySelector('.buscar')?.focus(), 60); }
 });
@@ -2984,6 +3030,84 @@ async function demoLluvi(d) {
   if (/pele|conflict|discut/.test(q)) return { texto: 'Prueba así:\n- Separa con calma y que cada uno cuente su versión sin interrumpir.\n- Pregunta: «¿Cómo lo podemos arreglar?» y deja que propongan ellos.\n- Si lo arreglan bien, ¡Lluvi-reparación +1 para los dos! 🔄', propuestas: [] };
   return { texto: 'Esto es la **demo**, así que aquí no tengo IA de verdad 💧 En la app real te contesto a todo: normas, saldos, ideas… Prueba a escribirme «Ponle un plus a ' + (E.ninos[0] || {}).nombre + '».', propuestas: [] };
 }
+
+/* ============ HISTORIAL: todo lo que se apunta, día a día ============ */
+const DIARIO = { dias: 7, datos: null, hayMas: false, filtro: 'pm', nino: '', cargando: false, error: '' };
+const DIARIO_FILTROS = { pm: ['⭐⚠️', 'Pluses y multas'], multa: ['⚠️', 'Multas'], plus: ['⭐', 'Pluses'], tienda: ['🛍️', 'Tienda'], todo: ['📋', 'Todo'] };
+function diarioPasa(m) {
+  const f = DIARIO.filtro;
+  if (DIARIO.nino && m.id !== DIARIO.nino) return false;
+  if (f === 'pm') return m.t === 'plus' || m.t === 'multa';
+  if (f === 'tienda') return m.t === 'tienda' || m.t === 'salida';
+  if (f === 'todo') return true;
+  return m.t === f;
+}
+function diaClave(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function nombreDia(d) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  const dif = Math.round((hoy - x) / 864e5);
+  const largo = x.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  return dif === 0 ? 'Hoy · ' + largo : dif === 1 ? 'Ayer · ' + largo : largo.charAt(0).toUpperCase() + largo.slice(1);
+}
+function tabHistorial() {
+  const E = S.estado;
+  return `<div class="titulo ${A(0)}">📜 Historial</div>
+    <div class="sub">Todo lo que se apunta, día a día. Toca una línea para abrir la ficha del niño.</div>
+    <div class="dia-filtros ${A(1)}">${Object.entries(DIARIO_FILTROS).map(([k, [ic, t]]) => `<button class="${DIARIO.filtro === k ? 'on' : ''}" onclick="filtrarDiario('${k}')">${ic} ${t}</button>`).join('')}
+      <select aria-label="Filtrar por niño" onchange="DIARIO.nino=this.value;sonar('clic');repintarDiario()"><option value="">👧 Todos los niños</option>${E.ninos.map(n => `<option value="${esc(n.id)}" ${DIARIO.nino === n.id ? 'selected' : ''}>${esc(n.nombre)}</option>`).join('')}<option value="BOTE" ${DIARIO.nino === 'BOTE' ? 'selected' : ''}>🏆 Bote Común</option></select></div>
+    <div id="diarioLista">${listaDiario()}</div>`;
+}
+function filtrarDiario(k) { DIARIO.filtro = k; sonar('clic'); document.querySelectorAll('.dia-filtros button').forEach((b, i) => b.classList.toggle('on', Object.keys(DIARIO_FILTROS)[i] === k)); repintarDiario(); }
+function repintarDiario() { const el = document.getElementById('diarioLista'); if (el) el.innerHTML = listaDiario(); }
+function listaDiario() {
+  if (DIARIO.error && !DIARIO.datos) return `<div class="card vacio">😕 ${esc(DIARIO.error)}<br><button class="btn" style="margin-top:12px" onclick="cargarDiario()">Reintentar</button></div>`;
+  if (!DIARIO.datos) return `<div class="card dia-esqueleto">${'<div></div>'.repeat(6)}</div>`;
+  const E = S.estado;
+  const idx = {}; E.ninos.forEach((n, i) => idx[n.id] = i);
+  const lista = DIARIO.datos.filter(diarioPasa);
+  // resumen del periodo
+  const pl = lista.filter(m => m.t === 'plus'), mu = lista.filter(m => m.t === 'multa');
+  const cuenta = arr => { const c = {}; arr.forEach(m => { if (m.id !== 'BOTE') c[m.id] = (c[m.id] || 0) + 1; }); const top = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return top ? { n: (E.ninos.find(x => x.id === top[0]) || { nombre: lista.find(m => m.id === top[0])?.n || '?' }).nombre, v: top[1] } : null; };
+  const tp = cuenta(pl), tm = cuenta(mu);
+  const periodo = DIARIO.dias === 1 ? 'hoy' : `estos ${DIARIO.dias} días`;
+  let html = `<div class="dia-resumen ${A(2)}">
+    <div><b class="pos">${pl.length}</b><span>pluses</span><small>+${pl.reduce((s, m) => s + m.i, 0)} LM</small></div>
+    <div><b class="neg">${mu.length}</b><span>multas</span><small>${mu.reduce((s, m) => s + m.i, 0) ? '−' + Math.abs(mu.reduce((s, m) => s + m.i, 0)) : 0} LM</small></div>
+    ${!DIARIO.nino && tp ? `<div><b>🏅</b><span>Más pluses</span><small>${esc(tp.n)} (${tp.v})</small></div>` : ''}
+    ${!DIARIO.nino && tm ? `<div><b>⚠️</b><span>Más multas</span><small>${esc(tm.n)} (${tm.v})</small></div>` : ''}
+    <p>Contando ${periodo}${DIARIO.filtro === 'pm' || DIARIO.filtro === 'todo' ? '' : ' (solo ' + DIARIO_FILTROS[DIARIO.filtro][1].toLowerCase() + ')'}.</p></div>`;
+  if (!lista.length) html += `<div class="card vacio">🌤️ No hay nada apuntado ${periodo} con este filtro.</div>`;
+  const grupos = [];
+  lista.forEach(m => { const d = new Date(m.f), k = diaClave(d); let g = grupos[grupos.length - 1]; if (!g || g.k !== k) { g = { k, d, items: [] }; grupos.push(g); } g.items.push(m); });
+  grupos.forEach((g, gi) => {
+    const gp = g.items.filter(m => m.t === 'plus').reduce((s, m) => s + m.i, 0), gm = g.items.filter(m => m.t === 'multa').reduce((s, m) => s + m.i, 0);
+    html += `<div class="card dia-grupo ${A(gi + 3)}"><div class="dia-cab"><h3>${esc(nombreDia(g.d))}</h3><span>${gp ? `<em class="pos">+${gp}</em>` : ''}${gm ? `<em class="neg">−${Math.abs(gm)}</em>` : ''}<em>${g.items.length} ${g.items.length === 1 ? 'apunte' : 'apuntes'}</em></span></div>
+      ${g.items.map(m => {
+        const n = E.ninos.find(x => x.id === m.id), esBote = m.id === 'BOTE';
+        const av = esBote ? '<div class="av bote">🏆</div>' : n ? avatar(n, idx[m.id]) : `<div class="av" style="background:#9AA8BF">${esc((m.n || '?').charAt(0))}</div>`;
+        const hora = new Date(m.f).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const cls = m.i > 0 ? 'pos' : m.i < 0 ? (m.t === 'multa' ? 'neg' : 'gasto') : '';
+        return `<div class="dia-item t-${esc(m.t)}" ${n ? `onclick="abrirNino('${n.id}')" role="button" tabindex="0"` : ''}>
+          <span class="hora">${hora}</span>${av}<div class="txt"><b>${esc(esBote ? 'Bote Común' : (n ? n.nombre : m.n))}</b><span>${esc(m.e || '')} ${esc(m.c)}</span></div>
+          <span class="imp ${cls}">${m.i > 0 ? '+' + m.i : m.i < 0 ? '−' + Math.abs(m.i) : (/incidencia/i.test(m.c) ? '🚨' : '0')}</span></div>`;
+      }).join('')}</div>`;
+  });
+  if (DIARIO.hayMas && DIARIO.dias < 60) html += `<button class="btn dia-mas" onclick="masDiario()" ${DIARIO.cargando ? 'disabled' : ''}>${DIARIO.cargando ? 'Cargando…' : '📅 Ver 7 días más'}</button>`;
+  else if (DIARIO.datos.length) html += `<p class="dia-fin">${DIARIO.hayMas ? 'Se muestran como mucho los últimos 60 días.' : 'Esto es todo lo que hay apuntado. 💧'}</p>`;
+  return html;
+}
+async function cargarDiario() {
+  if (DIARIO.cargando) return;
+  DIARIO.cargando = true; DIARIO.error = '';
+  try {
+    const r = await api('diario', { dias: DIARIO.dias });
+    DIARIO.datos = r.diario || []; DIARIO.hayMas = !!r.hayMas;
+  } catch (e) { DIARIO.error = e.message || 'No se ha podido cargar el historial'; }
+  DIARIO.cargando = false;
+  if (S.tab === 'historial' && !S.abierto) { ANIM = false; repintarDiario(); }
+}
+function masDiario() { DIARIO.dias = Math.min(60, DIARIO.dias + 7); sonar('clic'); cargarDiario(); repintarDiario(); }
 </script>
 </body>
 </html>

@@ -175,6 +175,7 @@ function manejar_(d) {
     case 'login':      return { centro: conf_('NOMBRE_CENTRO') };
     case 'estado':     return estado_();
     case 'historial':  return historial_(d.id);
+    case 'diario':     return diario_(d.dias);
     case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
     case 'sueldo':     return conLock_(() => tras_(sueldo_(d.pagos || d.ids || []), null));
     case 'deshacerSueldo': return conLock_(() => tras_(deshacerSueldoSemana_(d.id), null));
@@ -318,7 +319,7 @@ function movs_() {
   const filas = hoja_(HOJA_MOV).getDataRange().getValues().slice(1);
   return MEMO.movs = filas.filter(f => f[1] !== '').map(f => ({
     fecha: f[0] instanceof Date ? f[0] : new Date(f[0]),
-    id: String(f[1]), tipo: String(f[3]), concepto: String(f[4]),
+    id: String(f[1]), nombre: String(f[2]), tipo: String(f[3]), concepto: String(f[4]),
     emoji: String(f[5]), importe: Number(f[6]) || 0, mid: String(f[7]),
   }));
 }
@@ -447,6 +448,20 @@ function historial_(id) {
   return conCache_('his_' + id, () => {
     const movs = movs_().filter(m => m.id === String(id)).sort((a, b) => b.fecha - a.fecha).slice(0, 60);
     return { movimientos: movs.map(serial_) };
+  });
+}
+
+// Todo lo que se ha apuntado en los últimos días, de todos los niños (para el Historial día a día)
+function diario_(dias) {
+  dias = Math.max(1, Math.min(60, Math.round(Number(dias) || 7)));
+  return conCache_('diario_' + dias, () => {
+    const desde = new Date();
+    desde.setHours(0, 0, 0, 0);
+    desde.setDate(desde.getDate() - (dias - 1));
+    const todos = movs_();
+    const lista = todos.filter(m => m.fecha >= desde).sort((a, b) => b.fecha - a.fecha).slice(0, 2500)
+      .map(m => ({ f: m.fecha.toISOString(), id: m.id, n: m.nombre, t: m.tipo, c: m.concepto, e: m.emoji, i: m.importe }));
+    return { diario: lista, dias: dias, hayMas: todos.some(m => m.fecha < desde) };
   });
 }
 
@@ -1004,7 +1019,7 @@ function lluviSistema_(abierto) {
     '- BOTE COMÚN: la hucha del grupo. Se llena con el ICL, con LM que los niños quieran meter de su cuenta y con +10 cuando todo el grupo tiene un día genial (eso lo suman los profes). Metas de premio de grupo: 200, 300 y 400 LM. Nunca baja de 0.',
     '',
     'LA APP (Lluvibanco, panel de profes)',
-    '- Pestañas: 👧 Niños (tocas un niño y se abre su ficha con Pluses, Multas, Tienda y Más), 💧 Sueldo, 📊 Resumen, 💳 Tarjetas, 🗑️ Papelera y ❓ Ayuda.',
+    '- Pestañas: 👧 Niños (tocas un niño y se abre su ficha con Pluses, Multas, Tienda y Más), 💧 Sueldo, 📊 Resumen, 📜 Historial (todo lo apuntado día a día, con filtros de multas, pluses, tienda y por niño), 💳 Tarjetas, 🗑️ Papelera y ❓ Ayuda.',
     '',
     'DATOS DE AHORA (' + lluviFecha_() + ')',
     '- Horario: ' + hor.emoji + ' ' + hor.nombre,
