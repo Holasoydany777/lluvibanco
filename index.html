@@ -1126,6 +1126,11 @@
   .av-grid.cosas{ grid-template-columns:repeat(6, 1fr); }
   .av-grid button{ font-size:22px; padding:5px 0; border-radius:10px; background:#F4F7FC; border:2px solid transparent; line-height:1.2; }
   .av-grid button.on{ border-color:var(--azul); background:#E4F0FF; }
+  .av-fila{ display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:thin; }
+  .av-fila button{ flex:none; width:54px; height:54px; border-radius:50%; padding:0; background:#EEF3FB; border:3px solid transparent; overflow:hidden; scroll-snap-align:start; transition:transform .15s; }
+  .av-fila button svg{ width:100%; height:100%; display:block; }
+  .av-fila button.on{ border-color:var(--azul); background:#DCEBFF; transform:scale(1.04); }
+  .av-fila button:active{ transform:scale(.94); }
   .av-fondos{ display:flex; flex-wrap:wrap; gap:7px; justify-content:center; }
   .av-fondos button{ width:30px; height:30px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px #E1E8F4; }
   .av-fondos button.on{ box-shadow:0 0 0 3px var(--azul); }
@@ -1154,7 +1159,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-fotos3';
+const APP_VER = '2026-12-16-avatares';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -3312,15 +3317,13 @@ function repintarFotos() {
   if (S.abierto) pintarNino(); else if (document.body.classList.contains('panel')) pintarPanel(false);
 }
 
-const AV_CARAS = ['🦊', '🐼', '🦁', '🐸', '🦄', '🐙', '🐶', '🐱', '🐯', '🐨', '🐵', '🦖', '🐧', '🐰', '🐻', '🦉', '🐢', '🐝', '🦋', '🐬', '🦕', '🐮', '🐷', '🐲', '👽', '🤖', '👻', '🧙', '🦸', '🧜', '⚽', '🌈'];
 const AV_FONDOS = [['#5CC2FF', '#1E63C9'], ['#7BE0A6', '#159A63'], ['#FFD66B', '#FF8A3D'], ['#FF9EC4', '#E5562B'], ['#C9B2FF', '#6A43D6'], ['#7FE7E0', '#2AA7C9'], ['#FFE680', '#D18A0B'], ['#FFB3B3', '#C2417F'], ['#B5F2FF', '#4F86E0'], ['#E7E9EE', '#8A93A6']];
-const AV_COSAS = ['', '👑', '🎩', '🧢', '🕶️', '🎀', '⭐', '🎧', '🌸', '⚡', '💧', '🎓'];
 let FE = null; // estado del editor de foto
 
 function abrirFoto(id) {
   const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
   const r = Math.random, al = a => a[Math.floor(r() * a.length)];
-  FE = { id, nombre: n.nombre, modo: 'avatar', img: null, zoom: 1, dx: 0, dy: 0, cara: al(AV_CARAS), fondo: Math.floor(r() * AV_FONDOS.length), cosa: '', tenia: !!fotoDe(n) };
+  FE = { id, nombre: n.nombre, modo: 'avatar', img: null, zoom: 1, dx: 0, dy: 0, av: avatarAlAzar(), tenia: !!fotoDe(n), dib: 0 };
   sonar('abrir');
   const o = overlay(`<div class="foto-box">
     <h3>📷 Foto de ${esc(n.nombre)}</h3>
@@ -3339,10 +3342,7 @@ function modoFoto(m) {
   document.querySelectorAll('.foto-tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
   const c = document.getElementById('fotoControles');
   if (m === 'avatar') {
-    c.innerHTML = `<div class="av-tit">Personaje</div><div class="av-grid">${AV_CARAS.map(x => `<button class="${FE.cara === x ? 'on' : ''}" onclick="FE.cara='${x}';marcarAv(this);dibujarFoto()">${x}</button>`).join('')}</div>
-      <div class="av-tit">Color</div><div class="av-fondos">${AV_FONDOS.map((f, i) => `<button class="${FE.fondo === i ? 'on' : ''}" style="background:linear-gradient(135deg,${f[0]},${f[1]})" aria-label="Color ${i + 1}" onclick="FE.fondo=${i};marcarAv(this);dibujarFoto()"></button>`).join('')}</div>
-      <div class="av-tit">Complemento</div><div class="av-grid cosas">${AV_COSAS.map(x => `<button class="${FE.cosa === x ? 'on' : ''}" onclick="FE.cosa='${x}';marcarAv(this);dibujarFoto()">${x || '🚫'}</button>`).join('')}</div>
-      <button class="btn azar" onclick="avatarAzar()">🎲 Al azar</button>`;
+    c.innerHTML = opcionesAvatar();
   } else {
     c.innerHTML = `<button class="btn" style="width:100%" onclick="document.getElementById('fotoArchivo').click()">${FE.img ? '🔄 Elegir otra' : '📷 Hacer foto o elegir de la galería'}</button>
       ${FE.img ? `<label class="foto-zoom">🔍<input type="range" min="1" max="3" step="0.01" value="${FE.zoom}" oninput="FE.zoom=+this.value;dibujarFoto()"></label><p class="foto-nota">Arrastra la foto para colocarla.</p>` : '<p class="foto-nota">Pide permiso a la familia antes de poner una foto real del niño.</p>'}`;
@@ -3351,66 +3351,168 @@ function modoFoto(m) {
   montarArrastreFoto();
 }
 function marcarAv(b) { b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sonar('clic'); }
-function avatarAzar() {
-  const al = a => a[Math.floor(Math.random() * a.length)];
-  FE.cara = al(AV_CARAS); FE.fondo = Math.floor(Math.random() * AV_FONDOS.length); FE.cosa = Math.random() < .6 ? al(AV_COSAS.slice(1)) : '';
-  sonar('chispa'); modoFoto('avatar');
+function avatarAzar() { FE.av = avatarAlAzar(); sonar('chispa'); modoFoto('avatar'); }
+// Cada opción se ve con una miniatura del propio avatar, así se ve cómo queda antes de elegirla
+function opcionesAvatar() {
+  const av = FE.av;
+  const fila = (tit, clave, valores, nombre, vista = '10 0 180 180') => `<div class="av-tit">${tit}</div><div class="av-fila">${valores.map(v => {
+    const o = { ...av, [clave]: v }, sel = String(av[clave]) === String(v);
+    return `<button class="${sel ? 'on' : ''}" title="${esc(nombre(v))}" aria-label="${esc(nombre(v))}" onclick="elegirAv('${clave}', ${typeof v === 'number' ? v : `'${v}'`})">${svgAvatar(o, false).replace('viewBox="0 0 200 200"', `viewBox="${vista}"`)}</button>`;
+  }).join('')}</div>`;
+  const colores = (tit, clave, lista, css) => `<div class="av-tit">${tit}</div><div class="av-fondos">${lista.map((f, i) => `<button class="${av[clave] === i ? 'on' : ''}" style="background:${css(f)}" aria-label="${tit} ${i + 1}" onclick="elegirAv('${clave}', ${i})"></button>`).join('')}</div>`;
+  return fila('Personaje', 'sp', Object.keys(AVS), v => AVS[v].n)
+    + fila('Complemento', 'cosa', Object.keys(AV_COSAS2), v => AV_COSAS2[v])
+    + fila('Ojos', 'ojos', Object.keys(AV_OJOS), v => AV_OJOS[v], '58 70 84 84')
+    + fila('Boca', 'boca', Object.keys(AV_BOCAS), v => AV_BOCAS[v], '62 90 76 76')
+    + colores('Camiseta', 'ropa', AV_ROPA, f => f)
+    + colores('Fondo', 'fondo', AV_FONDOS, f => `linear-gradient(135deg,${f[0]},${f[1]})`)
+    + `<button class="btn azar" onclick="avatarAzar()">🎲 Al azar</button>`;
 }
-// Dibuja un emoji en un lienzo aparte y mide dónde está de verdad (su caja y dónde empieza la cabeza)
-const CAJAS_EMOJI = {};
-function cajaEmoji(txt) {
-  if (CAJAS_EMOJI[txt]) return CAJAS_EMOJI[txt];
-  const P = 200, S = 320, c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d', { willReadFrequently: true });
-  x.font = `${P}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText(txt, S / 2, S / 2);
-  const d = x.getImageData(0, 0, S, S).data;
-  let x0 = S, x1 = -1, y0 = S, y1 = -1;
-  for (let y = 0; y < S; y++) for (let k = 0; k < S; k++) if (d[(y * S + k) * 4 + 3] > 60) { if (k < x0) x0 = k; if (k > x1) x1 = k; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  if (x1 < 0) { x0 = y0 = S * .2; x1 = y1 = S * .8; }
-  // centro de la parte de arriba (la "coronilla"): media de los píxeles del 12 % superior
-  let sx = 0, n = 0; const lim = y0 + Math.max(4, (y1 - y0) * .12);
-  for (let y = y0; y <= lim; y++) for (let k = x0; k <= x1; k++) if (d[(y * S + k) * 4 + 3] > 60) { sx += k; n++; }
-  return CAJAS_EMOJI[txt] = { c, x0, x1, y0, y1, w: x1 - x0 + 1, h: y1 - y0 + 1, cx: n ? sx / n : (x0 + x1) / 2 };
+function elegirAv(clave, v) {
+  FE.av[clave] = v; sonar('clic');
+  const c = document.getElementById('fotoControles'), sc = c ? [...c.querySelectorAll('.av-fila')].map(f => f.scrollLeft) : [];
+  if (c) { c.innerHTML = opcionesAvatar(); [...c.querySelectorAll('.av-fila')].forEach((f, i) => f.scrollLeft = sc[i] || 0); }
+  dibujarFoto();
 }
-// Dónde va cada complemento, respecto a la caja del personaje (w = ancho, h = alto)
-const AV_SITIO = {
-  '👑': { ancho: .5, abajo: .1, x: 'cabeza' }, '🎩': { ancho: .55, abajo: .12, x: 'cabeza' }, '🧢': { ancho: .62, abajo: .2, x: 'cabeza', dx: .06 }, '🎓': { ancho: .62, abajo: .14, x: 'cabeza' },
-  '🎀': { ancho: .34, abajo: .2, x: 'cabeza', dx: .26 }, '🌸': { ancho: .3, abajo: .22, x: 'cabeza', dx: -.28 },
-  '🕶️': { ancho: .62, centroY: .46, x: 'centro' }, '🎧': { ancho: 1.12, centroY: .4, x: 'centro', detras: true },
-  '⭐': { ancho: .3, centroY: .02, x: 'derecha' }, '⚡': { ancho: .3, centroY: .02, x: 'derecha' }, '💧': { ancho: .28, centroY: .02, x: 'derecha' },
+
+/* ==================== CREADOR DE AVATARES (dibujados) ==================== */
+// Todos los personajes tienen la cabeza en el mismo sitio (centro 100,104 · radio 50 en un lienzo de 200),
+// así los complementos (sombreros, gafas, cascos…) están dibujados a medida y encajan siempre.
+const AVS = {
+  gato:     { n: 'Gato', ic: '🐱', piel: '#F6A94F', claro: '#FFE2BD', osc: '#D9822B' },
+  perro:    { n: 'Perro', ic: '🐶', piel: '#D9A066', claro: '#F6E1C6', osc: '#8B5A2B' },
+  zorro:    { n: 'Zorro', ic: '🦊', piel: '#F2853A', claro: '#FFFFFF', osc: '#3A2A2A' },
+  panda:    { n: 'Panda', ic: '🐼', piel: '#FAFAFA', claro: '#FFFFFF', osc: '#33333D', ojo: '#FFFFFF', brillo: '#33333D' },
+  oso:      { n: 'Oso', ic: '🐻', piel: '#A7744A', claro: '#E9C9A3', osc: '#5C3A1F' },
+  conejo:   { n: 'Conejo', ic: '🐰', piel: '#EEF0F5', claro: '#FFFFFF', osc: '#F49AB5' },
+  leon:     { n: 'León', ic: '🦁', piel: '#F7C04A', claro: '#FFE7A8', osc: '#C8661C' },
+  rana:     { n: 'Rana', ic: '🐸', piel: '#7CCB4E', claro: '#C9F0A6', osc: '#4E9A2C', ojosY: 70 },
+  koala:    { n: 'Koala', ic: '🐨', piel: '#A9B3BF', claro: '#E9EDF2', osc: '#3A3F4A' },
+  cerdito:  { n: 'Cerdito', ic: '🐷', piel: '#F8B4C2', claro: '#FFD6DF', osc: '#E07A93' },
+  unicornio:{ n: 'Unicornio', ic: '🦄', piel: '#FFF6FB', claro: '#FFFFFF', osc: '#E58FC4' },
+  monstruo: { n: 'Monstruo', ic: '👾', piel: '#9B7BEA', claro: '#C9B6FF', osc: '#6A43D6' },
+  alien:    { n: 'Alien', ic: '👽', piel: '#8EE07A', claro: '#C8F7BC', osc: '#4FA83E', grande: true },
+  robot:    { n: 'Robot', ic: '🤖', piel: '#B9C6D8', claro: '#E4EBF5', osc: '#6B7A92', ojo: '#5CF2FF', brillo: '#FFFFFF' },
 };
-function componerAvatar(ctx, W, cara, cosa) {
-  const p = cajaEmoji(cara);
-  // el personaje en "coordenadas de caja": de (0,0) a (w,h)
-  const piezas = [{ b: p, X: 0, Y: 0, w: p.w, h: p.h }];
-  if (cosa) {
-    const a = cajaEmoji(cosa), s = AV_SITIO[cosa] || { ancho: .35, centroY: .02, x: 'derecha' };
-    const aw = p.w * s.ancho, ah = aw * a.h / a.w;
-    const cx = s.x === 'cabeza' ? (p.cx - p.x0) + p.w * (s.dx || 0) : s.x === 'derecha' ? p.w * .9 : p.w / 2;
-    const Y = s.abajo !== undefined ? p.h * s.abajo - ah : p.h * s.centroY - ah / 2;
-    const pieza = { b: a, X: cx - aw / 2, Y, w: aw, h: ah };
-    if (s.detras) piezas.unshift(pieza); else piezas.push(pieza); // los cascos van detrás de la cabeza
+const AV_OJOS = { puntos: 'Normales', grandes: 'Grandes', felices: 'Felices', guino: 'Guiño', dormidos: 'Dormidos' };
+const AV_BOCAS = { sonrisa: 'Sonrisa', abierta: 'Risa', lengua: 'Lengua', gatuna: 'Gatuna', o: 'Sorpresa' };
+const AV_COSAS2 = { '': 'Nada', copa: 'Sombrero', corona: 'Corona', gorra: 'Gorra', birrete: 'Birrete', fiesta: 'Gorro de fiesta', mago: 'Gorro de mago', gafasSol: 'Gafas de sol', gafas: 'Gafas', cascos: 'Cascos', lazo: 'Lazo', flor: 'Flor', aureola: 'Aureola', bufanda: 'Bufanda' };
+const AV_ROPA = ['#2F80FF', '#E5484D', '#22B573', '#FFC93C', '#8E5BEA', '#FF8A3D', '#2AA7C9', '#3A3F4A'];
+let AV_N = 0;
+
+function svgAvatar(o, conFondo = true) {
+  const e = AVS[o.sp] || AVS.gato, id = 'a' + (++AV_N);
+  const F = AV_FONDOS[o.fondo] || AV_FONDOS[0];
+  const P = e.piel, C = e.claro, O = e.osc;
+  const ojoY = e.ojosY || 102, ojoC = e.ojo || '#2B2B3A', brillo = e.brillo || '#FFFFFF';
+  let detras = '', cabeza = `<circle cx="100" cy="104" r="50" fill="${P}"/>`, encima = '', bocaY = 124, bocaC = '#4A2B2B';
+  // ---- cada personaje ----
+  switch (o.sp) {
+    case 'gato':
+      detras = `<path d="M56 78 L60 30 L94 56 Z" fill="${P}"/><path d="M144 78 L140 30 L106 56 Z" fill="${P}"/><path d="M62 66 L64 42 L82 56 Z" fill="#F7A3B5"/><path d="M138 66 L136 42 L118 56 Z" fill="#F7A3B5"/>`;
+      encima = `<path d="M92 62 q8 6 16 0 M90 72 q10 5 20 0" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M95 114 h10 l-5 6 z" fill="#F07C98"/><path d="M60 116 h20 M60 124 l20 -4 M140 116 h-20 M140 124 l-20 -4" stroke="#7A5230" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`; break;
+    case 'perro':
+      encima = `<ellipse cx="100" cy="121" rx="24" ry="17" fill="${C}"/><ellipse cx="100" cy="112" rx="9" ry="6.5" fill="#3A2A2A"/><ellipse cx="54" cy="102" rx="15" ry="30" transform="rotate(18 54 102)" fill="${O}"/><ellipse cx="146" cy="102" rx="15" ry="30" transform="rotate(-18 146 102)" fill="${O}"/>`; bocaY = 128; break;
+    case 'zorro':
+      detras = `<path d="M50 84 L54 24 L96 54 Z" fill="${P}"/><path d="M150 84 L146 24 L104 54 Z" fill="${P}"/><path d="M54 24 L60 46 L68 38 Z M146 24 L140 46 L132 38 Z" fill="${O}"/><path d="M60 70 L60 44 L82 56 Z M140 70 L140 44 L118 56 Z" fill="#FFE3CC"/>`;
+      encima = `<path d="M52 108 Q76 104 100 128 Q124 104 148 108 Q140 150 100 154 Q60 150 52 108 Z" fill="${C}"/><ellipse cx="100" cy="120" rx="7" ry="5.5" fill="${O}"/>`; bocaY = 130; break;
+    case 'panda':
+      detras = `<circle cx="60" cy="62" r="16" fill="${O}"/><circle cx="140" cy="62" r="16" fill="${O}"/>`;
+      encima = `<ellipse cx="81" cy="103" rx="14" ry="17" transform="rotate(-22 81 103)" fill="${O}"/><ellipse cx="119" cy="103" rx="14" ry="17" transform="rotate(22 119 103)" fill="${O}"/><ellipse cx="100" cy="117" rx="7" ry="5" fill="${O}"/>`; bocaY = 127; break;
+    case 'oso':
+      detras = `<circle cx="60" cy="64" r="17" fill="${P}"/><circle cx="140" cy="64" r="17" fill="${P}"/><circle cx="60" cy="64" r="9" fill="${C}"/><circle cx="140" cy="64" r="9" fill="${C}"/>`;
+      encima = `<ellipse cx="100" cy="120" rx="22" ry="16" fill="${C}"/><ellipse cx="100" cy="112" rx="8" ry="6" fill="${O}"/>`; bocaY = 127; break;
+    case 'conejo':
+      detras = `<ellipse cx="80" cy="34" rx="12" ry="34" transform="rotate(-8 80 34)" fill="${P}"/><ellipse cx="120" cy="34" rx="12" ry="34" transform="rotate(8 120 34)" fill="${P}"/><ellipse cx="80" cy="36" rx="5.5" ry="24" transform="rotate(-8 80 36)" fill="#F7A3B5"/><ellipse cx="120" cy="36" rx="5.5" ry="24" transform="rotate(8 120 36)" fill="#F7A3B5"/>`;
+      encima = `<path d="M95 114 h10 l-5 6 z" fill="${O}"/><rect x="95" y="128" width="10" height="9" rx="2" fill="#fff" stroke="#E2E2EA" stroke-width="1"/>`; break;
+    case 'leon': {
+      let m = ''; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; m += `<circle cx="${100 + 60 * Math.cos(a)}" cy="${104 + 60 * Math.sin(a)}" r="17" fill="${O}"/>`; }
+      detras = `<circle cx="100" cy="104" r="62" fill="${O}"/>${m}<circle cx="66" cy="62" r="11" fill="${P}"/><circle cx="134" cy="62" r="11" fill="${P}"/>`;
+      encima = `<ellipse cx="100" cy="121" rx="20" ry="14" fill="${C}"/><path d="M93 112 h14 l-7 7 z" fill="#5C3A1F"/>`; bocaY = 127; break; }
+    case 'rana':
+      cabeza = `<ellipse cx="100" cy="112" rx="58" ry="44" fill="${P}"/><circle cx="76" cy="72" r="21" fill="${P}"/><circle cx="124" cy="72" r="21" fill="${P}"/><ellipse cx="100" cy="132" rx="40" ry="16" fill="${C}" opacity=".7"/>`;
+      encima = `<circle cx="93" cy="110" r="2.2" fill="${O}"/><circle cx="107" cy="110" r="2.2" fill="${O}"/>`; bocaY = 124; break;
+    case 'koala':
+      detras = `<circle cx="52" cy="80" r="25" fill="${P}"/><circle cx="148" cy="80" r="25" fill="${P}"/><circle cx="52" cy="80" r="14" fill="${C}"/><circle cx="148" cy="80" r="14" fill="${C}"/>`;
+      encima = `<ellipse cx="100" cy="114" rx="11" ry="14" fill="${O}"/>`; bocaY = 133; break;
+    case 'cerdito':
+      detras = `<path d="M58 70 L62 40 L86 58 Z" fill="${P}"/><path d="M142 70 L138 40 L114 58 Z" fill="${P}"/>`;
+      encima = `<ellipse cx="100" cy="118" rx="18" ry="13" fill="${O}"/><ellipse cx="94" cy="118" rx="3.5" ry="5" fill="#B9506A"/><ellipse cx="106" cy="118" rx="3.5" ry="5" fill="#B9506A"/>`; bocaY = 135; break;
+    case 'unicornio':
+      detras = `<path d="M62 70 L64 44 L84 58 Z" fill="${P}" stroke="#F1D8E8" stroke-width="2"/><path d="M138 70 L136 44 L116 58 Z" fill="${P}" stroke="#F1D8E8" stroke-width="2"/>`;
+      encima = `<path d="M100 14 L90 60 L110 60 Z" fill="#FFD24A" stroke="#E8A800" stroke-width="2" stroke-linejoin="round"/><path d="M94 46 l12 -4 M92 36 l14 -5 M96 26 l8 -3" stroke="#E8A800" stroke-width="2"/><path d="M58 70 Q40 96 52 130 Q58 112 66 104 Q60 126 72 146 Q74 118 82 98 Q84 72 100 58 Q72 56 58 70 Z" fill="#E58FC4"/><path d="M62 74 Q50 96 58 118" stroke="#B48CFF" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="118" rx="16" ry="11" fill="#FFE4F1"/><circle cx="95" cy="117" r="2" fill="#D17AA8"/><circle cx="105" cy="117" r="2" fill="#D17AA8"/>`; bocaY = 130; break;
+    case 'monstruo':
+      detras = `<path d="M66 64 L60 28 L86 56 Z" fill="#FFE7A8"/><path d="M134 64 L140 28 L114 56 Z" fill="#FFE7A8"/>`;
+      encima = `<circle cx="76" cy="82" r="5" fill="${C}"/><circle cx="128" cy="80" r="4" fill="${C}"/><circle cx="120" cy="140" r="5" fill="${C}"/>`; break;
+    case 'alien':
+      cabeza = `<path d="M100 48 C146 48 156 82 152 104 C148 132 124 156 100 156 C76 156 52 132 48 104 C44 82 54 48 100 48 Z" fill="${P}"/>`;
+      detras = `<path d="M84 52 L70 22 M116 52 L130 22" stroke="${O}" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="20" r="7" fill="#FFD24A"/><circle cx="130" cy="20" r="7" fill="#FFD24A"/>`; break;
+    case 'robot':
+      cabeza = `<rect x="50" y="56" width="100" height="96" rx="24" fill="${P}"/><rect x="58" y="84" width="84" height="38" rx="16" fill="#24304A"/>`;
+      detras = `<path d="M100 56 V30" stroke="${O}" stroke-width="5"/><circle cx="100" cy="26" r="8" fill="#FF5C5C"/><rect x="38" y="88" width="14" height="32" rx="5" fill="${O}"/><rect x="148" y="88" width="14" height="32" rx="5" fill="${O}"/>`;
+      encima = `<circle cx="62" cy="66" r="3" fill="${O}"/><circle cx="138" cy="66" r="3" fill="${O}"/>`; bocaC = '#24304A'; bocaY = 136; break;
   }
-  // se encaja todo junto en el círculo, centrado y con margen
-  const mx = Math.min(...piezas.map(q => q.X)), my = Math.min(...piezas.map(q => q.Y));
-  const Mx = Math.max(...piezas.map(q => q.X + q.w)), My = Math.max(...piezas.map(q => q.Y + q.h));
-  const k = Math.min(W * .74 / (Mx - mx), W * .74 / (My - my));
-  const ox = W / 2 - (mx + Mx) / 2 * k, oy = W * .52 - (my + My) / 2 * k;
-  piezas.forEach(q => ctx.drawImage(q.b.c, q.b.x0, q.b.y0, q.b.w, q.b.h, ox + q.X * k, oy + q.Y * k, q.w * k, q.h * k));
+  // ---- ojos ----
+  const ojo = (x, tipo) => {
+    const y = ojoY, g = e.grande ? 1.35 : 1;
+    if (tipo === 'felices') return `<path d="M${x - 8} ${y + 3} Q${x} ${y - 8} ${x + 8} ${y + 3}" stroke="${ojoC}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (tipo === 'dormidos') return `<path d="M${x - 8} ${y - 1} Q${x} ${y + 7} ${x + 8} ${y - 1}" stroke="${ojoC}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if (tipo === 'grandes') return `<circle cx="${x}" cy="${y}" r="${11 * g}" fill="#fff"/><circle cx="${x + 1}" cy="${y + 1}" r="${7.5 * g}" fill="${e.ojo && o.sp !== 'panda' ? ojoC : '#2B2B3A'}"/><circle cx="${x - 2}" cy="${y - 2.5}" r="${2.8 * g}" fill="#fff"/><circle cx="${x + 3.5}" cy="${y + 3}" r="${1.4 * g}" fill="#fff"/>`;
+    return `<ellipse cx="${x}" cy="${y}" rx="${6 * g}" ry="${7 * g}" fill="${ojoC}"/><circle cx="${x - 2}" cy="${y - 2.5}" r="${2.2 * g}" fill="${brillo}"/>`;
+  };
+  const t = o.ojos || 'puntos';
+  const ojos = t === 'guino' ? ojo(81, 'puntos') + ojo(119, 'felices') : ojo(81, t) + ojo(119, t);
+  // ---- boca ----
+  const y = bocaY, b = o.boca || 'sonrisa';
+  const boca = b === 'abierta' ? `<path d="M88 ${y - 2} Q100 ${y + 16} 112 ${y - 2} Z" fill="#7A2E3A" stroke="${bocaC}" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="100" cy="${y + 7}" rx="6" ry="3.5" fill="#FF8FA3"/>`
+    : b === 'lengua' ? `<path d="M89 ${y} Q100 ${y + 9} 111 ${y}" stroke="${bocaC}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M98 ${y + 4} q4 12 10 0 z" fill="#FF6F8E"/>`
+    : b === 'gatuna' ? `<path d="M89 ${y - 1} Q94.5 ${y + 6} 100 ${y - 1} Q105.5 ${y + 6} 111 ${y - 1}" stroke="${bocaC}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    : b === 'o' ? `<ellipse cx="100" cy="${y + 2}" rx="5" ry="6" fill="${bocaC}"/>`
+    : `<path d="M89 ${y} Q100 ${y + 10} 111 ${y}" stroke="${bocaC}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  const mofletes = o.sp === 'robot' ? `<rect x="64" y="126" width="12" height="5" rx="2.5" fill="#FF8FA3" opacity=".7"/><rect x="124" y="126" width="12" height="5" rx="2.5" fill="#FF8FA3" opacity=".7"/>`
+    : `<ellipse cx="72" cy="${ojoY + 16}" rx="8" ry="5" fill="#FF7FA0" opacity=".45"/><ellipse cx="128" cy="${ojoY + 16}" rx="8" ry="5" fill="#FF7FA0" opacity=".45"/>`;
+  // ---- complementos (todos hechos para la cabeza de radio 50) ----
+  let cosaDetras = '', cosa = '';
+  switch (o.cosa) {
+    case 'copa': cosa = `<ellipse cx="100" cy="58" rx="46" ry="9" fill="#23232E"/><rect x="73" y="10" width="54" height="50" rx="5" fill="#2E2E3B"/><rect x="73" y="42" width="54" height="10" fill="#E5484D"/><rect x="79" y="15" width="6" height="24" rx="3" fill="#fff" opacity=".14"/>`; break;
+    case 'corona': cosa = `<path d="M64 64 L62 32 L80 48 L92 22 L100 40 L108 22 L120 48 L138 32 L136 64 Z" fill="#FFC93C" stroke="#E09B12" stroke-width="3" stroke-linejoin="round"/><circle cx="62" cy="31" r="4.5" fill="#FFE27A"/><circle cx="92" cy="21" r="4.5" fill="#FFE27A"/><circle cx="108" cy="21" r="4.5" fill="#FFE27A"/><circle cx="138" cy="31" r="4.5" fill="#FFE27A"/><circle cx="100" cy="54" r="5.5" fill="#E5484D"/><circle cx="80" cy="57" r="4" fill="#3BA3FF"/><circle cx="120" cy="57" r="4" fill="#3BA3FF"/>`; break;
+    case 'gorra': cosa = `<path d="M50 84 Q50 42 100 40 Q150 42 150 84 Q100 72 50 84 Z" fill="#2F80FF"/><path d="M98 76 Q150 70 178 84 Q176 94 160 94 Q130 86 98 88 Z" fill="#1E5FC9"/><path d="M100 41 V74" stroke="#1E5FC9" stroke-width="2.5" opacity=".6"/><circle cx="100" cy="41" r="5" fill="#1E5FC9"/>`; break;
+    case 'birrete': cosa = `<path d="M66 44 V64 Q100 76 134 64 V44 Z" fill="#33333F"/><path d="M100 22 L164 42 L100 62 L36 42 Z" fill="#23232E"/><path d="M100 42 L150 48 V74" stroke="#FFC93C" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="145" y="72" width="10" height="13" rx="3" fill="#FFC93C"/><circle cx="100" cy="42" r="4.5" fill="#FFC93C"/>`; break;
+    case 'fiesta': cosa = `<g transform="rotate(12 100 60)"><path d="M78 62 L122 62 L100 6 Z" fill="#B48CFF"/><path d="M86 42 L114 42 M92 26 L108 26" stroke="#FFC93C" stroke-width="6"/><circle cx="100" cy="6" r="8" fill="#FF5C8A"/><path d="M78 62 L122 62" stroke="#8E5BEA" stroke-width="4" stroke-linecap="round"/></g>`; break;
+    case 'mago': cosa = `<ellipse cx="100" cy="60" rx="50" ry="10" fill="#4B2BA8"/><path d="M70 60 Q88 36 108 0 Q114 34 132 60 Z" fill="#6A43D6"/><path d="M95 30 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1 z" fill="#FFD24A"/><circle cx="116" cy="46" r="3" fill="#FFD24A"/><circle cx="84" cy="50" r="2.5" fill="#FFD24A"/>`; break;
+    case 'gafasSol': cosa = `<rect x="66" y="${ojoY - 10}" width="30" height="21" rx="8" fill="#1E2433"/><rect x="104" y="${ojoY - 10}" width="30" height="21" rx="8" fill="#1E2433"/><path d="M96 ${ojoY - 3} Q100 ${ojoY - 7} 104 ${ojoY - 3}" stroke="#1E2433" stroke-width="4" fill="none"/><path d="M66 ${ojoY - 6} L52 ${ojoY - 9} M134 ${ojoY - 6} L148 ${ojoY - 9}" stroke="#1E2433" stroke-width="4" stroke-linecap="round"/><path d="M72 ${ojoY - 5} l8 0 M110 ${ojoY - 5} l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>`; break;
+    case 'gafas': cosa = `<circle cx="81" cy="${ojoY}" r="14" fill="#fff" fill-opacity=".22" stroke="#3A2E2A" stroke-width="4"/><circle cx="119" cy="${ojoY}" r="14" fill="#fff" fill-opacity=".22" stroke="#3A2E2A" stroke-width="4"/><path d="M95 ${ojoY - 2} Q100 ${ojoY - 6} 105 ${ojoY - 2}" stroke="#3A2E2A" stroke-width="4" fill="none"/><path d="M67 ${ojoY - 3} L52 ${ojoY - 7} M133 ${ojoY - 3} L148 ${ojoY - 7}" stroke="#3A2E2A" stroke-width="4" stroke-linecap="round"/>`; break;
+    case 'cascos': cosaDetras = `<path d="M44 106 Q44 38 100 38 Q156 38 156 106" stroke="#3A3A48" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+      cosa = `<rect x="34" y="88" width="24" height="38" rx="11" fill="#FF5C8A"/><rect x="142" y="88" width="24" height="38" rx="11" fill="#FF5C8A"/><rect x="40" y="94" width="10" height="26" rx="5" fill="#fff" opacity=".35"/><rect x="150" y="94" width="10" height="26" rx="5" fill="#fff" opacity=".35"/>`; break;
+    case 'lazo': cosa = `<path d="M134 58 L112 44 Q108 58 114 72 Z" fill="#FF5C8A"/><path d="M134 58 L156 44 Q160 58 154 72 Z" fill="#FF5C8A"/><circle cx="134" cy="58" r="7.5" fill="#E0336A"/>`; break;
+    case 'flor': { let p = ''; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; p += `<circle cx="${66 + 10 * Math.cos(a)}" cy="${62 + 10 * Math.sin(a)}" r="8.5" fill="#FFC2DA"/>`; } cosa = p + `<circle cx="66" cy="62" r="6.5" fill="#FFC93C"/>`; break; }
+    case 'aureola': cosaDetras = ''; cosa = `<ellipse cx="100" cy="34" rx="36" ry="10" fill="none" stroke="#FFE27A" stroke-width="9" opacity=".55"/><ellipse cx="100" cy="34" rx="36" ry="10" fill="none" stroke="#FFC93C" stroke-width="5"/>`; break;
+  }
+  // la rana tiene los ojos encima de la cabeza: sus gorros van más arriba para no taparlos
+  if (o.sp === 'rana' && cosa && !['gafasSol', 'gafas', 'cascos'].includes(o.cosa)) cosa = `<g transform="translate(0 -24)">${cosa}</g>`;
+  const bufanda = o.cosa === 'bufanda' ? `<path d="M60 148 Q100 166 140 148 L144 164 Q100 182 56 164 Z" fill="#E5484D"/><path d="M120 160 L130 198 L112 198 L108 164 Z" fill="#C93A3F"/><path d="M70 152 l2 14 M86 157 l1 14 M102 158 v14 M118 156 l-1 14" stroke="#fff" stroke-width="3" opacity=".45"/>` : '';
+  const ropa = AV_ROPA[o.ropa] || AV_ROPA[0];
+  const cuerpo = `<path d="M30 204 C32 168 62 152 100 152 C138 152 168 168 170 204 Z" fill="${ropa}"/><path d="M84 153 Q100 166 116 153" stroke="#fff" stroke-width="4" fill="none" opacity=".35" stroke-linecap="round"/>`;
+  const fondo = conFondo ? `<defs><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${F[0]}"/><stop offset="1" stop-color="${F[1]}"/></linearGradient><radialGradient id="${id}b" cx=".3" cy=".25" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="200" height="200" fill="url(#${id}f)"/><rect width="200" height="200" fill="url(#${id}b)"/>` : '';
+  const sombra = `<radialGradient id="${id}s" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></radialGradient>`;
+  const brilloCabeza = o.sp === 'robot' ? '' : o.sp === 'rana' ? `<ellipse cx="100" cy="112" rx="58" ry="44" fill="url(#${id}s)"/>` : o.sp === 'alien' ? '' : `<circle cx="100" cy="104" r="50" fill="url(#${id}s)"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs>${sombra}</defs>${fondo}${cuerpo}${bufanda}${cosaDetras}${detras}${cabeza}${brilloCabeza}${encima}${mofletes}${ojos}${boca}${cosa}</svg>`;
 }
+function avatarAlAzar() {
+  const al = a => a[Math.floor(Math.random() * a.length)];
+  return { sp: al(Object.keys(AVS)), ojos: al(Object.keys(AV_OJOS)), boca: al(Object.keys(AV_BOCAS)), cosa: Math.random() < .75 ? al(Object.keys(AV_COSAS2).slice(1)) : '', ropa: Math.floor(Math.random() * AV_ROPA.length), fondo: Math.floor(Math.random() * AV_FONDOS.length) };
+}
+function svgAImagen(svg) {
+  return new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+}
+
 function dibujarFoto() {
   const cv = document.getElementById('fotoCanvas'); if (!cv || !FE) return;
   const x = cv.getContext('2d'), W = cv.width;
   x.clearRect(0, 0, W, W);
   if (FE.modo === 'avatar') {
-    const f = AV_FONDOS[FE.fondo], g = x.createLinearGradient(0, 0, W, W);
-    g.addColorStop(0, f[0]); g.addColorStop(1, f[1]);
-    x.fillStyle = g; x.fillRect(0, 0, W, W);
-    // brillo
-    const b = x.createRadialGradient(W * .3, W * .25, 4, W * .3, W * .25, W * .7); b.addColorStop(0, 'rgba(255,255,255,.45)'); b.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = b; x.fillRect(0, 0, W, W);
-    componerAvatar(x, W, FE.cara, FE.cosa);
+    const n = ++FE.dib;
+    svgAImagen(svgAvatar(FE.av)).then(im => { if (n !== FE.dib || FE.modo !== 'avatar') return; x.clearRect(0, 0, W, W); x.drawImage(im, 0, 0, W, W); }).catch(() => {});
   } else if (FE.img) {
     const im = FE.img, base = Math.max(W / im.width, W / im.height) * FE.zoom;
     const w = im.width * base, h = im.height * base;
@@ -3442,8 +3544,11 @@ async function guardarFoto(quitar) {
   if (!FE) return;
   let foto = '';
   if (!quitar) {
-    const cv = document.getElementById('fotoCanvas'); if (!cv) return;
+    let cv = document.getElementById('fotoCanvas'); if (!cv) return;
     if (FE.modo === 'foto' && !FE.img) return;
+    if (FE.modo === 'avatar') { // se vuelve a dibujar justo antes de guardar, por si la vista previa aún no estaba lista
+      try { const im = await svgAImagen(svgAvatar(FE.av)); cv = document.createElement('canvas'); cv.width = cv.height = 192; cv.getContext('2d').drawImage(im, 0, 0, 192, 192); } catch (e) { sonar('error'); return toast('No he podido dibujar el avatar', 'r'); }
+    }
     // fondo blanco por si la imagen tiene transparencia, y en JPEG para que ocupe poco
     const c2 = document.createElement('canvas'); c2.width = c2.height = 192;
     const x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 192, 192); x.drawImage(cv, 0, 0);
