@@ -1144,6 +1144,127 @@
   .btn.ghost{ background:#EEF2F8; color:var(--tinta); }
   .btn.r.ghost{ background:var(--rojo-cl); color:var(--rojo); }
   .fam-foto{ width:84px; height:84px; border-radius:50%; object-fit:cover; box-shadow:0 0 0 4px rgba(255,255,255,.85), 0 8px 22px rgba(0,0,0,.2); margin:0 auto 8px; display:block; }
+
+  /* ===== Modo administrador ===== */
+  html.app-no-lluvi .lluvi-fab, html.app-no-lluvia .lluvia, html.app-no-escaner .scan, html.app-no-buscador .barra-ninos .buscar,
+  html.app-no-rapido .rapido, html.app-no-saludo .saludo-panel, html.app-no-sonido .acc.son, html.app-no-fam-semana .fam-semana,
+  html.app-no-fam-bote .fam-bote, html.app-no-fam-movs .fam-movs, html.app-no-fam-moneda .moneda{ display:none !important; }
+  .aviso-app{ margin:12px 16px 0; padding:11px 14px; border-radius:16px; background:var(--oro-cl); color:#6b4500; font-weight:700; font-size:14px; box-shadow:0 2px 10px rgba(184,116,11,.12); position:relative; z-index:2; }
+  @media (min-width:900px){ body.panel .aviso-app{ margin:14px 24px 0 254px; } }
+  .aviso-app.fam{ margin:4px 0 14px; text-align:center; }
+  .adm-cab{ display:flex; gap:14px; align-items:flex-start; justify-content:space-between; margin-top:18px; }
+  .adm-cab .sub b{ color:var(--azul-osc); }
+  .adm-contador{ flex:none; text-align:center; background:linear-gradient(135deg,#2A86DD,var(--azul-osc)); color:#fff; border-radius:18px; padding:10px 14px; min-width:96px; box-shadow:0 6px 18px rgba(18,62,134,.25); }
+  .adm-contador b{ display:block; font-size:22px; line-height:1.1; font-variant-numeric:tabular-nums; } .adm-contador small{ font-size:11px; opacity:.85; font-weight:600; }
+  .adm-secs{ display:flex; gap:7px; overflow-x:auto; padding:14px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .adm-secs::-webkit-scrollbar{ display:none; }
+  .adm-secs button{ flex:none; display:flex; align-items:center; gap:6px; background:#fff; color:var(--azul-osc); font-weight:700; font-size:13.5px; padding:9px 14px; border-radius:999px; box-shadow:0 2px 10px rgba(30,70,140,.08); transition:transform .15s, background .2s; }
+  .adm-secs button.on{ background:var(--azul-osc); color:#fff; } .adm-secs button:active{ transform:scale(.95); } .adm-secs i{ font-style:normal; }
+  .adm-buscar{ margin:8px 0 4px; width:100%; }
+  .adm-nota{ font-size:12.5px; color:var(--gris); margin:10px 2px; line-height:1.45; }
+  .adm-vacio{ padding:40px 10px; text-align:center; color:var(--gris); font-weight:600; display:flex; gap:10px; justify-content:center; align-items:center; }
+  .adm-vacio .gir{ width:18px; height:18px; border-radius:50%; border:3px solid #cfe0f5; border-top-color:var(--azul); animation: giraPlano .8s linear infinite; }
+  .adm-item{ background:#fff; border-radius:18px; padding:10px 12px; margin-bottom:9px; box-shadow:0 2px 12px rgba(30,70,140,.07); border:2px solid transparent; transition:border-color .2s, opacity .2s, background .2s; }
+  .adm-item.hidden{ display:none; }
+  .adm-item.nuevo{ border-color:rgba(34,181,115,.45); background:#F6FFFA; }
+  .adm-item.borrado{ opacity:.55; background:#FFF4F4; } .adm-item.borrado input, .adm-item.borrado select{ text-decoration:line-through; }
+  .adm-item.baja{ background:#F6F7FA; } .adm-item.baja .grande input{ color:var(--gris); }
+  .adm-fila{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .adm-fila + .adm-fila{ margin-top:8px; }
+  .adm-num{ width:24px; height:24px; flex:none; border-radius:50%; background:var(--cielo-cl); color:var(--azul); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .adm-lbl{ font-size:11.5px; font-weight:800; color:var(--gris); text-transform:uppercase; letter-spacing:.04em; min-width:52px; }
+  .adm-campo{ display:inline-flex; align-items:center; gap:4px; background:#F2F6FD; border-radius:12px; padding:0 8px; border:2px solid transparent; transition:border-color .2s, background .2s; min-height:38px; }
+  .adm-campo input, .adm-campo select{ border:none; background:transparent; font:inherit; font-size:14px; color:var(--tinta); padding:8px 0; outline:none; min-width:0; width:100%; }
+  .adm-campo select{ cursor:pointer; font-weight:600; }
+  .adm-campo:focus-within{ border-color:rgba(30,99,201,.45); background:#fff; }
+  .adm-campo small{ font-size:11.5px; color:var(--gris); font-weight:700; }
+  .adm-campo.grande{ flex:1; min-width:140px; } .adm-campo.grande input{ font-weight:700; }
+  .adm-campo.emo{ width:50px; } .adm-campo.emo input{ text-align:center; font-size:18px; }
+  .adm-campo.num{ width:96px; } .adm-campo.num input{ font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+  .adm-campo.mono input{ font-family:ui-monospace, Menlo, monospace; font-size:13px; letter-spacing:.04em; }
+  .adm-campo.fecha{ min-width:180px; flex:1; } .adm-campo.fecha input{ font-size:13px; }
+  .adm-campo.color{ padding:4px; } .adm-campo.color input{ width:44px; height:30px; padding:0; border-radius:8px; cursor:pointer; }
+  .adm-campo.rango{ flex:1; min-width:160px; } .adm-campo.rango input{ accent-color:var(--azul); }
+  .adm-campo.cambiado, .adm-sw.cambiado, .adm-dias.cambiado{ border-color:#F5B300 !important; background:#FFF8DC !important; }
+  .adm-item.cambiado{ border-color:#F5B300; }
+  .adm-mover{ display:inline-flex; gap:3px; margin-left:auto; }
+  .adm-mover button, .adm-x{ width:34px; height:34px; border-radius:11px; background:#EEF3FB; color:var(--azul-osc); font-size:13px; font-weight:800; flex:none; transition:transform .12s; }
+  .adm-mover button:disabled{ opacity:.3; cursor:default; } .adm-mover button:active:not(:disabled), .adm-x:active{ transform:scale(.9); }
+  .adm-x{ background:#FFF0F0; font-size:15px; } .adm-x.on{ background:#E8F7EF; }
+  .adm-dias{ display:inline-flex; gap:4px; padding:3px; border-radius:999px; border:2px solid transparent; }
+  .adm-dias button{ width:34px; height:34px; border-radius:50%; background:#EEF3FB; color:var(--gris); font-weight:800; font-size:13px; transition:transform .15s, background .2s; }
+  .adm-dias button.si{ background:var(--azul); color:#fff; } .adm-dias button:active{ transform:scale(.88); }
+  .adm-sw{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--azul-osc); cursor:pointer; padding:4px 8px 4px 4px; border-radius:999px; border:2px solid transparent; user-select:none; }
+  .adm-sw input{ position:absolute; opacity:0; pointer-events:none; }
+  .adm-sw i{ width:44px; height:26px; border-radius:999px; background:#CFD8E6; position:relative; transition:background .2s; flex:none; }
+  .adm-sw i::after{ content:''; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.2); transition:transform .2s cubic-bezier(.3,1.4,.6,1); }
+  .adm-sw input:checked + i{ background:var(--verde); } .adm-sw input:checked + i::after{ transform:translateX(18px); }
+  .adm-sw.rojo input:checked + i{ background:var(--rojo); }
+  .adm-sw input:focus-visible + i{ outline:3px solid rgba(30,99,201,.4); outline-offset:2px; }
+  .adm-mini{ background:#EEF3FB; color:var(--azul-osc); font-weight:700; font-size:12.5px; padding:8px 11px; border-radius:11px; flex:none; }
+  .adm-mini.azul{ background:var(--azul); color:#fff; }
+  .adm-gris{ color:var(--gris); font-size:12.5px; }
+  .adm-saldo{ font-size:16px; color:var(--azul-osc); font-variant-numeric:tabular-nums; }
+  .adm-pend{ font-size:11.5px; font-weight:800; background:#FFF3C4; color:#8a5600; padding:3px 8px; border-radius:999px; }
+  .adm-anadir{ width:100%; padding:13px; border-radius:16px; background:transparent; border:2px dashed rgba(30,99,201,.3); color:var(--azul); font-weight:800; font-size:14px; margin:4px 0 12px; }
+  .adm-anadir.peq{ padding:10px; font-size:13px; }
+  .adm-grupo h4{ font-size:15px; color:var(--azul-osc); margin:18px 2px 8px; display:flex; align-items:center; gap:8px; }
+  .adm-grupo h4 small{ font-size:11.5px; background:var(--cielo-cl); color:var(--azul); padding:2px 8px; border-radius:999px; }
+  .adm-cat{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  @media (max-width:600px){ .adm-cat .adm-campo.grande{ flex-basis:calc(100% - 64px); } .adm-cat .adm-campo:has(select){ flex:1; } }
+  .adm-mov .adm-campo.grande{ min-width:90px; } .adm-nino .adm-campo.mono{ width:140px; }
+  .overlay .box.adm-box, html.apple .overlay .box.adm-box{ background:#fff !important; -webkit-backdrop-filter:none; backdrop-filter:none; max-width:440px; text-align:left; }
+  body.nav-8 .nav button{ font-size:9.5px; letter-spacing:-.02em; padding-left:1px; padding-right:1px; } body.nav-8 .nav button i{ font-size:19px; }
+  @media (min-width:900px){ body.nav-8 .nav button{ font-size:15px; letter-spacing:0; } body.nav-8 .nav button i{ font-size:22px; } }
+  .adm-mov.pos{ border-left:5px solid var(--verde); } .adm-mov.neg{ border-left:5px solid var(--rojo); }
+  .adm-mov select{ max-width:170px; }
+  .adm-filtros{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .adm-filtros select{ font:inherit; font-size:13.5px; font-weight:700; color:var(--azul-osc); background:#fff; border:none; border-radius:999px; padding:9px 12px; box-shadow:0 2px 10px rgba(30,70,140,.08); }
+  .adm-ajuste{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .adm-aj-t{ flex:1; min-width:170px; } .adm-aj-t b{ display:block; font-size:14px; color:var(--tinta); } .adm-aj-t small{ font-size:12px; color:var(--gris); }
+  .adm-ajuste .adm-campo:not(.grande):not(.num):not(.color):not(.rango){ min-width:150px; }
+  .adm-sis-datos{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0; }
+  .adm-sis-datos div{ background:#fff; border-radius:16px; padding:12px; box-shadow:0 2px 12px rgba(30,70,140,.07); }
+  .adm-sis-datos b{ display:block; font-size:22px; color:var(--azul-osc); } .adm-sis-datos small{ font-size:12px; color:var(--gris); font-weight:600; }
+  .adm-sis-bt, .adm-entrar-ayuda{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:#fff; border-radius:18px; padding:13px 14px; margin-bottom:9px; box-shadow:0 2px 12px rgba(30,70,140,.07); color:var(--tinta); transition:transform .15s; }
+  .adm-sis-bt:active, .adm-entrar-ayuda:active{ transform:scale(.98); }
+  .adm-sis-bt > span, .adm-entrar-ayuda > span{ font-size:24px; width:44px; height:44px; border-radius:14px; background:var(--cielo-cl); display:flex; align-items:center; justify-content:center; flex:none; }
+  .adm-sis-bt b, .adm-entrar-ayuda b{ display:block; font-size:14.5px; } .adm-sis-bt small, .adm-entrar-ayuda small{ font-size:12px; color:var(--gris); }
+  .adm-sis-bt.rojo > span{ background:var(--rojo-cl); } .adm-sis-bt.rojo b{ color:var(--rojo); }
+  .adm-entrar-ayuda{ margin-top:24px; } .adm-entrar-ayuda i{ margin-left:auto; font-style:normal; font-size:22px; color:var(--gris); }
+  .adm-cod{ text-align:center; } .adm-cod-ico{ font-size:44px; } .adm-cod p{ color:var(--gris); font-size:14px; margin:6px 0 14px; line-height:1.45; } .adm-cod p b{ color:var(--azul-osc); }
+  .adm-cod input{ width:100%; font:inherit; font-size:26px; font-weight:800; letter-spacing:.35em; text-align:center; padding:12px; border-radius:16px; border:2px solid #D6E2F3; background:#F7FAFF; outline:none; }
+  .adm-cod input:focus{ border-color:var(--azul); background:#fff; }
+  .adm-cod input.mal{ border-color:var(--rojo); animation: tiembla .4s; }
+  @keyframes tiembla{ 20%,60%{ transform:translateX(-7px) } 40%,80%{ transform:translateX(7px) } }
+  .adm-cod-err{ color:var(--rojo); font-size:13px; font-weight:700; min-height:20px; margin-top:8px; }
+  .adm-cod-bts{ display:flex; gap:8px; margin-top:14px; } .adm-cod-bts .btn{ flex:1; } .adm-cod-bts.col{ flex-direction:column; }
+  .adm-form{ display:flex; flex-direction:column; gap:10px; text-align:left; }
+  .adm-form label{ font-size:12.5px; font-weight:800; color:var(--gris); display:flex; flex-direction:column; gap:4px; }
+  .adm-form input{ font:inherit; font-size:16px; padding:11px 12px; border-radius:12px; border:2px solid #D6E2F3; outline:none; color:var(--tinta); }
+  .adm-form input:focus{ border-color:var(--azul); }
+  .adm-lista-camb{ max-height:50vh; overflow:auto; margin-top:10px; text-align:left; }
+  .adm-lista-camb div{ display:flex; gap:10px; align-items:flex-start; padding:8px 4px; border-bottom:1px solid #EEF2F8; font-size:13.5px; }
+  .adm-lista-camb span{ flex:none; width:22px; text-align:center; }
+  .adm-barra{ position:fixed; z-index:60; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:8px; padding:8px; border-radius:22px;
+    background:rgba(18,30,60,.92); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 12px 34px rgba(10,20,50,.35); color:#fff; animation: subeBarra .35s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes subeBarra{ from{ transform:translateY(120%) } }
+  html.apple .adm-barra{ bottom:calc(92px + env(safe-area-inset-bottom)); }
+  .adm-barra-info{ flex:1; min-width:0; background:transparent; color:#fff; text-align:left; font-size:13.5px; font-weight:600; padding:4px 6px; display:flex; align-items:center; gap:6px; white-space:nowrap; overflow:hidden; }
+  .adm-barra-info b{ font-size:16px; color:#FFD66B; }
+  @media (max-width:420px){ .adm-largo{ display:none; } } .adm-barra-info u{ opacity:.7; font-size:12px; }
+  .adm-punto{ width:9px; height:9px; border-radius:50%; background:#FFC93C; flex:none; animation: latido 1.4s ease-in-out infinite; }
+  @keyframes latido{ 50%{ transform:scale(1.5); opacity:.6 } }
+  .adm-no, .adm-si{ flex:none; font-weight:800; font-size:14px; padding:11px 14px; border-radius:15px; }
+  .adm-no{ background:rgba(255,255,255,.14); color:#fff; } .adm-si{ background:var(--verde); color:#fff; box-shadow:0 4px 14px rgba(34,181,115,.4); }
+  @media (max-width:420px){ .adm-barra-info u{ display:none; } .adm-no, .adm-si{ padding:11px 11px; font-size:13px; } }
+  @media (min-width:900px){ .adm-barra, html.apple .adm-barra{ left:264px; right:auto; width:min(640px, calc(100vw - 300px)); bottom:24px; } }
+  body.adm-pend .lluvi-fab{ display:none !important; }
+  body.adm-pend .toast{ bottom:calc(160px + env(safe-area-inset-bottom)) !important; }
+  @media (min-width:900px){ body.adm-pend .toast{ bottom:100px !important; } }
+  body.panel .wrap#tab{ }
+  body.adm-pend #tab{ padding-bottom:90px; }
+  .nav button[data-tab=admin] i{ position:relative; }
+  body.adm-pend .nav button[data-tab=admin] i::after{ content:attr(data-n); position:absolute; top:-6px; right:-12px; min-width:17px; height:17px; padding:0 4px; border-radius:999px; background:#FFC93C; color:#5a3900; font-size:10.5px; font-weight:800; font-style:normal; line-height:17px; }
 </style>
 </head>
 <body>
@@ -1159,7 +1280,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_
 const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-avatares';
+const APP_VER = '2026-12-16-admin';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1182,7 +1303,7 @@ let S = { pin: localStorage.getItem('lluvi_pin') || '', estado: null, tab: 'nino
 /* ============================ API ============================ */
 // carga: texto para la pantalla de carga (acciones grandes: borrar, pagar…). Sin texto, las escrituras
 // enseñan una pastilla pequeña de "Guardando…". Las lecturas no enseñan nada.
-const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar'];
+const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar', 'adminHay'];
 async function api(action, data = {}, carga) {
   const fin = SOLO_LEER.includes(action) ? null : carga ? pantallaCarga(carga) : guardando();
   try {
@@ -1357,7 +1478,8 @@ function alPrimerToque(fn) {
 }
 
 /* ============================ ANIMACIONES ============================ */
-const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const QUIETO_SIS = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let QUIETO = QUIETO_SIS; // también se apaga desde el modo admin (Funciones → Animaciones)
 const COLORES_FIESTA = ['#FFC93C','#5CC2FF','#22B573','#FF8A3D','#E5729A','#B48CFF','#FFFFFF'];
 function lluvia(n) {
   if (QUIETO) return '';
@@ -1479,6 +1601,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
     document.querySelectorAll('.filtros button').forEach(b => b.classList.toggle('on', b.dataset.k === S.filtro));
     return;
   }
+  aplicarApp(d.app);
   const pct = Math.max(0, Math.min(100, Math.round(100 * d.bote / (d.metaBote || 400))));
   const esEdu = !!S.pin;
   const A = anim ? 'aparece' : '';
@@ -1492,6 +1615,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
     <div class="moneda ${anim ? 'entra' : ''}" id="moneda" onclick="tocarMoneda()"><img src="${LOGO}" alt="Lluvimoneda"></div>
     <div class="saldo-box fam-saldo ${A}" style="--i:6"><div class="num" id="contador">${anim || desde !== null ? (desde ?? 0) : d.saldo}<small>LM</small></div><div class="lbl">Lluvimonedas ahorradas</div></div>
 
+    ${appVal('txt_aviso_fam') ? `<div class="aviso-app fam">📣 ${esc(appVal('txt_aviso_fam'))}</div>` : ''}
     <div class="card fam-semana ${A}" style="--i:8"><h2>📅 Esta semana</h2>
       <div class="stats">
         <div class="stat g ${anim ? 'pop-in' : ''}" style="--i:12"><div class="v" data-n="${d.semana.ganado}" data-f="+">+${anim ? 0 : d.semana.ganado}</div><div class="k">Ganado</div></div>
@@ -1584,7 +1708,7 @@ async function entrar(pin) {
 function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; FOTOS = {}; guardar('fotos', {}); LL.msgs = []; guardarLL(); cerrarLluvi(); sonar('cerrar'); transicion(() => vistaLogin()); }
 
 /* ============================ PANEL ============================ */
-function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); setTimeout(sincronizarFotos, 0); } }
+function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); aplicarApp(e.app); setTimeout(sincronizarFotos, 0); } }
 function aplicar(r, mio) {
   if (mio !== undefined && mio !== seq) return; // llegó una respuesta más nueva
   if (r.estado) setEstado(r.estado);
@@ -1629,19 +1753,26 @@ async function recargar() { setEstado(await api('estado')); if (S.abierto) pinta
 
 let ANIM = true;
 const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
-const TABS = ['ninos', 'sueldo', 'resumen', 'historial', 'tarjetas', 'papelera', 'ayuda'];
-const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], historial: ['📜', 'Historial'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'] };
-const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, historial: tabHistorial, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda })[k]();
+const TABS_TODAS = ['ninos', 'sueldo', 'resumen', 'historial', 'tarjetas', 'papelera', 'ayuda'];
+let TABS = TABS_TODAS.slice(); // las que se ven (el admin puede ocultar algunas y añade la suya)
+const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], historial: ['📜', 'Historial'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'], admin: ['🛠️', 'Admin'] };
+const tabInfo = k => [appVal('emo_tab_' + k) || TAB_INFO[k][0], appVal('txt_tab_' + k) || TAB_INFO[k][1]];
+const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, historial: tabHistorial, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda, admin: tabAdmin })[k]();
 function pintarPanel(anim = true) {
   document.body.classList.add('panel');
+  aplicarApp(S.estado && S.estado.app);
+  TABS = calcTabs();
+  document.body.classList.toggle('nav-8', TABS.length > 7);
+  if (!TABS.includes(S.tab)) S.tab = 'ninos';
   ANIM = anim && !QUIETO;
   const E = S.estado;
   $app.innerHTML = `${bannerDemo()}
-  <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt=""><div class="t"><small>Lluvibanco · Educadores</small>${esc(E.centro)}</div>
+  <div class="panel-head">${lluvia(10).replace('class="lluvia"', 'class="lluvia" style="opacity:.6"')}<div class="hero-top" style="position:relative;z-index:1"><img src="${LOGO}" alt="" onclick="toqueLogo()"><div class="t"><small>${esc(appVal('txt_titulo') || 'Lluvibanco · Educadores')}</small>${esc(E.centro)}</div>
     <span style="margin-left:auto"></span>${botonSonido()}<button class="acc" onclick="salir()">Salir</button></div></div>
+  ${appVal('txt_aviso') ? `<div class="aviso-app">📣 ${esc(appVal('txt_aviso'))}</div>` : ''}
   <div class="wrap" id="tab">${tabHTML(S.tab)}</div>
-  <div class="fondo-nav" aria-hidden="true"></div><nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-fantasma" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>Lluvibanco</b></div>${TABS.map(k =>
-    `<button role="tab" data-tab="${k}" class="${S.tab===k?'on':''}" onclick="cambiarTab('${k}')"><i>${TAB_INFO[k][0]}</i>${TAB_INFO[k][1]}</button>`).join('')}</nav>`;
+  <div class="fondo-nav" aria-hidden="true"></div><nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-fantasma" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>${esc(appVal('txt_marca') || 'Lluvibanco')}</b></div>${TABS.map(k =>
+    `<button role="tab" data-tab="${k}" class="${S.tab===k?'on':''}" onclick="cambiarTab('${k}')"><i>${esc(tabInfo(k)[0])}</i>${esc(tabInfo(k)[1])}</button>`).join('')}</nav>`;
   despuesDeTab();
   montarNav();
   montarDeslizar();
@@ -1660,10 +1791,12 @@ function despuesDeTab() {
   if (S.tab === 'ayuda') guardar('vioAyuda', true);
   if (S.tab === 'papelera') cargarPapelera();
   if (S.tab === 'historial') cargarDiario();
+  if (S.tab === 'admin') admAlEntrar();
   if (S.tab === 'sueldo') montarMantener(document.getElementById('btnDeshacerSueldo'), deshacerSueldo);
   if (S.tab === 'ayuda') { delete SEGLUZ.ayuda; montarSegLuz(document.querySelector('.ay-modo'), 'ayuda'); }
 }
 function saludoHora() {
+  if (appVal('txt_saludo')) return esc(appVal('txt_saludo'));
   const h = new Date().getHours();
   return h < 6 ? '¡Buenas noches!' : h < 14 ? '¡Buenos días!' : h < 21 ? '¡Buenas tardes!' : '¡Buenas noches!';
 }
@@ -1801,13 +1934,14 @@ function tabNinos() {
       <div class="${A(3, 'pop-in')}"><b>${cobrados}/${E.ninos.length}</b><small>cobraron la semana</small></div>
     </div>
     <div class="barra-ninos"><button class="scan ${A(0)}" onclick="escanear()">📶 ${NFC_OK ? 'Escanear tarjeta' : 'Escanear tarjeta (solo Android)'}</button>
-    <input class="buscar ${A(1)}" placeholder="🔎 Buscar niño…${matchMedia('(hover:hover)').matches ? '   (pulsa / )' : ''}" oninput="filtrarNinos(this.value)"></div>
+    <input class="buscar ${A(1)}" placeholder="🔎 Buscar niño…${matchMedia('(hover:hover)').matches ? '   (pulsa / )' : ''}" oninput="filtrarNinos(this.value, this)"></div>
     <div class="grid-ninos" id="gridNinos">${E.ninos.map((n, i) => `
       <button class="nino ${A(i + 2, 'pop-in')}" data-n="${esc(n.nombre.toLowerCase())}" onclick="abrirNino('${n.id}')">${avatar(n, i)}
         <div class="mini"><b>${esc(n.nombre)}</b><span class="${clases[n.id]}">${n.saldo} LM</span></div></button>`).join('')}</div>`;
 }
-function filtrarNinos(q) {
+function filtrarNinos(q, el) {
   q = q.toLowerCase().trim();
+  codigoEnBuscador(q, el);
   document.querySelectorAll('#gridNinos .nino').forEach(b => b.classList.toggle('hidden', q && !b.dataset.n.includes(q)));
 }
 
@@ -2675,6 +2809,46 @@ function demoInit() {
   });
   DB.bote.push(120);
 }
+
+// Modo admin en la demo (para probar sin tocar la hoja de verdad)
+function demoAdmin(action, d) {
+  if (!DB) demoInit();
+  if (action === 'adminHay') return { hay: !!DB.admCod };
+  if (action === 'adminEntrar') {
+    if (!/^\d{6,12}$/.test(String(d.codigo || ''))) throw new Error('El código de administrador tiene de 6 a 12 números');
+    let primera = false;
+    if (!DB.admCod) { DB.admCod = d.codigo; primera = true; } else if (DB.admCod !== d.codigo) throw new Error('Código de administrador incorrecto');
+    DB.admTok = Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b => b.toString(16).padStart(2, '0')).join('');
+    return { token: DB.admTok, primera, segundos: 21600 };
+  }
+  if (action === 'adminSalir') { DB.admTok = ''; return {}; }
+  if (!DB.admTok || d.adm !== DB.admTok) throw new Error('ADMIN_CADUCADO');
+  DB.movs.forEach((m, i) => { if (!m.mid) m.mid = 'd' + i + Math.random().toString(36).slice(2, 6); });
+  DB.conf = DB.conf || { PIN: '1234', SUELDO_DIARIO: '20', NOMBRE_CENTRO: 'Centro Lluvia', META_BOTE: '400', HORARIO: DB.horario || 'curso', ICL: '5' };
+  const datos = () => ({
+    ninos: DB.ninos.map(n => ({ id: n.id, nombre: n.nombre, token: n.token, activo: n.activo !== false, diasSem: n.diasSem ?? 'LMXJV', foto: !!(DB.fotos || {})[n.id] })),
+    catalogo: DB.cat.map(c => ({ tipo: c.tipo, concepto: c.concepto, lm: Math.abs(c.importe), emoji: c.emoji })),
+    config: Object.keys(DB.conf).map(k => ({ clave: k, valor: String(DB.conf[k]), para: '' })),
+    app: { ...(DB.app || {}) }, movs: DB.movs.map(m => ({ mid: m.mid, fecha: m.fecha, id: m.id, tipo: m.tipo, concepto: m.concepto, emoji: m.emoji, importe: m.importe })),
+    papelera: (DB.papelera || []).reduce((s, g) => s + g.movs.length, 0), huellas: { ninos: 'x', cat: 'y' },
+  });
+  if (action === 'adminDatos') return datos();
+  if (action === 'adminCodigo') { DB.admCod = d.nuevo; return { cambiado: true }; }
+  if (action === 'adminGuardar') {
+    const c = d.cambios || {}, hechos = [];
+    if (c.ninos) { const viejo = {}; DB.ninos.forEach(n => { viejo[n.id] = n; }); let max = DB.ninos.length;
+      DB.ninos = c.ninos.map(n => { if (!n.nombre.trim()) throw new Error('Falta el nombre de un niño'); const v = n.nuevo ? { id: 'N' + (++max), token: 'demo' + max } : viejo[n.id]; v.nombre = n.nombre.trim(); v.activo = n.activo; v.diasSem = n.diasSem; v.dias = n.diasSem.length; if (!n.nuevo) v.token = n.token; if (n.quitarFoto && DB.fotos) delete DB.fotos[v.id]; return v; }); hechos.push('niños'); }
+    if (c.catalogo) { DB.cat = c.catalogo.map(x => { if (!x.concepto.trim()) throw new Error('Falta el nombre de una cosa del catálogo'); return { tipo: x.tipo, concepto: x.concepto.trim(), importe: (x.tipo === 'plus' ? 1 : -1) * Math.abs(x.lm), emoji: x.emoji }; }); hechos.push('catálogo'); }
+    if (c.config) { Object.assign(DB.conf, c.config); if (c.config.HORARIO) DB.horario = c.config.HORARIO; hechos.push('ajustes'); }
+    if (c.app) { DB.app = c.app; hechos.push('ajustes de la app'); }
+    if (c.movs) { (c.movs.editar || []).forEach(e => { const m = DB.movs.find(x => x.mid === e.mid); if (m) Object.assign(m, e); });
+      DB.movs = DB.movs.filter(m => !(c.movs.borrar || []).includes(m.mid));
+      (c.movs.nuevos || []).forEach(n => DB.movs.push({ ...n, mid: 'n' + Math.random().toString(36).slice(2, 8), fecha: n.fecha || new Date().toISOString() })); hechos.push('movimientos'); }
+    const e = demoApi('estado', {}); e.app = { ...(DB.app || {}) };
+    return { hechos, aviso: '', estado: e, datos: datos() };
+  }
+  throw new Error('Acción desconocida');
+}
 function demoApi(action, d) {
   if (!DB) demoInit();
   const saldo = id => DB.movs.filter(m => m.id === id).reduce((s, m) => s + m.importe, 0);
@@ -2688,6 +2862,7 @@ function demoApi(action, d) {
   if (action !== 'familia' && S.pin !== '1234') throw new Error('PIN incorrecto (en la demo es 1234)');
   if (action === 'lluvi') return demoLluvi(d);
   if (action === 'lluviClave') return { listo: true };
+  if (/^admin/.test(action)) return demoAdmin(action, d);
   if (['movimiento','sueldo','deshacer','bote'].includes(action)) {
     const r = demoBase(action, d);
     return { ...r, estado: demoApi('estado', {}), movimientos: d.id ? propios(d.id).slice(0, 60) : undefined };
@@ -2696,9 +2871,9 @@ function demoApi(action, d) {
   function demoBase(action, d) {
   switch (action) {
     case 'familia': { const n = DB.ninos.find(x => x.token === d.t); if (!n) throw new Error('Tarjeta no reconocida');
-      return { centro: 'Centro Lluvia', nombre: n.nombre, foto: (DB.fotos || {})[n.id] || '', saldo: saldo(n.id), semana: semana(n.id), movimientos: propios(n.id).slice(0, 40), bote: bote(), metaBote: 400 }; }
+      return { app: { ...(DB.app || {}) }, centro: 'Centro Lluvia', nombre: n.nombre, foto: (DB.fotos || {})[n.id] || '', saldo: saldo(n.id), semana: semana(n.id), movimientos: propios(n.id).slice(0, 40), bote: bote(), metaBote: 400 }; }
     case 'login': return { centro: 'Centro Lluvia' };
-    case 'estado': { const vac = (DB.horario || 'curso') !== 'curso'; return { centro: 'Centro Lluvia', sueldoDiario: 20, icl: 5, horario: DB.horario || 'curso', bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
+    case 'estado': { const vac = (DB.horario || 'curso') !== 'curso'; return { app: { ...(DB.app || {}) }, centro: 'Centro Lluvia', sueldoDiario: 20, icl: 5, horario: DB.horario || 'curso', bote: bote(), metaBote: 400, catalogo: DB.cat.map(c => ({ ...c })),
       ninos: DB.ninos.map(n => ({ ...n, diasSemCurso: n.diasSem ?? 'LMXJV'.slice(0, n.dias ?? 5), dias: vac ? 5 : (n.dias ?? 5), diasSem: vac ? 'LMXJV' : n.diasSem, cobradoSemana: DB.movs.filter(m => m.id === n.id && m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0), pagadoSemana: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes), saldo: saldo(n.id), semana: semana(n.id), sinSueldo: DB.movs.some(m => m.id === n.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes), pagadoHoy: DB.movs.some(m => m.id === n.id && m.tipo === 'sueldo' && new Date(m.fecha).toDateString() === hoy), fotoV: DB.fotos && DB.fotos[n.id] ? DB.fotos[n.id].length + '-' + DB.fotos[n.id].slice(-12) : '' })) }; }
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
     case 'fotos': return { fotos: { ...(DB.fotos || {}) } };
@@ -3565,6 +3740,605 @@ async function guardarFoto(quitar) {
     repintarFotos();
   } catch (e) { sonar('error'); toast(e.message, 'r'); }
 }
+
+/* ============================ MODO ADMINISTRADOR ============================ */
+// Se desbloquea con el código de administrador (lo comprueba el servidor; aquí no está escrito):
+//  · escribiéndolo en el buscador de niños, · tocando 5 veces el logo de arriba, · o en Ayuda → Modo administrador.
+// Todo lo que se toca aquí es un BORRADOR: solo se guarda al darle a «💾 Guardar». «✖ No guardar» lo deshace todo.
+
+// ---------- Ajustes de la app (funciones, textos, colores) ----------
+const TAB_NOMBRES = { sueldo: 'Sueldo', resumen: 'Resumen', historial: 'Historial', tarjetas: 'Tarjetas', papelera: 'Papelera', ayuda: 'Ayuda' };
+const APP_DEF = [
+  ...Object.keys(TAB_NOMBRES).map(k => ({ k: 'tab_' + k, g: 'f', t: `Pestaña ${TAB_INFO[k][0]} ${TAB_NOMBRES[k]}`, h: 'Si la apagas, no sale en el menú', d: true })),
+  { k: 'lluvi', g: 'f', t: 'Botón de Lluvi (la IA)', h: 'El botón redondo de abajo a la derecha', d: true, css: 'lluvi' },
+  { k: 'animaciones', g: 'f', t: 'Animaciones', h: 'Apágalas si algún móvil va lento', d: true },
+  { k: 'lluvia', g: 'f', t: 'Lluvia animada de la cabecera', d: true, css: 'lluvia' },
+  { k: 'escaner', g: 'f', t: 'Botón «Escanear tarjeta»', d: true, css: 'escaner' },
+  { k: 'buscador', g: 'f', t: 'Buscador de niños', d: true, css: 'buscador' },
+  { k: 'rapido', g: 'f', t: 'Números de arriba (cuentas, Bote, cobraron)', d: true, css: 'rapido' },
+  { k: 'saludo', g: 'f', t: 'Saludo (¡Buenos días!…)', d: true, css: 'saludo' },
+  { k: 'sonido_btn', g: 'f', t: 'Botón de sonido 🔊', d: true, css: 'sonido' },
+  { k: 'fam_semana', g: 'f', t: 'Familias: ver «Esta semana»', d: true, css: 'fam-semana' },
+  { k: 'fam_bote', g: 'f', t: 'Familias: ver el Bote Común', d: true, css: 'fam-bote' },
+  { k: 'fam_movs', g: 'f', t: 'Familias: ver los movimientos', d: true, css: 'fam-movs' },
+  { k: 'fam_moneda', g: 'f', t: 'Familias: la moneda que gira', d: true, css: 'fam-moneda' },
+  { k: 'txt_aviso', g: 't', t: 'Aviso para los profes', h: 'Sale arriba del todo en el panel. Vacío = sin aviso', d: '', max: 160 },
+  { k: 'txt_aviso_fam', g: 't', t: 'Aviso para las familias', h: 'Sale en la cuenta de cada niño. Vacío = sin aviso', d: '', max: 160 },
+  { k: 'txt_saludo', g: 't', t: 'Saludo del panel', h: 'Vacío = según la hora (¡Buenos días!…)', d: '', max: 60 },
+  { k: 'txt_titulo', g: 't', t: 'Texto pequeño de arriba', d: 'Lluvibanco · Educadores', max: 40 },
+  { k: 'txt_marca', g: 't', t: 'Nombre en el menú del ordenador', d: 'Lluvibanco', max: 24 },
+  ...['ninos', ...Object.keys(TAB_NOMBRES)].flatMap(k => [
+    { k: 'txt_tab_' + k, g: 't', t: `Nombre de la pestaña ${TAB_INFO[k][1]}`, d: TAB_INFO[k][1], max: 16 },
+    { k: 'emo_tab_' + k, g: 't', t: `Emoji de la pestaña ${TAB_INFO[k][1]}`, d: TAB_INFO[k][0], max: 4, emoji: true },
+  ]),
+  { k: 'c_azul', g: 'c', t: 'Azul principal (botones)', d: '#1E63C9', v: '--azul' },
+  { k: 'c_azul_osc', g: 'c', t: 'Azul oscuro (títulos)', d: '#123E86', v: '--azul-osc' },
+  { k: 'c_cielo', g: 'c', t: 'Azul cielo', d: '#5CC2FF', v: '--cielo' },
+  { k: 'c_cielo_cl', g: 'c', t: 'Azul cielo clarito', d: '#E6F5FF', v: '--cielo-cl' },
+  { k: 'c_oro', g: 'c', t: 'Dorado', d: '#FFC93C', v: '--oro' },
+  { k: 'c_oro_osc', g: 'c', t: 'Dorado oscuro', d: '#B8740B', v: '--oro-osc' },
+  { k: 'c_oro_cl', g: 'c', t: 'Dorado clarito', d: '#FFF5D6', v: '--oro-cl' },
+  { k: 'c_verde', g: 'c', t: 'Verde (pluses, guardar)', d: '#22B573', v: '--verde' },
+  { k: 'c_verde_cl', g: 'c', t: 'Verde clarito', d: '#E3F8EE', v: '--verde-cl' },
+  { k: 'c_nar', g: 'c', t: 'Naranja', d: '#FF8A3D', v: '--nar' },
+  { k: 'c_rojo', g: 'c', t: 'Rojo (multas)', d: '#EF4B4B', v: '--rojo' },
+  { k: 'c_rojo_cl', g: 'c', t: 'Rojo clarito', d: '#FDE8E8', v: '--rojo-cl' },
+  { k: 'c_tinta', g: 'c', t: 'Color del texto', d: '#1F2A44', v: '--tinta' },
+  { k: 'c_gris', g: 'c', t: 'Gris (textos pequeños)', d: '#6B7590', v: '--gris' },
+  { k: 'c_fondo', g: 'c', t: 'Fondo de la app', d: '#F3F7FD', v: '--fondo' },
+  { k: 'tam', g: 'c', t: 'Tamaño de todo', h: 'Para verlo más grande o más pequeño', d: 100, min: 80, max: 130, paso: 5, unidad: '%' },
+];
+const APP_POR_K = {}; APP_DEF.forEach(x => { APP_POR_K[x.k] = x; });
+let APP_ACT = {};
+function appVal(k) { const v = APP_ACT[k]; const d = APP_POR_K[k]; return v !== undefined && v !== null && v !== '' ? v : d ? d.d : undefined; }
+function aplicarApp(app) {
+  APP_ACT = app && typeof app === 'object' ? app : {};
+  const raiz = document.documentElement;
+  APP_DEF.forEach(x => {
+    const v = appVal(x.k);
+    if (x.css) raiz.classList.toggle('app-no-' + x.css, v === false);
+    if (x.v) { if (APP_ACT[x.k] && /^#[0-9a-f]{6}$/i.test(APP_ACT[x.k])) raiz.style.setProperty(x.v, APP_ACT[x.k]); else raiz.style.removeProperty(x.v); }
+  });
+  const tam = Number(appVal('tam')) || 100;
+  document.body.style.zoom = tam !== 100 ? String(tam / 100) : '';
+  QUIETO = QUIETO_SIS || appVal('animaciones') === false;
+}
+function calcTabs() {
+  return TABS_TODAS.filter(k => k === 'ninos' || appVal('tab_' + k) !== false).concat(ADM.token ? ['admin'] : []);
+}
+aplicarApp(leer('estado') && leer('estado').app);
+
+// ---------- estado del modo admin ----------
+const admGuardado = leer('adm');
+let ADM = { token: admGuardado && admGuardado.exp > Date.now() ? admGuardado.token : '', orig: null, draft: null, sec: 'ninos', q: '', mov: { id: '', tipo: '', q: '', n: 40 }, cargando: false };
+const ADM_SECS = [['ninos', '👧', 'Niños'], ['movs', '💸', 'Movimientos'], ['cat', '🛍️', 'Catálogo'], ['ajustes', '⚙️', 'Ajustes'], ['f', '🧩', 'Funciones'], ['t', '✏️', 'Textos'], ['c', '🎨', 'Colores'], ['sistema', '🔐', 'Sistema']];
+const TIPOS_MOV_ADM = [['sueldo', '💧 Sueldo'], ['plus', '⭐ Plus'], ['multa', '⚠️ Multa'], ['tienda', '🛍️ Tienda'], ['salida', '🚌 Salida'], ['bote', '🏆 Bote'], ['ajuste', '🛠️ Ajuste'], ['incidencia', '🚨 Incidencia']];
+const TIPOS_CAT_ADM = [['plus', '⭐ Pluses'], ['multa', '⚠️ Multas'], ['tienda', '🛍️ Tienda'], ['salida', '🚌 Salidas']];
+const HORARIOS_ADM = [['curso', '📚 Curso (de tarde)'], ['navidad', '🎄 Navidad'], ['carnavales', '🎭 Carnavales'], ['semanasanta', '🐣 Semana Santa'], ['verano', '☀️ Verano']];
+const CONF_INFO = {
+  PIN: { t: '🔢 PIN de los profes', h: 'De 4 a 8 números. Si lo cambias, los demás móviles tendrán que volver a entrar', tipo: 'pin' },
+  NOMBRE_CENTRO: { t: '🏠 Nombre del centro', tipo: 'texto', max: 40 },
+  HORARIO: { t: '🗓️ Horario', tipo: 'horario' },
+  SUELDO_DIARIO: { t: '💧 Sueldo por día que viene', tipo: 'num', min: 1, max: 50, u: 'LM' },
+  ICL: { t: '🏛️ ICL (impuesto al Bote)', tipo: 'num', min: 0, max: 50, u: '%' },
+  META_BOTE: { t: '🏆 Meta del Bote Común', tipo: 'num', min: 50, max: 5000, u: 'LM' },
+  PLUS_ASISTENCIA: { t: '🌟 Plus por venir todos sus días', tipo: 'num', min: 0, max: 100, u: 'LM' },
+};
+const clonar = o => JSON.parse(JSON.stringify(o));
+const nomNino = id => id === 'BOTE' ? '🏆 Bote Común' : ((ADM.draft && ADM.draft.ninos.find(n => n.id === id)) || (ADM.orig && ADM.orig.ninos.find(n => n.id === id)) || {}).nombre || id;
+
+function admBorrador(datos) {
+  ADM.orig = datos;
+  ADM.orig.catalogo.forEach((x, i) => { x._k = 'c' + i; });
+  const cfg = {}; datos.config.forEach(c => { cfg[c.clave] = c.valor; });
+  ADM.origCfg = cfg;
+  ADM.movPorMid = {}; datos.movs.forEach(m => { ADM.movPorMid[m.mid] = m; });
+  ADM.draft = { ninos: clonar(datos.ninos), catalogo: clonar(datos.catalogo), config: { ...cfg }, app: { ...(datos.app || {}) }, ed: {}, borrar: {}, nuevos: [] };
+}
+function admGuardarSesion(token, seg) { ADM.token = token; guardar('adm', token ? { token, exp: Date.now() + Math.max(60, (seg || 21600) - 300) * 1000 } : null); }
+
+// ---------- entrar ----------
+let toquesLogo = [];
+function toqueLogo() {
+  const ahora = Date.now(); toquesLogo = toquesLogo.filter(t => ahora - t < 2500).concat(ahora);
+  if (toquesLogo.length >= 5) { toquesLogo = []; if (ADM.token) { S.tab = 'admin'; pintarPanel(); } else admPedirCodigo(); }
+}
+let codigoT = null;
+function codigoEnBuscador(q, el) {
+  clearTimeout(codigoT);
+  if (!/^\d{6,12}$/.test(q)) return;
+  codigoT = setTimeout(async () => {
+    if (ADM.token) { if (el) el.value = ''; filtrarNinos(''); S.tab = 'admin'; return pintarPanel(); }
+    const ok = await admProbar(q);
+    if (ok && el) el.value = '';
+  }, 700);
+}
+async function admPedirCodigo(aviso = '') {
+  let hay = true;
+  try { hay = (await api('adminHay')).hay; } catch (e) {}
+  sonar('abrir');
+  const o = overlay(`<div class="adm-cod">
+    <div class="adm-cod-ico">🔐</div>
+    <h3>Modo administrador</h3>
+    <p>${aviso ? esc(aviso) : hay ? 'Pon el código de administrador.' : '<b>Primera vez:</b> el código que pongas ahora (de 6 a 12 números) será el código de administrador. ¡No lo olvides!'}</p>
+    <input id="admCodigo" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="••••••" onkeydown="if(event.key==='Enter')admEnviarCodigo()">
+    <div class="adm-cod-err" id="admCodErr"></div>
+    <div class="adm-cod-bts"><button class="btn l" onclick="cerrarOverlay()">Cancelar</button><button class="btn" onclick="admEnviarCodigo()">Entrar</button></div>
+  </div>`);
+  o.querySelector('.box').classList.add('adm-box');
+  o.addEventListener('click', e => { if (e.target === o) cerrarOverlay(); });
+  setTimeout(() => document.getElementById('admCodigo')?.focus(), 80);
+}
+async function admEnviarCodigo() {
+  const i = document.getElementById('admCodigo'); if (!i) return;
+  const err = document.getElementById('admCodErr');
+  if (!/^\d{6,12}$/.test(i.value.trim())) { err.textContent = 'Tienen que ser de 6 a 12 números'; sonar('error'); return; }
+  const ok = await admProbar(i.value.trim(), m => { err.textContent = m; i.select(); });
+  if (!ok && i) i.classList.add('mal'), setTimeout(() => i.classList.remove('mal'), 500);
+}
+async function admProbar(codigo, alFallar) {
+  try {
+    const r = await api('adminEntrar', { codigo }, 'Comprobando el código');
+    admGuardarSesion(r.token, r.segundos);
+    cerrarOverlay(); sonar('ok');
+    toast(r.primera ? '🔐 Código de administrador guardado. ¡Ya eres admin!' : '🛠️ Modo administrador activado', 'g');
+    S.tab = 'admin'; S.abierto = null;
+    pintarPanel();
+    if (!ADM.orig) admCargar();
+    return true;
+  } catch (e) {
+    sonar('error');
+    if (alFallar) alFallar(e.message); else toast(e.message, 'r');
+    return false;
+  }
+}
+function admCaducado(e) {
+  if (!e || e.message !== 'ADMIN_CADUCADO') return false;
+  admGuardarSesion('');
+  admPedirCodigo('La sesión de administrador ha caducado. Vuelve a poner el código (tus cambios sin guardar siguen aquí).');
+  return true;
+}
+async function admCargar() {
+  if (ADM.cargando) return;
+  ADM.cargando = true;
+  try { admBorrador(await api('adminDatos', { adm: ADM.token }, 'Cargando el modo admin')); }
+  catch (e) { if (!admCaducado(e)) toast(e.message, 'r'); }
+  finally { ADM.cargando = false; }
+  admPintar(); admBarra();
+}
+function admAlEntrar() { if (!ADM.orig && ADM.token) admCargar(); admBarra(); }
+function admSalir(confirmado) {
+  if (!confirmado && admCambios().length) return admPreguntarSalir(() => admSalir(true));
+  const t = ADM.token;
+  if (t) api('adminSalir', { adm: t }).catch(() => {});
+  admGuardarSesion(''); ADM.orig = ADM.draft = null;
+  if (S.tab === 'admin') S.tab = 'ninos';
+  sonar('cerrar'); toast('🔒 Has salido del modo administrador');
+  pintarPanel(); admBarra();
+}
+
+// ---------- qué ha cambiado ----------
+function admCambios() {
+  const o = ADM.orig, d = ADM.draft, L = [];
+  if (!o || !d) return L;
+  const oN = {}; o.ninos.forEach(n => { oN[n.id] = n; });
+  d.ninos.forEach(n => {
+    if (n.nuevo) return L.push(['👧', `Niño nuevo: ${n.nombre.trim() || '(sin nombre)'}`]);
+    const a = oN[n.id]; if (!a) return;
+    if (a.nombre !== n.nombre) L.push(['👧', `«${a.nombre}» se llamará «${n.nombre}»`]);
+    if (a.diasSem !== n.diasSem) L.push(['📅', `${n.nombre}: días ${a.diasSem || 'ninguno'} → ${n.diasSem || 'ninguno'}`]);
+    if (a.activo !== n.activo) L.push(['👧', `${n.nombre}: ${n.activo ? 'vuelve a salir en la app' : 'de baja (deja de salir)'}`]);
+    if (a.token !== n.token) L.push(['💳', `${n.nombre}: código de tarjeta nuevo`]);
+    if (n.quitarFoto) L.push(['🖼️', `${n.nombre}: quitar la foto`]);
+  });
+  if (o.ninos.map(n => n.id).join() !== d.ninos.filter(n => !n.nuevo).map(n => n.id).join()) L.push(['↕️', 'Orden de los niños']);
+  const oC = {}; o.catalogo.forEach(x => { oC[x._k] = x; });
+  d.catalogo.forEach(x => {
+    if (x._nuevo) { if (!x._borrar) L.push(['➕', `Catálogo: añadir «${x.concepto.trim() || '(sin nombre)'}» (${x.lm} LM)`]); return; }
+    const a = oC[x._k];
+    if (x._borrar) return L.push(['🗑️', `Catálogo: quitar «${a.concepto}»`]);
+    if (a.concepto !== x.concepto) L.push(['🛍️', `«${a.concepto}» → «${x.concepto}»`]);
+    if (a.lm !== x.lm) L.push(['🛍️', `${x.concepto}: ${a.lm} → ${x.lm} LM`]);
+    if (a.emoji !== x.emoji) L.push(['🛍️', `${x.concepto}: emoji ${a.emoji} → ${x.emoji}`]);
+    if (a.tipo !== x.tipo) L.push(['🛍️', `${x.concepto}: pasa a ${(TIPOS_CAT_ADM.find(t => t[0] === x.tipo) || [, x.tipo])[1]}`]);
+  });
+  const quedanK = d.catalogo.filter(x => !x._nuevo && !x._borrar).map(x => x._k);
+  if (o.catalogo.map(x => x._k).filter(k => quedanK.includes(k)).join() !== quedanK.join()) L.push(['↕️', 'Orden del catálogo']);
+  Object.keys(d.config).forEach(k => { if (String(d.config[k]) !== String(ADM.origCfg[k])) L.push(['⚙️', `${(CONF_INFO[k] || {}).t || k}: ${k === 'PIN' ? '••••' : ADM.origCfg[k]} → ${k === 'PIN' ? '••••' : d.config[k]}`]); });
+  APP_DEF.forEach(x => {
+    const a = o.app && o.app[x.k] !== undefined && o.app[x.k] !== '' ? o.app[x.k] : x.d, b = d.app[x.k] !== undefined && d.app[x.k] !== '' ? d.app[x.k] : x.d;
+    if (String(a) !== String(b)) L.push([x.g === 'f' ? '🧩' : x.g === 't' ? '✏️' : '🎨', x.g === 'f' ? `${x.t}: ${b ? 'encendido' : 'apagado'}` : `${x.t}: ${b === '' ? '(vacío)' : b}${x.unidad || ''}`]);
+  });
+  Object.keys(d.ed).forEach(mid => {
+    const a = ADM.movPorMid[mid], e = d.ed[mid]; if (!a || d.borrar[mid]) return;
+    Object.keys(e).forEach(c => { if (String(e[c]) !== String(a[c])) L.push(['💸', `Movimiento de ${nomNino(a.id)} (${a.concepto}): ${c === 'fecha' ? 'fecha' : c === 'id' ? 'niño' : c} cambiado`]); });
+  });
+  Object.keys(d.borrar).forEach(mid => { const a = ADM.movPorMid[mid]; if (a) L.push(['🗑️', `Borrar: ${nomNino(a.id)} · ${a.concepto} (${a.importe > 0 ? '+' : ''}${a.importe})`]); });
+  d.nuevos.forEach(n => L.push(['➕', `Nuevo movimiento: ${nomNino(n.id)} · ${n.concepto || '(sin concepto)'} (${n.importe > 0 ? '+' : ''}${n.importe})`]));
+  return L;
+}
+function admPayload() {
+  const o = ADM.orig, d = ADM.draft, c = {};
+  if (JSON.stringify(o.ninos) !== JSON.stringify(d.ninos)) c.ninos = d.ninos.map(n => ({ id: n.id, nuevo: !!n.nuevo, nombre: n.nombre, token: n.token, activo: n.activo, diasSem: n.diasSem, quitarFoto: !!n.quitarFoto }));
+  const lim = l => l.filter(x => !x._borrar).map(x => ({ tipo: x.tipo, concepto: x.concepto, lm: x.lm, emoji: x.emoji }));
+  if (JSON.stringify(lim(o.catalogo)) !== JSON.stringify(lim(d.catalogo))) c.catalogo = lim(d.catalogo);
+  const cfg = {}; Object.keys(d.config).forEach(k => { if (String(d.config[k]) !== String(ADM.origCfg[k])) cfg[k] = d.config[k]; });
+  if (Object.keys(cfg).length) c.config = cfg;
+  const app = {}; APP_DEF.forEach(x => { const v = d.app[x.k]; if (v !== undefined && v !== '' && String(v) !== String(x.d)) app[x.k] = v; });
+  if (JSON.stringify(app) !== JSON.stringify(Object.fromEntries(Object.entries(o.app || {}).filter(([k, v]) => APP_POR_K[k] && v !== '' && String(v) !== String(APP_POR_K[k].d))))) c.app = app;
+  const editar = Object.keys(d.ed).filter(mid => !d.borrar[mid] && ADM.movPorMid[mid]).map(mid => {
+    const e = {}, a = ADM.movPorMid[mid]; Object.keys(d.ed[mid]).forEach(k => { if (String(d.ed[mid][k]) !== String(a[k])) e[k] = d.ed[mid][k]; });
+    return Object.keys(e).length ? { mid, ...e } : null;
+  }).filter(Boolean);
+  const borrar = Object.keys(d.borrar), nuevos = d.nuevos.map(n => ({ id: n.id, tipo: n.tipo, concepto: n.concepto, emoji: n.emoji, importe: n.importe, fecha: n.fecha }));
+  if (editar.length || borrar.length || nuevos.length) c.movs = { editar, borrar, nuevos };
+  return c;
+}
+
+// ---------- la barra de Guardar / No guardar ----------
+function admBarra() {
+  const n = ADM.orig ? admCambios().length : 0;
+  document.body.classList.toggle('adm-pend', n > 0);
+  let b = document.querySelector('.adm-barra');
+  if (!n || !document.body.classList.contains('panel')) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.className = 'adm-barra'; document.body.appendChild(b); }
+  b.innerHTML = `<button class="adm-barra-info" onclick="admVerCambios()"><span class="adm-punto"></span><b>${n}</b> <span class="adm-largo">${n === 1 ? 'cambio' : 'cambios'}</span> sin guardar <u>ver</u></button>
+    <button class="adm-no" onclick="admNoGuardar()">✖ No guardar</button><button class="adm-si" onclick="admGuardarTodo()">💾 Guardar</button>`;
+  const tabB = document.querySelector('.nav button[data-tab=admin] i');
+  if (tabB) tabB.dataset.n = n;
+}
+function admVerCambios() {
+  const L = admCambios();
+  sonar('abrir');
+  const o = overlay(`<h3>✏️ Cambios sin guardar (${L.length})</h3><div class="adm-lista-camb">${L.map(([e, t]) => `<div><span>${e}</span>${esc(t)}</div>`).join('')}</div>
+    <div class="adm-cod-bts"><button class="btn r ghost" onclick="cerrarOverlay();admNoGuardar()">✖ No guardar</button><button class="btn g" onclick="cerrarOverlay();admGuardarTodo()">💾 Guardar</button></div>`);
+  o.querySelector('.box').classList.add('adm-box');
+  o.addEventListener('click', e => { if (e.target === o) cerrarOverlay(); });
+}
+function admNoGuardar() {
+  if (!ADM.orig) return;
+  const n = admCambios().length;
+  admBorrador(ADM.orig);
+  aplicarApp(S.estado && S.estado.app);
+  sonar('cerrar'); toast(`↩️ ${n} ${n === 1 ? 'cambio descartado' : 'cambios descartados'}: todo sigue como estaba`);
+  admPintar(); admBarra();
+}
+async function admGuardarTodo() {
+  if (!ADM.orig) return;
+  const cambios = admPayload();
+  if (!Object.keys(cambios).length) { admNoGuardar(); return; }
+  const nuevoPin = cambios.config && cambios.config.PIN;
+  try {
+    const r = await api('adminGuardar', { adm: ADM.token, cambios, huellas: ADM.orig.huellas }, 'Guardando los cambios');
+    if (nuevoPin) { S.pin = String(nuevoPin); localStorage.setItem('lluvi_pin', S.pin); }
+    admBorrador(r.datos);
+    setEstado(r.estado);
+    sonar('ok');
+    toast(`💾 Guardado: ${r.hechos.join(', ')}${r.aviso ? ' · ' + r.aviso : ''}`, 'g');
+    const y = scrollY; pintarPanel(false); scrollTo(0, y); admBarra();
+  } catch (e) {
+    if (admCaducado(e)) return;
+    sonar('error');
+    toast(e.message, 'r');
+  }
+}
+function admPreguntarSalir(seguir) {
+  const n = admCambios().length;
+  sonar('abrir');
+  overlay(`<h3>✏️ Tienes ${n} ${n === 1 ? 'cambio' : 'cambios'} sin guardar</h3><p style="color:var(--gris);margin:6px 0 14px">¿Qué hago con ${n === 1 ? 'él' : 'ellos'}?</p>
+    <div class="adm-cod-bts col"><button class="btn g" id="admPsG">💾 Guardar y seguir</button><button class="btn r" id="admPsN">✖ No guardar y seguir</button><button class="btn l" onclick="cerrarOverlay()">Cancelar</button></div>`);
+  document.querySelector('.overlay .box').classList.add('adm-box');
+  document.getElementById('admPsG').onclick = async () => { cerrarOverlay(); await admGuardarTodo(); if (!admCambios().length) seguir(); };
+  document.getElementById('admPsN').onclick = () => { cerrarOverlay(); admBorrador(ADM.orig); aplicarApp(S.estado && S.estado.app); admBarra(); seguir(); };
+}
+addEventListener('beforeunload', e => { if (ADM.orig && admCambios().length) { e.preventDefault(); e.returnValue = ''; } });
+const salirSinAdmin = salir;
+salir = function () {
+  if (ADM.orig && admCambios().length) return admPreguntarSalir(() => salir());
+  if (ADM.token) api('adminSalir', { adm: ADM.token }).catch(() => {});
+  admGuardarSesion(''); ADM.orig = ADM.draft = null; admBarra();
+  salirSinAdmin();
+};
+
+// ---------- la pestaña ----------
+function admContar() {
+  const o = ADM.draft; if (!o) return 0;
+  return o.ninos.length * 12 + o.ninos.filter(n => n.foto).length + o.catalogo.length * 7 + Object.keys(o.config).length + APP_DEF.length + (ADM.orig.movs.length + o.nuevos.length) * 7 + 12;
+}
+function tabAdmin() {
+  if (!ADM.token) return `<div class="titulo">🛠️ Administrador</div><div class="sub">El modo administrador está cerrado.</div><button class="btn" style="margin-top:14px" onclick="admPedirCodigo()">🔐 Poner el código</button>`;
+  return `<div class="adm-cab ${A(0)}"><div><div class="titulo" style="margin-top:0">🛠️ Administrador</div>
+      <div class="sub">Aquí puedes tocarlo <b>todo</b>. Nada se cambia de verdad hasta que le des a <b>💾 Guardar</b>; con <b>✖ No guardar</b> se deshace todo.</div></div>
+      <div class="adm-contador" id="admContador">${ADM.draft ? `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>` : ''}</div></div>
+    <div class="adm-secs ${A(1)}">${ADM_SECS.map(([k, e, t]) => `<button class="${ADM.sec === k ? 'on' : ''}" onclick="admIrSec('${k}')"><i>${e}</i>${t}</button>`).join('')}</div>
+    <input class="buscar adm-buscar ${A(2)}" id="admBuscar" placeholder="🔎 Buscar en ${esc((ADM_SECS.find(s => s[0] === ADM.sec) || [])[2] || '')}…" value="${esc(ADM.q)}" oninput="admBuscar(this.value)">
+    <div id="admSec" class="${A(3)}">${ADM.draft ? admSeccion() : '<div class="adm-vacio"><span class="gir"></span> Cargando todos los datos…</div>'}</div>`;
+}
+function admIrSec(k) { ADM.sec = k; ADM.q = ''; sonar('clic'); const t = document.getElementById('tab'); if (t) { ANIM = false; t.innerHTML = tabAdmin(); } }
+function admPintar() {
+  if (S.tab !== 'admin') return;
+  const s = document.getElementById('admSec');
+  if (!s) return;
+  s.innerHTML = ADM.draft ? admSeccion() : '';
+  const c = document.getElementById('admContador'); if (c && ADM.draft) c.innerHTML = `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>`;
+  if (ADM.q) admBuscar(ADM.q);
+}
+function admBuscar(q) {
+  ADM.q = q; q = q.toLowerCase().trim();
+  if (ADM.sec === 'movs') { ADM.mov.q = q; ADM.mov.n = 40; return admPintarMovs(); }
+  document.querySelectorAll('#admSec .adm-item').forEach(el => el.classList.toggle('hidden', !!q && !(el.dataset.q || '').includes(q)));
+}
+function admSeccion() {
+  switch (ADM.sec) {
+    case 'ninos': return admSecNinos();
+    case 'movs': return `<div id="admMovs">${admSecMovs()}</div>`;
+    case 'cat': return admSecCat();
+    case 'ajustes': return admSecAjustes();
+    case 'f': case 't': case 'c': return admSecApp(ADM.sec);
+    case 'sistema': return admSecSistema();
+  }
+  return '';
+}
+// marca en amarillo lo que está cambiado sin repintar (para no perder el cursor al escribir)
+function admMarca(el, cambiado) { const it = el && el.closest('.adm-campo, .adm-item'); if (it) it.classList.toggle('cambiado', !!cambiado); admBarra(); }
+
+// ---------- 👧 Niños ----------
+const saldoOrig = id => ADM.orig.movs.filter(m => m.id === id).reduce((s, m) => s + m.importe, 0);
+function admSecNinos() {
+  const d = ADM.draft, oN = {}; ADM.orig.ninos.forEach(n => { oN[n.id] = n; });
+  return `<div class="adm-nota">👉 Ordena con ▲▼, cambia nombres, días y tarjetas. «De baja» = deja de salir en la app (no se borra nada).</div>
+  ${d.ninos.map((n, i) => {
+    const a = oN[n.id] || {}, pend = d.nuevos.filter(x => x.id === n.id).reduce((s, x) => s + x.importe, 0);
+    const c = k => !n.nuevo && String(a[k]) !== String(n[k]) ? 'cambiado' : '';
+    return `<div class="adm-item adm-nino ${n.nuevo ? 'nuevo' : ''} ${n.activo ? '' : 'baja'}" data-q="${esc((n.nombre + ' ' + n.id).toLowerCase())}">
+      <div class="adm-fila"><span class="adm-num">${i + 1}</span>
+        <label class="adm-campo grande ${c('nombre')}"><input value="${esc(n.nombre)}" maxlength="40" placeholder="Nombre" oninput="admNino('${n.id}','nombre',this.value,this)"></label>
+        <span class="adm-mover"><button aria-label="Subir" onclick="admMoverNino(${i},-1)" ${i ? '' : 'disabled'}>▲</button><button aria-label="Bajar" onclick="admMoverNino(${i},1)" ${i < d.ninos.length - 1 ? '' : 'disabled'}>▼</button></span>
+        ${n.nuevo ? `<button class="adm-x" onclick="admQuitarNinoNuevo(${i})" aria-label="Quitar">✖</button>` : ''}</div>
+      <div class="adm-fila"><span class="adm-lbl">Días</span><span class="adm-dias ${c('diasSem')}">${'LMXJV'.split('').map(l => `<button class="${n.diasSem.includes(l) ? 'si' : ''}" onclick="admDia('${n.id}','${l}')">${l}</button>`).join('')}</span>
+        <label class="adm-sw ${c('activo')}"><input type="checkbox" ${n.activo ? 'checked' : ''} onchange="admNino('${n.id}','activo',this.checked,this);this.closest('.adm-nino').classList.toggle('baja',!this.checked)"><i></i>${n.activo ? 'Activo' : 'De baja'}</label></div>
+      ${n.nuevo ? '<div class="adm-fila"><span class="adm-lbl">Tarjeta</span><small class="adm-gris">Se crea sola al guardar</small></div>' : `
+      <div class="adm-fila"><span class="adm-lbl">Tarjeta</span><label class="adm-campo mono ${c('token')}"><input value="${esc(n.token)}" maxlength="20" oninput="admNino('${n.id}','token',this.value.trim(),this)"></label><button class="adm-mini" onclick="admTokenNuevo('${n.id}')">🎲 Nuevo</button></div>
+      <div class="adm-fila"><span class="adm-lbl">Saldo</span><b class="adm-saldo">${saldoOrig(n.id)} LM</b>${pend ? `<span class="adm-pend">${pend > 0 ? '+' : ''}${pend} al guardar</span>` : ''}<button class="adm-mini" onclick="admAjustarSaldo('${n.id}')">✏️ Ajustar</button>
+        ${n.foto ? `<label class="adm-sw rojo ${n.quitarFoto ? 'cambiado' : ''}"><input type="checkbox" ${n.quitarFoto ? 'checked' : ''} onchange="admNino('${n.id}','quitarFoto',this.checked,this)"><i></i>Quitar foto</label>` : ''}</div>`}
+    </div>`;
+  }).join('')}
+  <button class="adm-anadir" onclick="admNinoNuevo()">➕ Añadir niño</button>`;
+}
+function admNino(id, campo, v, el) {
+  const n = ADM.draft.ninos.find(x => x.id === id); if (!n) return;
+  n[campo] = v;
+  const a = ADM.orig.ninos.find(x => x.id === id);
+  admMarca(el, campo === 'quitarFoto' ? v : a && String(a[campo]) !== String(v));
+  if (campo === 'activo') { const s = el.closest('label'); if (s) s.lastChild.textContent = v ? 'Activo' : 'De baja'; }
+}
+function admDia(id, l) {
+  const n = ADM.draft.ninos.find(x => x.id === id); if (!n) return;
+  n.diasSem = 'LMXJV'.split('').filter(x => x === l ? !n.diasSem.includes(l) : n.diasSem.includes(x)).join('');
+  sonar('clic'); admPintar(); admBarra();
+}
+function admMoverNino(i, dir) {
+  const l = ADM.draft.ninos, j = i + dir; if (j < 0 || j >= l.length) return;
+  [l[i], l[j]] = [l[j], l[i]]; sonar('clic'); admPintar(); admBarra();
+}
+function admNinoNuevo() {
+  ADM.draft.ninos.push({ id: 'nuevo' + Date.now(), nuevo: true, nombre: '', token: 'NUEVO', activo: true, diasSem: 'LMXJV', foto: false });
+  sonar('chispa'); admPintar(); admBarra();
+  const ins = document.querySelectorAll('#admSec .adm-nino.nuevo input'); if (ins.length) ins[ins.length - 1].focus();
+}
+function admQuitarNinoNuevo(i) { ADM.draft.ninos.splice(i, 1); sonar('cerrar'); admPintar(); admBarra(); }
+function admTokenNuevo(id) {
+  const c = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = '';
+  const r = crypto.getRandomValues(new Uint32Array(10)); r.forEach(x => { s += c[x % c.length]; });
+  admNino(id, 'token', s, null); sonar('chispa'); admPintar();
+  toast('🎲 Código nuevo: la tarjeta vieja dejará de funcionar al guardar');
+}
+function admAjustarSaldo(id) {
+  const actual = saldoOrig(id) + ADM.draft.nuevos.filter(x => x.id === id).reduce((s, x) => s + x.importe, 0);
+  sonar('abrir');
+  overlay(`<h3>✏️ Ajustar el saldo de ${esc(nomNino(id))}</h3><p style="color:var(--gris);margin:4px 0 12px">Ahora tiene <b>${actual} LM</b>. Pon cuánto quieres que tenga: se apunta un movimiento de «ajuste» con la diferencia.</p>
+    <div class="adm-form"><label>Saldo nuevo<input id="admSaldoN" type="number" inputmode="numeric" value="${actual}"></label><label>Motivo<input id="admSaldoM" maxlength="80" placeholder="Ajuste del administrador"></label></div>
+    <div class="adm-cod-bts"><button class="btn l" onclick="cerrarOverlay()">Cancelar</button><button class="btn" id="admSaldoOk">Preparar</button></div>`);
+  document.querySelector('.overlay .box').classList.add('adm-box');
+  document.getElementById('admSaldoOk').onclick = () => {
+    const v = Math.round(Number(document.getElementById('admSaldoN').value));
+    if (!isFinite(v)) return toast('Pon un número', 'r');
+    const dif = v - actual; if (!dif) return cerrarOverlay();
+    ADM.draft.nuevos.push({ k: 'm' + Date.now(), id, tipo: 'ajuste', concepto: document.getElementById('admSaldoM').value.trim() || 'Ajuste del administrador', emoji: '🛠️', importe: dif, fecha: new Date().toISOString() });
+    cerrarOverlay(); sonar('chispa'); admPintar(); admBarra();
+    toast(`✏️ Preparado: ${dif > 0 ? '+' : ''}${dif} LM. Dale a Guardar para que cuente`);
+  };
+}
+
+// ---------- 💸 Movimientos ----------
+const aLocal = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+const opcNinos = sel => `<option value="BOTE" ${sel === 'BOTE' ? 'selected' : ''}>🏆 Bote Común</option>` + ADM.draft.ninos.filter(n => !n.nuevo).map(n => `<option value="${n.id}" ${sel === n.id ? 'selected' : ''}>${esc(n.nombre)}</option>`).join('');
+const opcTipos = sel => TIPOS_MOV_ADM.map(([k, t]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${t}</option>`).join('');
+function admSecMovs() {
+  const F = ADM.mov, d = ADM.draft;
+  const todos = ADM.orig.movs.filter(m => (!F.id || m.id === F.id) && (!F.tipo || m.tipo === F.tipo) && (!F.q || (m.concepto + ' ' + nomNino(m.id)).toLowerCase().includes(F.q)))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const fila = (m, nuevo) => {
+    const e = nuevo ? m : { ...m, ...(d.ed[m.mid] || {}) }, ref = nuevo ? `n:${m.k}` : `e:${m.mid}`;
+    const c = k => !nuevo && d.ed[m.mid] && d.ed[m.mid][k] !== undefined && String(d.ed[m.mid][k]) !== String(m[k]) ? 'cambiado' : '';
+    const borr = !nuevo && d.borrar[m.mid];
+    return `<div class="adm-item adm-mov ${nuevo ? 'nuevo' : ''} ${borr ? 'borrado' : ''} ${e.importe > 0 ? 'pos' : e.importe < 0 ? 'neg' : ''}">
+      <div class="adm-fila"><label class="adm-campo fecha ${c('fecha')}"><input type="datetime-local" value="${aLocal(e.fecha)}" onchange="admMov('${ref}','fecha',this.value?new Date(this.value).toISOString():'',this)"></label>
+        <label class="adm-campo ${c('id')}"><select onchange="admMov('${ref}','id',this.value,this)">${opcNinos(e.id)}</select></label>
+        <label class="adm-campo ${c('tipo')}"><select onchange="admMov('${ref}','tipo',this.value,this)">${opcTipos(e.tipo)}</select></label></div>
+      <div class="adm-fila"><label class="adm-campo emo ${c('emoji')}"><input value="${esc(e.emoji)}" maxlength="8" oninput="admMov('${ref}','emoji',this.value,this)"></label>
+        <label class="adm-campo grande ${c('concepto')}"><input value="${esc(e.concepto)}" maxlength="80" placeholder="Concepto" oninput="admMov('${ref}','concepto',this.value,this)"></label>
+        <label class="adm-campo num ${c('importe')}"><input type="number" inputmode="numeric" value="${e.importe}" oninput="admMov('${ref}','importe',Math.round(Number(this.value)||0),this)"><small>LM</small></label>
+        ${nuevo ? `<button class="adm-x" onclick="admMovQuitarNuevo('${m.k}')" aria-label="Quitar">✖</button>` : `<button class="adm-x ${borr ? 'on' : ''}" onclick="admMovBorrar('${m.mid}')" aria-label="${borr ? 'No borrar' : 'Borrar'}">${borr ? '↩️' : '🗑️'}</button>`}</div>
+    </div>`;
+  };
+  return `<div class="adm-filtros"><select onchange="ADM.mov.id=this.value;ADM.mov.n=40;admPintarMovs()"><option value="">👧 Todos</option>${opcNinos(F.id)}</select>
+      <select onchange="ADM.mov.tipo=this.value;ADM.mov.n=40;admPintarMovs()"><option value="">📋 Todos los tipos</option>${opcTipos(F.tipo)}</select>
+      <button class="adm-mini azul" onclick="admMovNuevo()">➕ Añadir movimiento</button></div>
+    <div class="adm-nota">${todos.length.toLocaleString('es-ES')} movimientos${F.id || F.tipo || F.q ? ' con ese filtro' : ''}. Lo que borres va a la 🗑️ Papelera (se puede recuperar).</div>
+    ${d.nuevos.map(n => fila(n, true)).join('')}
+    ${todos.slice(0, F.n).map(m => fila(m, false)).join('')}
+    ${todos.length > F.n ? `<button class="adm-anadir" onclick="ADM.mov.n+=40;admPintarMovs()">Ver ${Math.min(40, todos.length - F.n)} más (quedan ${todos.length - F.n})</button>` : ''}`;
+}
+function admPintarMovs() { const el = document.getElementById('admMovs'); if (el) el.innerHTML = admSecMovs(); const c = document.getElementById('admContador'); if (c) c.innerHTML = `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>`; }
+function admMov(ref, campo, v, el) {
+  const [t, k] = ref.split(':'), d = ADM.draft;
+  if (t === 'n') { const n = d.nuevos.find(x => x.k === k); if (n) n[campo] = v; admBarra(); return; }
+  const a = ADM.movPorMid[k]; if (!a) return;
+  d.ed[k] = d.ed[k] || {};
+  if (String(a[campo]) === String(v) || (campo === 'fecha' && aLocal(a.fecha) === aLocal(v))) delete d.ed[k][campo]; else d.ed[k][campo] = v;
+  if (!Object.keys(d.ed[k]).length) delete d.ed[k];
+  admMarca(el, d.ed[k] && d.ed[k][campo] !== undefined);
+  const it = el.closest('.adm-mov'); if (it && campo === 'importe') { it.classList.toggle('pos', v > 0); it.classList.toggle('neg', v < 0); }
+}
+function admMovBorrar(mid) { const d = ADM.draft; if (d.borrar[mid]) delete d.borrar[mid]; else d.borrar[mid] = true; sonar('clic'); admPintarMovs(); admBarra(); }
+function admMovNuevo() {
+  const F = ADM.mov;
+  ADM.draft.nuevos.unshift({ k: 'm' + Date.now(), id: F.id || (ADM.draft.ninos[0] || {}).id || 'BOTE', tipo: F.tipo || 'plus', concepto: '', emoji: '✨', importe: 1, fecha: new Date().toISOString() });
+  sonar('chispa'); admPintarMovs(); admBarra();
+  document.querySelector('#admMovs .adm-mov.nuevo .grande input')?.focus();
+}
+function admMovQuitarNuevo(k) { ADM.draft.nuevos = ADM.draft.nuevos.filter(x => x.k !== k); sonar('cerrar'); admPintarMovs(); admPintar(); admBarra(); }
+
+// ---------- 🛍️ Catálogo ----------
+function admSecCat() {
+  const d = ADM.draft, oC = {}; ADM.orig.catalogo.forEach(x => { oC[x._k] = x; });
+  return `<div class="adm-nota">👉 Cambia nombres, emojis y valores (en LM, sin signo: la app ya sabe que las multas restan). ▲▼ para ordenar.</div>` +
+    TIPOS_CAT_ADM.map(([tipo, tit]) => {
+      const lista = d.catalogo.map((x, i) => ({ x, i })).filter(o => o.x.tipo === tipo);
+      return `<div class="adm-grupo"><h4>${tit} <small>${lista.filter(o => !o.x._borrar).length}</small></h4>
+        ${lista.map(({ x, i }, j) => {
+          const a = oC[x._k] || {}, c = k => !x._nuevo && String(a[k]) !== String(x[k]) ? 'cambiado' : '';
+          return `<div class="adm-item adm-cat ${x._nuevo ? 'nuevo' : ''} ${x._borrar ? 'borrado' : ''}" data-q="${esc((x.concepto + ' ' + tit).toLowerCase())}">
+            <label class="adm-campo emo ${c('emoji')}"><input value="${esc(x.emoji)}" maxlength="8" oninput="admCat(${i},'emoji',this.value,this)"></label>
+            <label class="adm-campo grande ${c('concepto')}"><input value="${esc(x.concepto)}" maxlength="60" placeholder="Nombre" oninput="admCat(${i},'concepto',this.value,this)"></label>
+            <label class="adm-campo num ${c('lm')}"><input type="number" inputmode="numeric" min="0" value="${x.lm}" oninput="admCat(${i},'lm',Math.max(0,Math.round(Number(this.value)||0)),this)"><small>LM</small></label>
+            <label class="adm-campo ${c('tipo')}"><select onchange="admCat(${i},'tipo',this.value,this);admPintar()">${TIPOS_CAT_ADM.map(([k, t]) => `<option value="${k}" ${x.tipo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+            <span class="adm-mover"><button onclick="admMoverCat(${i},-1)" ${j ? '' : 'disabled'} aria-label="Subir">▲</button><button onclick="admMoverCat(${i},1)" ${j < lista.length - 1 ? '' : 'disabled'} aria-label="Bajar">▼</button></span>
+            <button class="adm-x ${x._borrar ? 'on' : ''}" onclick="admCatBorrar(${i})" aria-label="${x._borrar ? 'No quitar' : 'Quitar'}">${x._borrar ? '↩️' : '🗑️'}</button>
+          </div>`;
+        }).join('')}
+        <button class="adm-anadir peq" onclick="admCatNuevo('${tipo}')">➕ Añadir a ${tit.replace(/^\S+ /, '')}</button></div>`;
+    }).join('');
+}
+function admCat(i, campo, v, el) {
+  const x = ADM.draft.catalogo[i]; if (!x) return;
+  x[campo] = v;
+  const a = ADM.orig.catalogo.find(y => y._k === x._k);
+  admMarca(el, !x._nuevo && a && String(a[campo]) !== String(v));
+}
+function admMoverCat(i, dir) {
+  const l = ADM.draft.catalogo, tipo = l[i].tipo;
+  let j = i + dir; while (j >= 0 && j < l.length && l[j].tipo !== tipo) j += dir;
+  if (j < 0 || j >= l.length) return;
+  [l[i], l[j]] = [l[j], l[i]]; sonar('clic'); admPintar(); admBarra();
+}
+function admCatBorrar(i) {
+  const x = ADM.draft.catalogo[i];
+  if (x._nuevo) ADM.draft.catalogo.splice(i, 1); else x._borrar = !x._borrar;
+  sonar('clic'); admPintar(); admBarra();
+}
+function admCatNuevo(tipo) {
+  const l = ADM.draft.catalogo; let pos = l.length;
+  for (let i = l.length - 1; i >= 0; i--) if (l[i].tipo === tipo) { pos = i + 1; break; }
+  l.splice(pos, 0, { _k: 'n' + Date.now(), _nuevo: true, tipo, concepto: '', lm: tipo === 'plus' || tipo === 'multa' ? 1 : 15, emoji: '✨' });
+  sonar('chispa'); admPintar(); admBarra();
+  const ins = document.querySelectorAll('#admSec .adm-cat.nuevo .grande input'); if (ins.length) ins[ins.length - 1].focus();
+}
+
+// ---------- ⚙️ Ajustes (pestaña Config de la hoja) ----------
+function admSecAjustes() {
+  const d = ADM.draft.config;
+  const orden = Object.keys(CONF_INFO).filter(k => k in d).concat(Object.keys(d).filter(k => !CONF_INFO[k]));
+  return `<div class="adm-nota">👉 Los ajustes de la hoja (pestaña Config). El PIN cambia para todos los profes.</div>` + orden.map(k => {
+    const i = CONF_INFO[k] || { t: '🔧 ' + k, tipo: 'libre' }, v = d[k], cam = String(v) !== String(ADM.origCfg[k]) ? 'cambiado' : '';
+    const para = (ADM.orig.config.find(c => c.clave === k) || {}).para || '';
+    let ed;
+    if (i.tipo === 'horario') ed = `<select onchange="admCfg('${k}',this.value,this)">${HORARIOS_ADM.map(([h, t]) => `<option value="${h}" ${String(v).toLowerCase() === h ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+    else if (i.tipo === 'num') ed = `<input type="number" inputmode="numeric" min="${i.min}" max="${i.max}" value="${esc(v)}" oninput="admCfg('${k}',this.value,this)"><small>${i.u || ''}</small>`;
+    else if (i.tipo === 'pin') ed = `<input class="mono" inputmode="numeric" maxlength="8" value="${esc(v)}" oninput="admCfg('${k}',this.value.replace(/\\D/g,''),this)">`;
+    else ed = `<input value="${esc(v)}" maxlength="${i.max || 300}" oninput="admCfg('${k}',this.value,this)">`;
+    return `<div class="adm-item adm-ajuste" data-q="${esc((i.t + ' ' + k + ' ' + para).toLowerCase())}"><div class="adm-aj-t"><b>${esc(i.t)}</b><small>${esc(i.h || para || (i.tipo === 'num' ? `De ${i.min} a ${i.max}` : ''))}</small></div>
+      <label class="adm-campo ${i.tipo === 'num' ? 'num' : ''} ${cam}">${ed}</label></div>`;
+  }).join('');
+}
+function admCfg(k, v, el) { ADM.draft.config[k] = v; admMarca(el, String(v) !== String(ADM.origCfg[k])); }
+
+// ---------- 🧩 ✏️ 🎨 Funciones, textos y colores ----------
+function admSecApp(g) {
+  const d = ADM.draft.app, o = ADM.orig.app || {};
+  const val = (obj, x) => obj[x.k] !== undefined && obj[x.k] !== '' ? obj[x.k] : x.d;
+  const notas = { f: '👉 Enciende o apaga partes de la app. Se aplica a todos los móviles al guardar.', t: '👉 Cambia los textos de la app. Vacío = el texto de siempre.', c: '👉 Cambia los colores de la app. Al tocar un color lo ves al momento (sin guardar todavía).' };
+  return `<div class="adm-nota">${notas[g]}</div>` + APP_DEF.filter(x => x.g === g).map(x => {
+    const v = val(d, x), cam = String(v) !== String(val(o, x)) ? 'cambiado' : '';
+    let ed;
+    if (g === 'f') ed = `<label class="adm-sw ${cam}"><input type="checkbox" ${v ? 'checked' : ''} onchange="admApp('${x.k}',this.checked,this)"><i></i></label>`;
+    else if (x.min !== undefined) ed = `<label class="adm-campo rango ${cam}"><input type="range" min="${x.min}" max="${x.max}" step="${x.paso || 1}" value="${v}" oninput="admApp('${x.k}',Number(this.value),this);this.nextElementSibling.textContent=this.value+'${x.unidad || ''}'"><small>${v}${x.unidad || ''}</small></label>`;
+    else if (g === 'c') ed = `<label class="adm-campo color ${cam}"><input type="color" value="${esc(v)}" oninput="admApp('${x.k}',this.value,this)"></label><button class="adm-mini" onclick="admApp('${x.k}','',null);admPintar()" aria-label="Color de siempre">↺</button>`;
+    else ed = `<label class="adm-campo ${x.emoji ? 'emo' : 'grande'} ${cam}"><input value="${esc(d[x.k] || '')}" placeholder="${esc(x.d || '(nada)')}" maxlength="${x.max || 100}" oninput="admApp('${x.k}',this.value,this)"></label>`;
+    return `<div class="adm-item adm-ajuste" data-q="${esc((x.t + ' ' + (x.h || '')).toLowerCase())}"><div class="adm-aj-t"><b>${esc(x.t)}</b>${x.h ? `<small>${esc(x.h)}</small>` : ''}</div>${ed}</div>`;
+  }).join('');
+}
+function admApp(k, v, el) {
+  const x = APP_POR_K[k], d = ADM.draft.app;
+  if (v === '' || v === null) delete d[k]; else d[k] = v;
+  const val = (obj) => obj[k] !== undefined && obj[k] !== '' ? obj[k] : x.d;
+  if (el) admMarca(el, String(val(d)) !== String(val(ADM.orig.app || {}))); else admBarra();
+  if (x.g === 'c') aplicarApp({ ...APP_ACT, ...d, [k]: d[k] }); // vista previa de colores y tamaño
+}
+
+// ---------- 🔐 Sistema ----------
+function admSecSistema() {
+  const o = ADM.orig;
+  return `<div class="adm-sis">
+    <div class="adm-sis-datos"><div><b>${o.ninos.length}</b><small>niños (${o.ninos.filter(n => n.activo).length} activos)</small></div><div><b>${o.movs.length.toLocaleString('es-ES')}</b><small>movimientos</small></div>
+      <div><b>${o.catalogo.length}</b><small>cosas en el catálogo</small></div><div><b>${o.papelera}</b><small>filas en la Papelera</small></div></div>
+    <button class="adm-sis-bt" onclick="admCambiarCodigo()"><span>🔑</span><div><b>Cambiar el código de administrador</b><small>Se cambia al momento (no hace falta Guardar)</small></div></button>
+    <button class="adm-sis-bt" onclick="admRecargar()"><span>🔄</span><div><b>Volver a cargar los datos</b><small>Por si alguien ha apuntado algo mientras tanto</small></div></button>
+    <button class="adm-sis-bt" onclick="admCopia()"><span>💾</span><div><b>Descargar copia de seguridad</b><small>Un archivo con todos los niños, movimientos, catálogo y ajustes</small></div></button>
+    <button class="adm-sis-bt" onclick="admBorrarMemoria()"><span>🧹</span><div><b>Borrar la memoria de este móvil</b><small>Fotos y datos guardados en este aparato (no borra nada de la hoja)</small></div></button>
+    <button class="adm-sis-bt rojo" onclick="admSalir()"><span>🔒</span><div><b>Salir del modo administrador</b><small>La pestaña Admin desaparece hasta que vuelvas a poner el código</small></div></button>
+    <div class="adm-nota">Versión de la app: ${esc(APP_VER)} · La sesión de admin dura 6 horas.</div></div>`;
+}
+function admCambiarCodigo() {
+  sonar('abrir');
+  overlay(`<div class="adm-cod"><div class="adm-cod-ico">🔑</div><h3>Código de administrador nuevo</h3><p>De 6 a 12 números. El código viejo dejará de valer.</p>
+    <input id="admCod1" type="password" inputmode="numeric" maxlength="12" placeholder="Código nuevo" autocomplete="off">
+    <input id="admCod2" type="password" inputmode="numeric" maxlength="12" placeholder="Repítelo" autocomplete="off" style="margin-top:8px">
+    <div class="adm-cod-err" id="admCodErr"></div>
+    <div class="adm-cod-bts"><button class="btn l" onclick="cerrarOverlay()">Cancelar</button><button class="btn" id="admCodOk">Cambiar</button></div></div>`);
+  document.querySelector('.overlay .box').classList.add('adm-box');
+  document.getElementById('admCodOk').onclick = async () => {
+    const a = document.getElementById('admCod1').value.trim(), b = document.getElementById('admCod2').value.trim(), err = document.getElementById('admCodErr');
+    if (!/^\d{6,12}$/.test(a)) return err.textContent = 'Tienen que ser de 6 a 12 números';
+    if (a !== b) return err.textContent = 'No son iguales';
+    try { await api('adminCodigo', { adm: ADM.token, nuevo: a }, 'Cambiando el código'); cerrarOverlay(); sonar('ok'); toast('🔑 Código de administrador cambiado', 'g'); }
+    catch (e) { if (!admCaducado(e)) err.textContent = e.message; }
+  };
+}
+function admRecargar() {
+  if (admCambios().length) return admPreguntarSalir(() => admRecargar());
+  ADM.orig = ADM.draft = null; admPintar(); admCargar();
+}
+function admCopia() {
+  const o = ADM.orig, nombre = 'lluvibanco-copia-' + new Date().toISOString().slice(0, 10) + '.json';
+  const datos = { hecha: new Date().toISOString(), ninos: o.ninos, catalogo: o.catalogo.map(({ _k, ...x }) => x), ajustes: o.config.filter(c => c.clave !== 'PIN'), app: o.app, movimientos: o.movs };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+  a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast('💾 Copia descargada: ' + nombre, 'g');
+}
+function admBorrarMemoria() {
+  Object.keys(localStorage).filter(k => /^lluvi_/.test(k) && !['lluvi_pin', 'lluvi_adm', 'lluvi_vioAyuda'].includes(k)).forEach(k => localStorage.removeItem(k));
+  FOTOS = {}; toast('🧹 Memoria de este móvil borrada. Recargando…'); setTimeout(() => location.reload(), 900);
+}
+
+// Botón en la Ayuda
+const tabAyudaSinAdmin = tabAyuda;
+tabAyuda = function () {
+  return tabAyudaSinAdmin() + `<button class="adm-entrar-ayuda" onclick="${ADM.token ? "cambiarTab('admin')" : 'admPedirCodigo()'}"><span>🔐</span><div><b>Modo administrador</b><small>${ADM.token ? 'Ya está abierto: ir a la pestaña Admin' : 'Solo con el código de administrador'}</small></div><i>›</i></button>`;
+};
 
 /* ============================ ARRANQUE ============================ */
 // Va al final del todo: así todo el código (Lluvi, Historial, fotos…) ya está cargado cuando se pinta la app

@@ -211,6 +211,12 @@ function manejar_(d) {
     case 'cambio':     return conLock_(() => { const hecho = aplicarCambio_(d.cambio); invalidar_(); return { hecho: hecho, estado: estado_() }; });
     case 'lluviClave': return lluviClave_(d.clave);
     case 'lluviCalentar': lluviSistema_(''); lluviKey_(); return { listo: true };
+    case 'adminHay':   return adminHay_();
+    case 'adminEntrar': return adminEntrar_(d.codigo);
+    case 'adminSalir': return adminSalir_(d.adm);
+    case 'adminDatos': comprobarAdmin_(d.adm); return conLock_(() => adminDatos_());
+    case 'adminGuardar': comprobarAdmin_(d.adm); return conLock_(() => { const r = adminGuardar_(d.cambios, d.huellas); invalidar_(); return Object.assign(r, { estado: estado_(), datos: adminDatos_() }); });
+    case 'adminCodigo': comprobarAdmin_(d.adm); return adminCodigo_(d.nuevo);
   }
   throw new Error('Acción desconocida');
 }
@@ -433,6 +439,7 @@ function familiaDatos_(n) {
     movimientos: propios.map(serial_),
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
+    app: appAjustes_(),
   };
 }
 
@@ -455,6 +462,7 @@ function estadoDatos_() {
     icl: icl_(),
     horario: horario_(),
     lluvi: !!lluviKey_(),
+    app: appAjustes_(),
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     catalogo: catalogo,
@@ -1401,4 +1409,318 @@ function crearHoja_(ss, nombre, cabecera) {
     sh.setFrozenRows(1);
   }
   return sh;
+}
+
+/* ============================ MODO ADMINISTRADOR ============================ */
+// El código de administrador NO está escrito aquí (este archivo es público en GitHub): la primera vez que
+// alguien lo pone en la app se guarda cifrado (hash SHA-256 con sal) en las Propiedades del script.
+// Si se olvida, ejecuta borrarCodigoAdmin() desde el editor y el siguiente código que se ponga será el nuevo.
+// Los cambios del modo admin se preparan en la app y solo se aplican al darle a «Guardar».
+
+const ADMIN_SEG = 21600;          // la sesión de admin dura 6 horas
+const TIPOS_MOV = ['sueldo', 'plus', 'multa', 'tienda', 'salida', 'bote', 'ajuste', 'incidencia'];
+const TIPOS_CATALOGO = ['plus', 'multa', 'tienda', 'salida'];
+const CONF_ESPECIALES = {
+  PIN: { tipo: 'pin' }, NOMBRE_CENTRO: { tipo: 'texto', max: 40 }, HORARIO: { tipo: 'horario' },
+  SUELDO_DIARIO: { tipo: 'num', min: 1, max: 50 }, ICL: { tipo: 'num', min: 0, max: 50 },
+  META_BOTE: { tipo: 'num', min: 50, max: 5000 }, PLUS_ASISTENCIA: { tipo: 'num', min: 0, max: 100 },
+};
+
+function borrarCodigoAdmin() {
+  PropertiesService.getScriptProperties().deleteProperty('ADMIN_HASH');
+  PropertiesService.getScriptProperties().deleteProperty('ADMIN_SAL');
+  Logger.log('Código de administrador borrado. El próximo código que se ponga en la app será el nuevo.');
+}
+
+function hex_(bytes) { return bytes.map(b => ((b + 256) % 256).toString(16)).map(h => h.length < 2 ? '0' + h : h).join(''); }
+function adminHash_(codigo, sal) {
+  let h = sal + '|' + codigo;
+  for (let i = 0; i < 200; i++) h = hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + '|' + sal, Utilities.Charset.UTF_8));
+  return h;
+}
+function huella_(v) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(v), Utilities.Charset.UTF_8)); }
+
+function adminHay_() { return { hay: !!PropertiesService.getScriptProperties().getProperty('ADMIN_HASH') }; }
+
+function nuevaSesionAdmin_() {
+  const token = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+  CacheService.getScriptCache().put('adm_' + token, '1', ADMIN_SEG);
+  return token;
+}
+
+function adminEntrar_(codigo) {
+  codigo = String(codigo || '').trim();
+  if (!/^\d{6,12}$/.test(codigo)) throw new Error('El código de administrador tiene de 6 a 12 números');
+  const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
+  const fallos = Number(cache.get('adm_fallos') || 0);
+  if (fallos >= 5) throw new Error('Demasiados intentos con el código de admin. Espera 15 minutos.');
+  let primera = false;
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const hash = props.getProperty('ADMIN_HASH'), sal = props.getProperty('ADMIN_SAL');
+    if (!hash) {
+      const s = Utilities.getUuid();
+      props.setProperties({ ADMIN_SAL: s, ADMIN_HASH: adminHash_(codigo, s) });
+      primera = true;
+    } else if (adminHash_(codigo, sal) !== hash) {
+      cache.put('adm_fallos', String(fallos + 1), 900);
+      throw new Error('Código de administrador incorrecto');
+    }
+  } finally { lock.releaseLock(); }
+  cache.remove('adm_fallos');
+  return { token: nuevaSesionAdmin_(), primera: primera, segundos: ADMIN_SEG };
+}
+
+function comprobarAdmin_(token) {
+  token = String(token || '');
+  if (!/^[a-f0-9]{64}$/.test(token) || !CacheService.getScriptCache().get('adm_' + token)) throw new Error('ADMIN_CADUCADO');
+}
+
+function adminSalir_(token) { CacheService.getScriptCache().remove('adm_' + String(token || '')); return {}; }
+
+function adminCodigo_(nuevo) {
+  nuevo = String(nuevo || '').trim();
+  if (!/^\d{6,12}$/.test(nuevo)) throw new Error('El código nuevo tiene que tener de 6 a 12 números');
+  const s = Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperties({ ADMIN_SAL: s, ADMIN_HASH: adminHash_(nuevo, s) });
+  return { cambiado: true };
+}
+
+// Ajustes de la app (funciones, textos, colores): se guardan como JSON en la fila APP de Config
+function appAjustes_() {
+  const v = conf_('APP');
+  if (!v) return {};
+  try { const o = JSON.parse(String(v)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+function validarApp_(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('Ajustes de la app no válidos');
+  const r = {}, claves = Object.keys(o);
+  if (claves.length > 300) throw new Error('Demasiados ajustes');
+  claves.forEach(k => {
+    if (!/^[a-z0-9_]{1,40}$/.test(k)) throw new Error('Ajuste no válido: ' + k);
+    const v = o[k];
+    if (typeof v === 'boolean') r[k] = v;
+    else if (typeof v === 'number' && isFinite(v)) r[k] = Math.round(v * 100) / 100;
+    else if (typeof v === 'string') r[k] = v.slice(0, 300);
+  });
+  const s = JSON.stringify(r);
+  if (s.length > 40000) throw new Error('Los ajustes ocupan demasiado');
+  return r;
+}
+
+function filasNinosAdmin_() {
+  const sh = hoja_(HOJA_NINOS);
+  const filas = sh.getDataRange().getValues();
+  return { sh: sh, filas: filas, datos: filas.slice(1).filter(f => f[0] !== '') };
+}
+function huellaNinos_(datos) { return huella_(datos.map(f => f.slice(0, 6).map(String))); }
+function huellaCat_(filas) { return huella_(filas.map(f => f.slice(0, 4).map(String))); }
+
+function adminDatos_() {
+  const N = filasNinosAdmin_();
+  const ninos = N.datos.map(f => {
+    const guardado = limpiarDias_(f[5]);
+    const n = Math.max(0, Math.min(5, f[4] === '' || f[4] === undefined ? 5 : Number(f[4]) || 0));
+    return {
+      id: String(f[0]), nombre: String(f[1]), token: String(f[2]),
+      activo: !(f[3] === false || String(f[3]).toUpperCase() === 'FALSE'),
+      diasSem: guardado !== null ? guardado : DIAS_SEM.slice(0, n),
+      foto: /^data:image\//.test(String(f[6] || '')),
+    };
+  });
+  const catFilas = hoja_(HOJA_CAT).getDataRange().getValues().slice(1).filter(f => f[1] !== '');
+  const catalogo = catFilas.map(f => ({ tipo: String(f[0]), concepto: String(f[1]), lm: Math.abs(Number(f[2]) || 0), emoji: String(f[3]) }));
+  const config = hoja_(HOJA_CONF).getDataRange().getValues().slice(1)
+    .filter(f => f[0] !== '' && String(f[0]) !== 'APP')
+    .map(f => ({ clave: String(f[0]), valor: f[1] instanceof Date ? f[1].toISOString() : String(f[1]), para: String(f[2] || '') }));
+  // Movimientos: a los que no tengan ID se les pone uno para poder editarlos
+  const shM = hoja_(HOJA_MOV), fm = shM.getDataRange().getValues();
+  let puestos = false;
+  for (let i = 1; i < fm.length; i++) if (fm[i][1] !== '' && String(fm[i][7] || '') === '') { fm[i][7] = Utilities.getUuid().slice(0, 8); shM.getRange(i + 1, 8).setValue(fm[i][7]); puestos = true; }
+  if (puestos) delete MEMO.movs;
+  const movs = fm.slice(1).filter(f => f[1] !== '').map(f => ({
+    mid: String(f[7]), fecha: (f[0] instanceof Date ? f[0] : new Date(f[0])).toISOString(), id: String(f[1]),
+    tipo: String(f[3]), concepto: String(f[4]), emoji: String(f[5]), importe: Number(f[6]) || 0,
+  }));
+  const pap = hoja_(HOJA_PAPELERA);
+  return {
+    ninos: ninos, catalogo: catalogo, config: config, app: appAjustes_(), movs: movs,
+    papelera: pap ? Math.max(0, pap.getLastRow() - 1) : 0,
+    huellas: { ninos: huellaNinos_(N.datos), cat: huellaCat_(catFilas) },
+  };
+}
+
+function textoOk_(v, max, que) {
+  const t = String(v === null || v === undefined ? '' : v).trim().slice(0, max);
+  if (!t) throw new Error('Falta ' + que);
+  return t;
+}
+function enteroOk_(v, min, max, que) {
+  const n = Math.round(Number(v));
+  if (!isFinite(n) || n < min || n > max) throw new Error(que + ' tiene que estar entre ' + min + ' y ' + max);
+  return n;
+}
+
+function adminGuardar_(c, huellas) {
+  c = c || {}; huellas = huellas || {};
+  // 1) se comprueba TODO; 2) solo si todo está bien, se escribe. Así nunca se guarda a medias.
+  const pasos = [];
+  if (c.ninos) pasos.push(['niños', adminNinos_(c.ninos, huellas.ninos)]);
+  if (c.catalogo) pasos.push(['catálogo', adminCatalogo_(c.catalogo, huellas.cat)]);
+  if (c.config) pasos.push(['ajustes', adminConfig_(c.config)]);
+  if (c.app) { const app = JSON.stringify(validarApp_(c.app)); pasos.push(['ajustes de la app', () => setConf_('APP', app, 'Ajustes de la app (los cambia el modo administrador)')]); }
+  if (c.movs) pasos.push(['movimientos', adminMovs_(c.movs)]);
+  let aviso = '';
+  pasos.forEach(p => { const r = p[1](); if (r) aviso = r; });
+  return { hechos: pasos.map(p => p[0]), aviso: aviso };
+}
+
+function adminNinos_(lista, huellaVista) {
+  if (!Array.isArray(lista) || lista.length > 200) throw new Error('Lista de niños no válida');
+  const N = filasNinosAdmin_();
+  if (huellaVista && huellaVista !== huellaNinos_(N.datos)) throw new Error('Alguien ha cambiado los niños mientras tanto. Dale a «No guardar» y vuelve a abrir el modo admin.');
+  const ancho = Math.max(7, N.filas[0].length);
+  const porId = {}; N.datos.forEach(f => { porId[String(f[0])] = f; });
+  let max = 0; N.datos.forEach(f => { const k = Number(String(f[0]).replace(/\D/g, '')); if (k > max) max = k; });
+  const usados = {}, tokens = {}, filas = [];
+  lista.forEach(n => {
+    const nombre = textoOk_(n.nombre, 40, 'el nombre de un niño');
+    let id = String(n.id || ''), f;
+    if (n.nuevo || !porId[id]) { id = 'N' + (++max); f = [id, nombre, nuevoToken_(), true, 5, '', '']; }
+    else f = porId[id].slice();
+    while (f.length < ancho) f.push('');
+    if (usados[id]) throw new Error('Niño repetido: ' + nombre);
+    usados[id] = true;
+    let token = String(n.token || '').trim();
+    if (!token || token === 'NUEVO') token = n.nuevo ? f[2] : nuevoToken_();
+    if (token !== String(f[2]) && !/^[a-z0-9]{6,20}$/i.test(token)) throw new Error('El código de tarjeta de ' + nombre + ' solo puede tener letras y números (6 a 20)');
+    if (tokens[token.toLowerCase()]) throw new Error('Dos niños tienen el mismo código de tarjeta');
+    tokens[token.toLowerCase()] = true;
+    const ds = limpiarDias_(String(n.diasSem || '') || '-') || '';
+    f[1] = nombre; f[2] = token; f[3] = n.activo !== false; f[4] = ds.length; f[5] = ds || '-';
+    if (n.quitarFoto) f[6] = '';
+    filas.push(f);
+  });
+  // los que no venían en la lista no se borran: se quedan al final tal cual
+  N.datos.forEach(f => { if (!usados[String(f[0])]) { const g = f.slice(); while (g.length < ancho) g.push(''); filas.push(g); } });
+  const sh = N.sh;
+  return () => {
+  if (String(N.filas[0][5] || '') === '') sh.getRange(1, 6).setValue('Días que viene (L M X J V)').setFontWeight('bold').setBackground('#1E63C9').setFontColor('#FFFFFF');
+  if (String(N.filas[0][6] || '') === '') sh.getRange(1, 7).setValue('Foto (la pone la app)').setFontWeight('bold').setBackground('#1E63C9').setFontColor('#FFFFFF');
+  sh.getRange(2, 3, filas.length, 1).setNumberFormat('@');
+  sh.getRange(2, 1, filas.length, ancho).setValues(filas.map(f => f.slice(0, ancho)));
+  const sobra = sh.getLastRow() - 1 - filas.length;
+  if (sobra > 0) sh.getRange(2 + filas.length, 1, sobra, ancho).clearContent();
+  delete MEMO.ninos;
+  };
+}
+
+function adminCatalogo_(lista, huellaVista) {
+  if (!Array.isArray(lista) || lista.length > 400) throw new Error('Catálogo no válido');
+  const sh = hoja_(HOJA_CAT);
+  const actual = sh.getDataRange().getValues().slice(1).filter(f => f[1] !== '');
+  if (huellaVista && huellaVista !== huellaCat_(actual)) throw new Error('Alguien ha cambiado el catálogo mientras tanto. Dale a «No guardar» y vuelve a abrir el modo admin.');
+  const vistos = {};
+  const filas = lista.map(x => {
+    const tipo = String(x.tipo || '');
+    if (TIPOS_CATALOGO.indexOf(tipo) < 0) throw new Error('Tipo no válido en el catálogo: ' + tipo);
+    const concepto = textoOk_(x.concepto, 60, 'el nombre de una cosa del catálogo');
+    const clave = tipo + '|' + concepto.toLowerCase();
+    if (vistos[clave]) throw new Error('Está repetido en el catálogo: ' + concepto);
+    vistos[clave] = true;
+    const lm = enteroOk_(x.lm, 0, 100000, 'El valor de «' + concepto + '»');
+    return [tipo, concepto, signoCat_(tipo, lm), String(x.emoji || '').slice(0, 8)];
+  });
+  return () => {
+    reescribir_(sh, filas, 4);
+    const sobra = sh.getLastRow() - 1 - filas.length;
+    if (sobra > 0) sh.getRange(2 + filas.length, 1, sobra, 4).clearContent();
+  };
+}
+
+function adminConfig_(cambios) {
+  if (!cambios || typeof cambios !== 'object') throw new Error('Ajustes no válidos');
+  const sh = hoja_(HOJA_CONF), filas = sh.getDataRange().getValues();
+  const fila = {}; for (let i = 1; i < filas.length; i++) fila[String(filas[i][0])] = i + 1;
+  const escribir = [];
+  Object.keys(cambios).forEach(k => {
+    if (k === 'APP' || !fila[k]) throw new Error('Ese ajuste no existe: ' + k);
+    const e = CONF_ESPECIALES[k] || { tipo: 'libre' };
+    let v = cambios[k];
+    if (e.tipo === 'pin') {
+      v = String(v || '').trim();
+      if (!/^\d{4,8}$/.test(v)) throw new Error('El PIN tiene que tener de 4 a 8 números');
+      escribir.push(() => sh.getRange(fila[k], 2).setNumberFormat('@').setValue(v));
+      return;
+    }
+    if (e.tipo === 'num') v = enteroOk_(v, e.min, e.max, k);
+    else if (e.tipo === 'texto') v = textoOk_(v, e.max, k);
+    else if (e.tipo === 'horario') { v = String(v || '').toLowerCase(); if (!HORARIOS[v]) throw new Error('Horario no válido'); }
+    else v = String(v === null || v === undefined ? '' : v).slice(0, 300);
+    escribir.push(() => sh.getRange(fila[k], 2).setValue(v));
+  });
+  return () => { escribir.forEach(f => f()); delete MEMO.conf; };
+}
+
+function fechaOk_(v) {
+  const d = new Date(v);
+  if (isNaN(d.getTime()) || d.getFullYear() < 2020 || d.getFullYear() > 2100) throw new Error('Fecha no válida');
+  return d;
+}
+function movOk_(m, nombres) {
+  const id = String(m.id || '');
+  if (id !== ID_BOTE && !nombres[id]) throw new Error('Ese niño no existe');
+  const tipo = String(m.tipo || '');
+  if (TIPOS_MOV.indexOf(tipo) < 0) throw new Error('Tipo de movimiento no válido: ' + tipo);
+  return {
+    id: id, nombre: id === ID_BOTE ? 'Bote Común' : nombres[id], tipo: tipo,
+    concepto: textoOk_(m.concepto, 80, 'el concepto de un movimiento'),
+    emoji: String(m.emoji || '').slice(0, 8),
+    importe: enteroOk_(m.importe, -100000, 100000, 'El importe'),
+  };
+}
+
+function adminMovs_(c) {
+  const editar = Array.isArray(c.editar) ? c.editar : [], borrar = Array.isArray(c.borrar) ? c.borrar.map(String) : [], nuevos = Array.isArray(c.nuevos) ? c.nuevos : [];
+  if (editar.length + borrar.length + nuevos.length > 3000) throw new Error('Demasiados cambios de golpe');
+  const nombres = {}; filasNinosAdmin_().datos.forEach(f => { nombres[String(f[0])] = String(f[1]); });
+  const sh = hoja_(HOJA_MOV), todas = sh.getDataRange().getValues();
+  const cab = todas[0].slice(0, 8);
+  const filas = todas.slice(1).map(f => f.slice(0, 8));
+  const porMid = {}; filas.forEach((f, i) => { if (f[1] !== '') porMid[String(f[7])] = i; });
+  const faltan = [];
+  editar.forEach(e => {
+    const i = porMid[String(e.mid)];
+    if (i === undefined) { faltan.push(e.mid); return; }
+    const f = filas[i];
+    const m = movOk_({ id: e.id !== undefined ? e.id : f[1], tipo: e.tipo !== undefined ? e.tipo : f[3], concepto: e.concepto !== undefined ? e.concepto : f[4], emoji: e.emoji !== undefined ? e.emoji : f[5], importe: e.importe !== undefined ? e.importe : f[6] }, nombres);
+    if (e.fecha !== undefined) f[0] = fechaOk_(e.fecha);
+    f[1] = m.id; f[2] = m.nombre; f[3] = m.tipo; f[4] = m.concepto; f[5] = m.emoji; f[6] = m.importe;
+  });
+  // lo borrado va a la Papelera (una limpieza por niño, así se puede recuperar desde la app)
+  const fuera = {}, quitar = {};
+  borrar.forEach(mid => {
+    const i = porMid[mid];
+    if (i === undefined) { faltan.push(mid); return; }
+    quitar[i] = true;
+    const id = String(filas[i][1]);
+    (fuera[id] = fuera[id] || []).push(filas[i]);
+  });
+  const quedan = filas.filter((f, i) => !quitar[i] && f[1] !== '');
+  nuevos.forEach(n => {
+    const m = movOk_(n, nombres);
+    quedan.push([n.fecha ? fechaOk_(n.fecha) : new Date(), m.id, m.nombre, m.tipo, m.concepto, m.emoji, m.importe, Utilities.getUuid().slice(0, 8)]);
+  });
+  return () => {
+  if (Object.keys(fuera).length) {
+    const pap = crearHoja_(SpreadsheetApp.getActiveSpreadsheet(), HOJA_PAPELERA, cab.concat(['Borrado el', 'ID limpieza']));
+    const ahora = new Date(), filasPap = [];
+    Object.keys(fuera).forEach(id => { const lid = 'A' + Utilities.getUuid().slice(0, 8); fuera[id].forEach(f => filasPap.push(f.concat([ahora, lid]))); });
+    pap.getRange(pap.getLastRow() + 1, 1, filasPap.length, 10).setValues(filasPap);
+  }
+  reescribir_(sh, quedan, 8);
+  const sobra = sh.getLastRow() - 1 - quedan.length;
+  if (sobra > 0) sh.getRange(2 + quedan.length, 1, sobra, 8).clearContent();
+  return faltan.length ? 'Se guardó todo menos ' + faltan.length + ' movimiento(s) que ya no existían (alguien los deshizo).' : '';
+  };
 }
