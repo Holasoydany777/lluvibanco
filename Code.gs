@@ -730,7 +730,7 @@ function guardarNino_(d) {
 // Lluvi puede LEER los datos, pero NO apunta nada: solo PROPONE apuntes y el profe
 // los confirma con el botón "Apuntar" (que usa las acciones de siempre).
 
-const LLUVI_MODELOS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-flash-lite-latest'];
+const LLUVI_MODELOS = ['gemini-flash-latest', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 const DIAS_ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 const MESES_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -738,7 +738,8 @@ function lluviKey_() { return PropertiesService.getScriptProperties().getPropert
 
 function lluviClave_(clave) {
   clave = String(clave || '').trim();
-  if (!/^[A-Za-z0-9_\-]{20,80}$/.test(clave)) throw new Error('Esa clave no parece buena: copia la clave entera de Google AI Studio');
+  // Las claves nuevas de Google empiezan por "AQ." y las antiguas por "AIza"
+  if (!/^[A-Za-z0-9._\-]{20,300}$/.test(clave)) throw new Error('Esa clave no parece buena: copia la clave entera de Google AI Studio (sin espacios)');
   // Se prueba antes de guardarla
   const r = llamarGemini_({ contents: [{ role: 'user', parts: [{ text: 'Di solo: hola' }] }], generationConfig: { maxOutputTokens: 20 } }, clave);
   if (!r.candidates) throw new Error('Google no ha aceptado la clave');
@@ -763,7 +764,7 @@ function llamarGemini_(cuerpo, clave) {
   const propio = String(conf_('LLUVI_MODELO') || '').trim();
   const bueno = cache.get('lluvi_modelo');
   const lista = [propio, bueno].concat(LLUVI_MODELOS).filter((m, i, a) => m && a.indexOf(m) === i);
-  let ultimo = '';
+  let ultimo = '', claveMala = false;
   for (let i = 0; i < lista.length; i++) {
     const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + lista[i] + ':generateContent', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
@@ -779,11 +780,14 @@ function llamarGemini_(cuerpo, clave) {
       if (i < lista.length - 1) continue; // otro modelo puede tener cupo
       throw new Error('Lluvi está descansando: se ha gastado el uso gratis por ahora. Prueba en un minuto 💤');
     }
-    if (code === 400 && /api key|API_KEY/i.test(msg) || code === 401 || code === 403) throw new Error('La clave de Gemini no funciona. Pégala otra vez desde 💧 Lluvi');
+    if (code === 400 && /api key|API_KEY/i.test(msg)) throw new Error('La clave de Gemini no funciona. Pégala otra vez desde 💧 Lluvi');
+    // 401/403: la clave o este modelo no valen para este proyecto: se prueba el siguiente modelo
+    if (code === 401 || code === 403) { claveMala = true; continue; }
     if (code === 404 || (code === 400 && /model|not (found|supported)/i.test(msg))) continue; // modelo que no existe: se prueba el siguiente
     if (code >= 500) continue;
     throw new Error('Gemini: ' + (msg || ('error ' + code)));
   }
+  if (claveMala) throw new Error('Google no acepta la clave de Gemini' + (ultimo ? ' (' + ultimo.slice(0, 120) + ')' : '') + '. Prueba a crear otra en aistudio.google.com/apikey');
   throw new Error('Lluvi no ha podido conectar con Gemini' + (ultimo ? ' (' + ultimo.slice(0, 120) + ')' : ''));
 }
 

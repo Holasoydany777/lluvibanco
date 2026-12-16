@@ -2821,7 +2821,7 @@ function pintarLluvi(primera) {
         <li>Entra en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google.</li>
         <li>Pulsa <b>Create API key</b> (Crear clave de API).</li>
         <li>Copia la clave y pégala aquí abajo.</li></ol>
-        <input id="llClave" type="password" autocomplete="off" placeholder="Pega aquí la clave (empieza por AIza…)" onkeydown="if(event.key==='Enter')guardarClaveLluvi()">
+        <input id="llClave" type="password" autocomplete="off" placeholder="Pega aquí la clave (empieza por AQ. o AIza)" onkeydown="if(event.key==='Enter')guardarClaveLluvi()">
         <button id="llClaveBt" onclick="guardarClaveLluvi()">Guardar clave</button>
         <small>La clave se guarda escondida en tu Apps Script, no en la web. Lluvi usa Gemini, la IA de Google: verá los nombres, saldos y apuntes de los niños para poder ayudaros.</small></div>`;
   } else if (!LL.msgs.length) {
