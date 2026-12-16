@@ -984,6 +984,16 @@ function probarLluvi() {
   Logger.log('Lluvi dice: ' + r.texto);
 }
 
+// Cronometra a Lluvi de principio a fin con unas preguntas de prueba (no apunta ni cambia nada)
+function cronoLluvi() {
+  const nino = (ninos_()[0] || {}).nombre || 'Hamma';
+  ['¿Cuánto tiene ' + nino + '?', 'Ponle un plus de orden a ' + nino, '¿Qué multa es correr dentro?'].forEach(q => {
+    const t0 = Date.now();
+    const r = lluvi_({ mensajes: [{ rol: 'user', texto: q }] });
+    Logger.log('⏱️ «' + q + '»: ' + (Date.now() - t0) + ' ms · ' + (r.propuestas.length ? r.propuestas.length + ' propuesta(s) · ' : '') + r.texto.slice(0, 80));
+  });
+}
+
 // Mide cuánto tarda Gemini con cada modelo (para ver por qué Lluvi va lenta). Ejecutar desde el editor.
 function diagnosticoLluvi() {
   const clave = lluviKey_();
@@ -1276,7 +1286,9 @@ function lluvi_(d) {
 
   const contenidos = mensajes;
   const propuestas = [];
+  const tA = Date.now();
   const sistema = lluviSistema_(String(d.abierto || '').slice(0, 40));
+  console.log('Lluvi · preparar datos: ' + (Date.now() - tA) + ' ms');
   let texto = '';
   for (let vuelta = 0; vuelta < 5; vuelta++) {
     const r = llamarGemini_({
