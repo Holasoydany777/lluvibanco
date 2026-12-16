@@ -784,6 +784,31 @@ function probarLluvi() {
   Logger.log('Lluvi dice: ' + r.texto);
 }
 
+// Mide cuánto tarda Gemini con cada modelo (para ver por qué Lluvi va lenta). Ejecutar desde el editor.
+function diagnosticoLluvi() {
+  const clave = lluviKey_();
+  if (!clave) return Logger.log('No hay clave guardada');
+  const pr = PropertiesService.getScriptProperties();
+  Logger.log('Modelo elegido: ' + pr.getProperty('LLUVI_MODELO_AUTO') + ' · en caché: ' + CacheService.getScriptCache().get('lluvi_modelo'));
+  let t0 = Date.now();
+  const lista = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { muteHttpExceptions: true, headers: { 'x-goog-api-key': clave } });
+  const nombres = ((JSON.parse(lista.getContentText()).models) || []).map(m => String(m.name).replace('models/', '')).filter(n => /flash/.test(n));
+  Logger.log('Lista: ' + lista.getResponseCode() + ' en ' + (Date.now() - t0) + ' ms → ' + nombres.join(', '));
+  const sistema = lluviSistema_('');
+  const pruebas = [pr.getProperty('LLUVI_MODELO_AUTO'), 'gemini-flash-latest', 'gemini-flash-lite-latest'].filter((m, i, a) => m && a.indexOf(m) === i);
+  pruebas.forEach(modelo => {
+    [null, 'low'].forEach(nivel => {
+      const cuerpo = { systemInstruction: { parts: [{ text: sistema }] }, contents: [{ role: 'user', parts: [{ text: '¿Qué multa es correr dentro?' }] }], tools: LLUVI_HERRAMIENTAS, generationConfig: { maxOutputTokens: 1500 } };
+      if (nivel) cuerpo.generationConfig.thinkingConfig = { thinkingLevel: nivel };
+      t0 = Date.now();
+      const r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + modelo + ':generateContent', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': clave }, payload: JSON.stringify(cuerpo) });
+      let j = {}; try { j = JSON.parse(r.getContentText()); } catch (e) {}
+      const u = j.usageMetadata || {};
+      Logger.log(modelo + (nivel ? ' (pensar: ' + nivel + ')' : '') + ': ' + r.getResponseCode() + ' en ' + (Date.now() - t0) + ' ms · tokens entrada ' + u.promptTokenCount + ', pensando ' + (u.thoughtsTokenCount || 0) + ', salida ' + u.candidatesTokenCount + (j.error ? ' · ' + String(j.error.message).slice(0, 160) : ''));
+    });
+  });
+}
+
 // Llama a Gemini probando los modelos de la lista hasta que uno funcione
 function llamarGemini_(cuerpo, clave) {
   clave = clave || lluviKey_();
