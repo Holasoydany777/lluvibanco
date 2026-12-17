@@ -1452,6 +1452,94 @@
 
 
 
+  /* ======================= 🖥️ MODO ADMIN = CONSOLA (negro y verde) ======================= */
+  html.consola{ --cs:#39FF6A; --cs-b:#8DFFAA; --cs-m:#22B04C; --cs-o:#11602A; --cs-amb:#FFB52E; --cs-rojo:#FF4F4F; --mono:'Cascadia Mono','Consolas','SFMono-Regular','Menlo','DejaVu Sans Mono','Courier New',monospace; color-scheme:dark; }
+  html.consola, html.consola body{ background:#000 !important; }
+  html.consola body::before{ display:none !important; }
+  html.consola body::after{ content:''; position:fixed; inset:0; pointer-events:none; z-index:300; background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0,0,0,.55)); }
+  html.consola .panel-head, html.consola .nav, html.consola .fondo-nav, html.consola .lluvi-fab, html.consola .lluvi, html.consola .nieve-capa, html.consola .fondo-foto, html.consola .demo, html.consola #app > .aviso-app, html.consola .aviso-cerrada{ display:none !important; }
+  html.consola body.panel #tab{ margin:0 auto !important; max-width:1100px; padding:12px 14px 130px !important; }
+  html.consola #tab, html.consola #tab *, html.consola .adm-barra, html.consola .adm-barra *, html.consola .overlay .adm-box, html.consola .overlay .adm-box *, html.consola .toast, html.consola .carga-box, html.consola .carga-box *, html.consola .guardando{
+    font-family:var(--mono) !important; border-radius:0 !important; box-shadow:none !important; text-shadow:none !important; animation:none !important; transition:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; letter-spacing:0 !important; }
+  html.consola #tab *, html.consola .adm-barra *, html.consola .overlay .adm-box *{ background-color:transparent !important; color:var(--cs) !important; border-color:var(--cs-o) !important; }
+  html.consola #tab *:not(.img-prev), html.consola .adm-barra *, html.consola .overlay .adm-box *{ background-image:none !important; }
+  html.consola #tab{ color:var(--cs); font-size:13.5px; line-height:1.45; }
+  html.consola #tab b, html.consola #tab strong, html.consola #tab h3, html.consola #tab h4{ color:var(--cs-b) !important; font-weight:700 !important; }
+  html.consola #tab small, html.consola .adm-gris, html.consola #tab .adm-aj-t small{ color:var(--cs-m) !important; }
+  html.consola #tab ::selection{ background:var(--cs); color:#000; }
+  /* la línea de arriba */
+  html.consola .cs-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 0 10px; border-bottom:1px dashed var(--cs-o) !important; }
+  html.consola .cs-prompt{ flex:1; min-width:220px; font-size:15px; word-break:break-all; }
+  html.consola .cs-u{ color:var(--cs-b) !important; font-weight:700; } html.consola .cs-d{ color:#5CE1FF !important; }
+  html.consola #tab .cs-cursor, html.consola .cs-cursor{ display:inline-block; color:var(--cs) !important; animation:csParpadeo 1s steps(1) infinite !important; }
+  @keyframes csParpadeo{ 50%{ opacity:0 } }
+  html.consola .cs-acc{ display:flex; gap:8px; flex-wrap:wrap; }
+  html.consola .cs-info{ margin:8px 0 10px; color:var(--cs-m) !important; font-size:12.5px; } html.consola .cs-info b{ color:var(--cs) !important; } html.consola .cs-info small{ font-size:inherit; }
+  html.consola .cs-pre{ white-space:pre-wrap; margin:14px 0; color:var(--cs-rojo) !important; font-size:14px; }
+  html.consola .cs-grande{ font-size:15px !important; padding:10px 16px !important; }
+  /* botones: [ así ] */
+  html.consola #tab button, html.consola #tab .btn, html.consola #tab label.btn, html.consola .adm-barra button, html.consola .overlay .adm-box button{ border:1px solid var(--cs-m) !important; padding:6px 10px !important; font-size:12.5px !important; font-weight:700 !important; width:auto; height:auto; min-height:0; text-transform:uppercase; cursor:pointer; }
+  html.consola #tab button::before, html.consola #tab .btn::before, html.consola .adm-barra button::before, html.consola .overlay .adm-box button::before{ content:'[ '; color:var(--cs-m) !important; }
+  html.consola #tab button::after, html.consola #tab .btn::after, html.consola .adm-barra button::after, html.consola .overlay .adm-box button::after{ content:' ]'; color:var(--cs-m) !important; }
+  html.consola #tab .adm-secs button.on, html.consola #tab .adm-mini.azul, html.consola #tab .gr-n.on{ background-color:var(--cs) !important; color:#000 !important; border-color:var(--cs) !important; }
+  html.consola #tab button:hover:not(:disabled) *, html.consola #tab .adm-secs button.on *, html.consola #tab .adm-mini.azul *, html.consola #tab .gr-n.on *, html.consola #tab .adm-secs button.on::before, html.consola #tab .adm-secs button.on::after, html.consola #tab button:hover:not(:disabled)::before, html.consola #tab button:hover:not(:disabled)::after{ color:#000 !important; }
+  html.consola #tab button:disabled{ opacity:.35; }
+  @media (hover:hover){ html.consola #tab button:hover:not(:disabled), html.consola #tab .btn:hover, html.consola .adm-barra button:hover, html.consola .overlay .adm-box button:hover{ background-color:var(--cs) !important; color:#000 !important; border-color:var(--cs) !important; } html.consola .adm-barra button:hover *{ color:#000 !important; } }
+  html.consola .cs-info small::before{ content:' '; }
+  html.consola .adm-barra .adm-barra-info{ border:none !important; font-size:12.5px !important; text-transform:none !important; } html.consola .adm-barra .adm-largo{ display:inline !important; } html.consola .adm-barra .adm-barra-info u{ display:none !important; }
+  html.consola #tab .adm-x, html.consola #tab .adm-mover button{ color:var(--cs-rojo) !important; border-color:var(--cs-rojo) !important; padding:4px 6px !important; }
+  html.consola #tab .adm-mover button{ color:var(--cs) !important; border-color:var(--cs-o) !important; }
+  html.consola #tab .adm-secs{ display:flex; flex-wrap:wrap; gap:6px; overflow:visible; margin:0 0 10px; }
+  html.consola #tab .adm-secs button{ text-transform:lowercase; } html.consola #tab .adm-secs button i{ display:none; }
+  html.consola #tab .adm-sis-bt{ display:flex; text-align:left; width:100%; text-transform:none; }
+  /* campos */
+  html.consola #tab input, html.consola #tab select, html.consola #tab textarea, html.consola .overlay .adm-box input{ background-color:#000 !important; color:var(--cs) !important; border:1px dashed var(--cs-o) !important; caret-color:var(--cs); font-size:13.5px !important; }
+  html.consola #tab input::placeholder, html.consola #tab textarea::placeholder{ color:var(--cs-o) !important; }
+  html.consola #tab input:focus, html.consola #tab select:focus, html.consola #tab textarea:focus{ outline:none !important; border-style:solid !important; border-color:var(--cs) !important; }
+  html.consola #tab .adm-campo{ border:none !important; padding:0 !important; } html.consola #tab .adm-campo input, html.consola #tab .adm-campo select{ padding:6px 8px !important; }
+  html.consola #tab option{ background:#000 !important; color:var(--cs) !important; }
+  html.consola #tab .adm-buscar{ width:100%; padding:9px 10px !important; margin:0 0 12px; }
+  /* interruptores: [x] y [ ] */
+  html.consola #tab .adm-sw{ border:none !important; padding:2px 0 !important; text-transform:none; }
+  html.consola #tab .adm-sw i{ width:auto !important; height:auto !important; border:none !important; }
+  html.consola #tab .adm-sw i::after{ content:'[ ]' !important; position:static !important; width:auto !important; height:auto !important; transform:none !important; background:none !important; color:var(--cs-m) !important; font-style:normal; font-weight:700; }
+  html.consola #tab .adm-sw input:checked + i::after{ content:'[x]' !important; color:var(--cs) !important; }
+  /* tarjetas y bloques */
+  html.consola #tab .adm-item, html.consola #tab .card, html.consola #tab .adm-grupo, html.consola #tab .st-cifras > div{ border:1px solid var(--cs-o) !important; padding:9px 10px !important; margin-top:8px !important; }
+  html.consola #tab .adm-grupo{ border-style:dashed !important; }
+  html.consola #tab .adm-grupo > h4::before{ content:'## '; color:var(--cs-m) !important; }
+  html.consola #tab .adm-nota, html.consola #tab .adm-vacio{ border:none !important; padding:4px 0 !important; color:var(--cs-m) !important; font-size:12.5px; }
+  html.consola #tab .adm-nota::before{ content:'// '; } html.consola #tab .adm-nota b{ color:var(--cs) !important; }
+  html.consola #tab .adm-item.nuevo{ border-color:var(--cs) !important; border-left-width:4px !important; }
+  html.consola #tab .adm-item.nuevo::before{ content:'+ nuevo'; display:block; font-size:11px; color:var(--cs) !important; margin-bottom:4px; }
+  html.consola #tab .adm-item.borrado, html.consola #tab .adm-item.borrado *{ color:var(--cs-rojo) !important; border-color:var(--cs-rojo) !important; text-decoration:line-through; }
+  html.consola #tab .adm-item.baja, html.consola #tab .adm-item.pasado{ opacity:.45; }
+  html.consola #tab .cambiado, html.consola #tab .cambiado *, html.consola #tab .cambiado input, html.consola #tab .cambiado select{ color:var(--cs-amb) !important; border-color:var(--cs-amb) !important; }
+  html.consola #tab .adm-estado-grande.rojo{ color:var(--cs-rojo) !important; border:1px solid var(--cs-rojo) !important; } html.consola #tab .adm-estado-grande.verde{ border:1px solid var(--cs) !important; }
+  html.consola #tab .adm-mov.neg b, html.consola #tab .neg{ color:var(--cs-rojo) !important; } html.consola #tab .adm-mov.pos b{ color:var(--cs) !important; }
+  html.consola #tab .hist-dia{ color:var(--cs-amb) !important; } html.consola #tab .hist-dia::before{ content:'--- '; } html.consola #tab .hist-dia::after{ content:' ---'; }
+  html.consola #tab img{ filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(3) brightness(.9); }
+  html.consola #tab .img-prev{ border:1px dashed var(--cs-o) !important; filter:grayscale(1) sepia(1) hue-rotate(70deg) saturate(3) brightness(.85); }
+  /* estadísticas */
+  html.consola #tab .st-bar{ border:1px solid var(--cs-o) !important; height:9px; } html.consola #tab .st-bar i, html.consola #tab .ins-barra i{ background-color:var(--cs) !important; }
+  html.consola #tab .st-ley i{ border:1px solid var(--cs) !important; } html.consola #tab .st-linea{ stroke:var(--cs-o); } html.consola #tab .st-txt{ fill:var(--cs-m); font-family:var(--mono); }
+  html.consola #tab .st-graf rect[fill="#22B573"]{ fill:var(--cs); } html.consola #tab .st-graf rect[fill="#FFB020"]{ fill:var(--cs-amb); } html.consola #tab .st-graf rect[fill="#EF4B4B"]{ fill:var(--cs-rojo); }
+  html.consola #tab .st-cifras .r b{ color:var(--cs-rojo) !important; } html.consola #tab .st-cifras .o b{ color:var(--cs-amb) !important; }
+  /* barra de guardar, ventanas, avisos y carga */
+  html.consola .adm-barra{ background:#000 !important; border:1px solid var(--cs) !important; left:50% !important; right:auto !important; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom)) !important; width:min(900px, calc(100vw - 24px)) !important; padding:8px !important; }
+  html.consola .adm-barra-info{ text-transform:none !important; border:none !important; } html.consola .adm-barra-info::before{ content:'> ' !important; } html.consola .adm-barra-info::after{ content:'' !important; }
+  html.consola .adm-barra-info b{ color:var(--cs-amb) !important; } html.consola .adm-punto{ background-color:var(--cs-amb) !important; width:9px; height:9px; animation:csParpadeo 1s steps(1) infinite !important; }
+  html.consola .adm-barra .adm-si{ background-color:var(--cs) !important; color:#000 !important; } html.consola .adm-barra .adm-si::before, html.consola .adm-barra .adm-si::after{ color:#000 !important; }
+  html.consola .adm-barra .adm-no{ color:var(--cs-rojo) !important; border-color:var(--cs-rojo) !important; }
+  html.consola .overlay{ background:rgba(0,0,0,.8) !important; }
+  html.consola .overlay .box.adm-box{ background:#000 !important; border:1px solid var(--cs) !important; color:var(--cs); }
+  html.consola .overlay .adm-box h3::before{ content:'> '; }
+  html.consola .toast{ background:#000 !important; color:var(--cs) !important; border:1px solid var(--cs) !important; } html.consola .toast.r{ color:var(--cs-rojo) !important; border-color:var(--cs-rojo) !important; } html.consola .toast.o{ color:var(--cs-amb) !important; border-color:var(--cs-amb) !important; }
+  html.consola .carga{ background:rgba(0,0,0,.85) !important; } html.consola .carga-box{ background:#000 !important; border:1px solid var(--cs) !important; color:var(--cs) !important; } html.consola .carga-box *{ color:var(--cs) !important; } html.consola .carga-moneda{ display:none !important; }
+  html.consola .carga-barra{ border:1px solid var(--cs-o); background:#000 !important; } html.consola .carga-barra i{ background:var(--cs) !important; }
+  html.consola .guardando{ background:#000 !important; color:var(--cs) !important; border:1px solid var(--cs); }
+  @media (max-width:520px){ html.consola #tab{ font-size:13px; } html.consola .cs-prompt{ font-size:13.5px; } html.consola #tab button, html.consola #tab .btn{ font-size:11.5px !important; } }
+
   /* 🌙 INICIO OSCURO */
   /* ======================= 🌙 MODO OSCURO (lo genera herramientas/oscuro.py; los retoques van al final) ======================= */
   html.oscuro{ --azul-osc:#8EC1FF; --cielo-cl:#132B3A; --oro-osc:#FFC95A; --oro-cl:#403515; --verde-cl:#153E2A; --rojo-cl:#3A1313; --tinta:#C8D1E6; --gris:#AAB0C0; --fondo:#0B1322; }
@@ -1704,7 +1792,7 @@ let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-17-admin2';
+const APP_VER = '2026-12-17-consola';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -5128,14 +5216,18 @@ function admContar() {
   const ex = o.extra || EXTRA_VACIO();
   return o.ninos.length * 12 + o.ninos.filter(n => n.foto).length + o.catalogo.length * 7 + Object.keys(o.config).length + APP_DEF.length + (ADM.orig.movs.length + o.nuevos.length) * 7 + ex.avisos.length * 7 + ex.dias.length * 8 + ex.retos.length * 6 + ex.insignias.length * 8 + (ADM.orig.copias || []).length * 2 + 40;
 }
+const rutaSec = k => ((ADM_SECS.find(s => s[0] === k) || [])[2] || k).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-');
 function tabAdmin() {
-  if (!ADM.token) return `<div class="titulo">🛠️ Administrador</div><div class="sub">El modo administrador está cerrado.</div><button class="btn" style="margin-top:14px" onclick="admPedirCodigo()">🔐 Poner el código</button>`;
-  return `<div class="adm-cab ${A(0)}"><div><div class="titulo" style="margin-top:0">🛠️ Administrador</div>
-      <div class="sub">Aquí puedes tocarlo <b>todo</b>. Nada se cambia de verdad hasta que le des a <b>💾 Guardar</b>; con <b>✖ No guardar</b> se deshace todo.</div></div>
-      <div class="adm-contador" id="admContador">${ADM.draft ? `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>` : ''}</div></div>
+  if (!ADM.token) return `<div class="cs-top"><div class="cs-prompt"><span class="cs-u">root@lluvibanco</span>:<span class="cs-d">~</span>$ sudo admin</div><div class="cs-acc"><button onclick="cambiarTab('ninos')">volver a la app</button></div></div>
+    <pre class="cs-pre">[sudo] modo administrador cerrado.
+acceso denegado: hace falta el código de administrador.</pre>
+    <button class="btn cs-grande" onclick="admPedirCodigo()">poner el código</button> <span class="cs-cursor">█</span>`;
+  return `<div class="cs-top ${A(0)}"><div class="cs-prompt"><span class="cs-u">root@lluvibanco</span>:<span class="cs-d">~/admin/${rutaSec(ADM.sec)}</span>$ <span class="cs-cursor">█</span></div>
+      <div class="cs-acc"><button onclick="cambiarTab('ninos')" title="Vuelve a la app (sigues siendo admin)">volver a la app</button><button onclick="admSalir()" title="Cierra el modo administrador">cerrar admin</button></div></div>
+    <div class="cs-info">// <span id="admContador">${ADM.draft ? `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>` : ''}</span> · nada se aplica hasta GUARDAR · NO GUARDAR lo deshace todo</div>
     <div class="adm-secs ${A(1)}">${ADM_SECS.map(([k, e, t]) => `<button class="${ADM.sec === k ? 'on' : ''}" onclick="admIrSec('${k}')"><i>${e}</i>${t}</button>`).join('')}</div>
-    <input class="buscar adm-buscar ${A(2)}" id="admBuscar" placeholder="🔎 Buscar en ${esc((ADM_SECS.find(s => s[0] === ADM.sec) || [])[2] || '')}…" value="${esc(ADM.q)}" oninput="admBuscar(this.value)">
-    <div id="admSec" class="${A(3)}">${ADM.draft ? admSeccion() : '<div class="adm-vacio"><span class="gir"></span> Cargando todos los datos…</div>'}</div>`;
+    <input class="buscar adm-buscar ${A(2)}" id="admBuscar" placeholder="grep -i «…» ${rutaSec(ADM.sec)}/" value="${esc(ADM.q)}" oninput="admBuscar(this.value)">
+    <div id="admSec" class="${A(3)}">${ADM.draft ? admSeccion() : '<div class="adm-vacio">&gt; cargando todos los datos<span class="cs-cursor">█</span></div>'}</div>`;
 }
 function admIrSec(k) { ADM.sec = k; ADM.q = ''; sonar('clic'); const t = document.getElementById('tab'); if (t) { ANIM = false; t.innerHTML = tabAdmin(); } }
 function admPintar() {
@@ -5809,12 +5901,40 @@ function admSecHist() {
   }).join('');
 }
 
+// ---------- 🖥️ el modo admin es una consola aparte (negro y verde, sin dibujos) ----------
+const EMO_TXT = { '🗑️': 'rm', '🗑': 'rm', '✖': 'x', '✖️': 'x', '✕': 'x', '➕': '+', '✅': '[x]', '⬜': '[ ]', '✔️': 'ok', '⚠️': '!', '❗': '!', '↩️': '<-', '♻️': 'restore', '⬇️': 'dl', '📷': '', '👀': 'ver', '▶️': '>' };
+const RE_EMO = /\u{1F5D1}\uFE0F?|\u2716\uFE0F?|\u2795|\u2705|\u2B1C|\u2714\uFE0F?|\u26A0\uFE0F?|\u2757|\u21A9\uFE0F?|\u267B\uFE0F?|\u2B07\uFE0F?|\u{1F4F7}|\u{1F440}|\u25B6\uFE0F?|[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]\uFE0F?(\u200D[\p{Extended_Pictographic}]\uFE0F?)*|\uFE0F|\u20E3/gu;
+function sinEmojis(s) { return s.replace(RE_EMO, m => EMO_TXT[m] !== undefined ? EMO_TXT[m] : EMO_TXT[m.replace(/\uFE0F/g, '')] !== undefined ? EMO_TXT[m.replace(/\uFE0F/g, '')] : '').replace(/^\s+(?=\S)/, s.startsWith(' ') ? ' ' : ''); }
+function quitarEmojis(nodo) {
+  if (!nodo || !document.documentElement.classList.contains('consola')) return;
+  if (nodo.nodeType === 3) { RE_EMO.lastIndex = 0; if (RE_EMO.test(nodo.nodeValue)) { RE_EMO.lastIndex = 0; nodo.nodeValue = sinEmojis(nodo.nodeValue); } RE_EMO.lastIndex = 0; return; }
+  if (nodo.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/.test(nodo.tagName)) return;
+  const w = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT); const L = [];
+  while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(x => { if (x.parentNode && !/^(TEXTAREA|SCRIPT|STYLE)$/.test(x.parentNode.tagName)) { RE_EMO.lastIndex = 0; if (RE_EMO.test(x.nodeValue)) { RE_EMO.lastIndex = 0; x.nodeValue = sinEmojis(x.nodeValue); } RE_EMO.lastIndex = 0; } });
+  if (nodo.querySelectorAll) nodo.querySelectorAll('input[placeholder]').forEach(i => { const v = sinEmojis(i.placeholder); if (v !== i.placeholder) i.placeholder = v; });
+}
+let emoObs = null;
+function ponerConsola() {
+  const si = document.body.classList.contains('panel') && S.tab === 'admin';
+  document.documentElement.classList.toggle('consola', si);
+  if (si) {
+    if (!emoObs) { emoObs = new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? quitarEmojis(m.target) : m.addedNodes.forEach(quitarEmojis))); emoObs.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+    quitarEmojis(document.getElementById('tab')); quitarEmojis(document.querySelector('.adm-barra'));
+  } else if (emoObs) { emoObs.disconnect(); emoObs = null; }
+}
+const cambiarTabNormal = cambiarTab;
+cambiarTab = function (k, dir) { cambiarTabNormal(k, dir); ponerConsola(); };
+const salirNormalConsola = salir;
+salir = function () { salirNormalConsola(); setTimeout(ponerConsola, 0); };
+
 // ---------- la app cerrada: los profes ven el cartel (el admin no) ----------
 const pintarPanelNormal = pintarPanel;
 pintarPanel = function (anim) {
   const cerrada = S.estado && !ADM.token ? cerradaPor('panel') : '';
-  if (cerrada) return pintarCerradoPanel(cerrada);
+  if (cerrada) { pintarCerradoPanel(cerrada); ponerConsola(); return; }
   pintarPanelNormal(anim);
+  ponerConsola();
   if (ADM.token && S.estado && cerradaPor('panel') && !document.querySelector('.aviso-cerrada')) document.querySelector('.panel-head')?.insertAdjacentHTML('afterend', '<div class="aviso-app aviso-cerrada">🚧 La app está cerrada para los profes. Tú la ves porque tienes el modo admin abierto.</div>');
   setTimeout(() => { if (S.tab === 'ninos' && !S.abierto) avisosPopup('profes'); }, 900);
 };
