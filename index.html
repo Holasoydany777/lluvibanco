@@ -1565,6 +1565,23 @@
   html.consola #tab .adm-ajuste{ flex-wrap:wrap; row-gap:6px; }
   @media (max-width:520px){ html.consola .adm-barra{ flex-wrap:wrap; } html.consola .adm-barra .adm-barra-info{ flex-basis:100%; } html.consola .adm-barra .adm-no, html.consola .adm-barra .adm-si{ flex:1; }
     html.consola #tab{ font-size:14.5px; } html.consola body.panel #tab{ padding:8px 12px 170px !important; } html.consola .cs-prompt{ font-size:13.5px; } html.consola #tab button, html.consola #tab .btn{ font-size:13px !important; } }
+  /* terminal y código propio */
+  .term{ background:#050705; color:#DDE6DD; font-family:'Cascadia Mono','Consolas','Menlo','DejaVu Sans Mono',monospace; border:1px solid #263127; padding:10px 12px; margin-top:6px; }
+  .term-out{ height:min(56vh, 520px); overflow:auto; white-space:pre; font-size:13.5px; line-height:1.5; padding-bottom:6px; }
+  .tl.cmd{ color:#fff; font-weight:700; margin-top:6px; } .tl.ok{ color:#4DFF7C; } .tl.err{ color:#FF6464; } .tl.dim{ color:#8C9A8E; } .tl.ban{ color:#4DFF7C; font-size:12px; line-height:1.2; }
+  .term-in{ display:flex; align-items:center; border-top:1px solid #263127; padding-top:8px; font-size:15px; white-space:nowrap; }
+  .term-in input{ flex:1; min-width:0; background:transparent !important; border:none !important; outline:none; color:#fff !important; font:inherit; caret-color:#4DFF7C; padding:4px 0 !important; }
+  html.consola #tab .term-in input{ border:none !important; }
+  .term-in.rap{ border:1px solid #263127; padding:8px 10px; } .cmd-sal{ white-space:pre-wrap; font-family:'Cascadia Mono','Consolas',monospace; font-size:13px; max-height:50vh; overflow:auto; margin-top:10px; color:#4DFF7C; }
+  html.consola .overlay .adm-box .cmd-sal{ color:var(--cs) !important; }
+  .term-rap{ margin-top:8px; }
+  .adm-campo.area.cod textarea, .cod-ver{ font-family:'Cascadia Mono','Consolas','Menlo',monospace !important; font-size:13px !important; white-space:pre; tab-size:2; }
+  .cod-ver{ width:100%; margin-top:8px; background:#000; color:#DDE6DD; border:1px solid #263127; padding:10px; resize:vertical; }
+  .cod-buscar{ flex:1; min-width:140px; }
+  .html-propio{ position:relative; z-index:2; } html.consola .html-propio{ display:none !important; }
+  .matrix{ position:fixed; inset:0; z-index:400; pointer-events:none; transition:opacity .6s; }
+  @media (max-width:520px){ .term-out{ font-size:12px; height:52vh; } .tl.ban{ font-size:8.5px; } }
+
   /* 🌙 INICIO OSCURO */
   /* ======================= 🌙 MODO OSCURO (lo genera herramientas/oscuro.py; los retoques van al final) ======================= */
   html.oscuro{ --azul-osc:#8EC1FF; --cielo-cl:#132B3A; --oro-osc:#FFC95A; --oro-cl:#403515; --verde-cl:#153E2A; --rojo-cl:#3A1313; --tinta:#C8D1E6; --gris:#AAB0C0; --fondo:#0B1322; }
@@ -1918,7 +1935,7 @@ let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-17-nominas2-consola2';
+const APP_VER = '2026-12-17-terminal';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -3654,6 +3671,7 @@ demoApi = function (action, d) {
   }
   if (action === 'adminGuardar' && d.cambios) {
     const c = d.cambios;
+    if (c.codigo) { if (String(c.codigo.css || '').length + String(c.codigo.js || '').length + String(c.codigo.html || '').length > 45000) throw new Error('El código propio es demasiado largo'); DB.codigo = JSON.parse(JSON.stringify(c.codigo)); }
     if (c.extra) { (c.extra.dias || []).forEach(x => { if (!x.nombre || !String(x.nombre).trim()) throw new Error('Falta el nombre de un día especial'); if (x.hasta < x.desde) throw new Error('«' + x.nombre + '» termina antes de empezar'); });
       ['avisos', 'retos', 'insignias'].forEach(k => (c.extra[k] || []).forEach(x => { if (!String(x.titulo || x.nombre || '').trim()) throw new Error('Falta el nombre de algún ' + k.slice(0, -1)); }));
       DB.extra = JSON.parse(JSON.stringify(c.extra)); }
@@ -3662,23 +3680,26 @@ demoApi = function (action, d) {
   if (action === 'adminGuardar' && d.cambios) {
     demoLog('💾 Guardado', d.cambios.resumen && d.cambios.resumen.length ? d.cambios.resumen : r.hechos);
     if (d.cambios.extra) r.hechos.push('avisos, días, retos e insignias');
+    if (d.cambios.codigo) r.hechos.push('código propio');
     const dadas = demoInsignias(); if (dadas) r.aviso = '🏅 ' + dadas + ' insignias repartidas';
     r.estado = demoApi('estado', {}); r.datos = demoApi('adminDatos', { adm: d.adm });
   }
   if (['movimiento', 'sueldo', 'bote'].includes(action)) { const dadas = demoInsignias(); if (dadas) { r.estado = demoApi('estado', {}); if (!r.aviso) r.aviso = '🏅 ¡Insignia nueva conseguida!'; if (d.id) r.movimientos = DB.movs.filter(m => m.id === d.id).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 60); } }
   if (action === 'estado') {
     const hoy = ymd();
-    r.extra = { avisos: DB.extra.avisos.filter(a => a.para !== 'familias' && (!a.hasta || a.hasta >= hoy)), dias: DB.extra.dias.filter(x => x.hasta >= hoy), retos: DB.extra.retos.filter(x => x.activo !== false), insignias: DB.extra.insignias };
+    r.extra = { avisos: DB.extra.avisos.filter(a => (a.para === 'todos' || a.para === 'profes') && (!a.hasta || a.hasta >= hoy)), dias: DB.extra.dias.filter(x => x.hasta >= hoy), retos: DB.extra.retos.filter(x => x.activo !== false), insignias: DB.extra.insignias };
     r.img = demoImgH(); r.dia = diaDe(DB.extra.dias);
+    r.codigo = DB.codigo && DB.codigo.panel !== false && (DB.codigo.css || DB.codigo.js || DB.codigo.html) ? DB.codigo : null;
     r.ninos.forEach(n => { const mm = DB.movs.filter(m => m.id === n.id); n.ins = DB.extra.insignias.filter(x => demoTiene(mm, x)).map(x => x.id); });
   }
   if (action === 'familia') {
     const n = DB.ninos.find(x => x.token === d.t), mm = DB.movs.filter(m => m.id === n.id), hoy = ymd(), hechos = retosHechosDe(mm);
-    Object.assign(r, { img: demoImgH(), dia: diaDe(DB.extra.dias), avisos: DB.extra.avisos.filter(a => a.para !== 'profes' && (!a.hasta || a.hasta >= hoy)),
+    Object.assign(r, { img: demoImgH(), dia: diaDe(DB.extra.dias), avisos: DB.extra.avisos.filter(a => (a.para === 'todos' || a.para === 'familias' || a.para === 'nino:' + n.id) && (!a.hasta || a.hasta >= hoy)),
+      codigo: DB.codigo && DB.codigo.familias && (DB.codigo.css || DB.codigo.js || DB.codigo.html) ? DB.codigo : null,
       retos: DB.extra.retos.filter(x => x.activo !== false).map(x => ({ nombre: x.nombre, emoji: x.emoji, texto: x.texto, premio: x.premio, hecho: !!hechos[x.nombre] })),
       insignias: DB.extra.insignias.filter(x => x.activa !== false || demoTiene(mm, x)).map(x => ({ ...x, ok: demoTiene(mm, x), valor: Math.max(0, Math.min(x.n, demoValorIns(x, mm))) })) });
   }
-  if (action === 'adminDatos') Object.assign(r, { extra: JSON.parse(JSON.stringify(DB.extra)), historial: DB.hist.slice(0, 400), img: demoImgH(), ultimaCopia: DB.ultimaCopia || 0,
+  if (action === 'adminDatos') Object.assign(r, { codigo: DB.codigo ? JSON.parse(JSON.stringify(DB.codigo)) : undefined, extra: JSON.parse(JSON.stringify(DB.extra)), historial: DB.hist.slice(0, 400), img: demoImgH(), ultimaCopia: DB.ultimaCopia || 0,
     copias: DB.copias.map(c => ({ id: c.id, motivo: c.motivo, movs: c.foto.movs.length, ninos: c.foto.ninos.length, completa: true })).reverse() });
   return r;
 };
@@ -5372,7 +5393,7 @@ acceso denegado: hace falta el código de administrador.</pre>
       <div class="cs-main">
         <h2 class="cs-titulo"># ${esc(sec[2].toLowerCase())}</h2>
         <div class="cs-info"><span id="admContador">${ADM.draft ? `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>` : ''}</span> · los cambios no cuentan hasta GUARDAR</div>
-        <input class="buscar adm-buscar" id="admBuscar" placeholder="buscar en ${esc(sec[2].toLowerCase())}…" value="${esc(ADM.q)}" oninput="admBuscar(this.value)">
+        <input class="buscar adm-buscar" id="admBuscar" ${['term', 'codigo'].includes(ADM.sec) ? 'hidden' : ''} placeholder="buscar en ${esc(sec[2].toLowerCase())}…" value="${esc(ADM.q)}" oninput="admBuscar(this.value)">
         <div id="admSec">${ADM.draft ? admSeccion() : '<div class="adm-vacio">&gt; cargando todos los datos<span class="cs-cursor">█</span></div>'}</div>
       </div>
     </div>`;
@@ -5718,7 +5739,7 @@ function admSecAvisos() {
       <div class="adm-fila"><label class="adm-campo emo ${camEx('avisos', a, 'emoji')}"><input value="${esc(a.emoji)}" maxlength="8" oninput="admEx('avisos',${i},'emoji',this.value,this)"></label>
         <label class="adm-campo grande ${camEx('avisos', a, 'titulo')}"><input value="${esc(a.titulo)}" maxlength="60" placeholder="Título del aviso" oninput="admEx('avisos',${i},'titulo',this.value,this)"></label>${cabItem('avisos', i, L.length)}</div>
       <label class="adm-campo area ${camEx('avisos', a, 'texto')}"><textarea rows="3" maxlength="600" placeholder="Texto (opcional)" oninput="admEx('avisos',${i},'texto',this.value,this)">${esc(a.texto)}</textarea></label>
-      <div class="adm-fila"><label class="adm-campo ${camEx('avisos', a, 'para')}">${selOp(PARA, a.para, `admEx('avisos',${i},'para',this.value,this)`)}</label>
+      <div class="adm-fila"><label class="adm-campo ${camEx('avisos', a, 'para')}">${selOp(PARA.concat(ADM.draft.ninos.filter(n => !n.nuevo).map(n => ['nino:' + n.id, '👧 Solo la familia de ' + n.nombre])), a.para, `admEx('avisos',${i},'para',this.value,this)`)}</label>
         <label class="adm-sw ${camEx('avisos', a, 'importante')}"><input type="checkbox" ${a.importante ? 'checked' : ''} onchange="admEx('avisos',${i},'importante',this.checked,this)"><i></i>❗ Importante</label></div>
       <div class="adm-fila"><span class="adm-lbl">Hasta</span><label class="adm-campo ${camEx('avisos', a, 'hasta')}"><input type="date" value="${esc(a.hasta || '')}" onchange="admEx('avisos',${i},'hasta',this.value,this)"></label><small class="adm-gris">${viejo ? '⌛ Ya no se ve' : a.hasta ? 'Desaparece solo después' : 'Vacío = hasta que lo quites'}</small></div>
     </div>`; }).join('')}`;
@@ -5732,7 +5753,7 @@ function admSecGrupo() {
   const pend = ADM.draft.nuevos.filter(x => x.g);
   return `<div class="adm-nota">👥 Apunta lo mismo a varios niños de golpe (por ejemplo, +5 a todos los que fueron a la excursión). Se prepara como el resto: cuenta cuando le das a <b>💾 Guardar</b>.</div>
     <div class="adm-grupo"><h4>1️⃣ ¿A quién? <small id="grCuantos">${marcados} de ${ninos.length}</small></h4>
-      <div class="adm-filtros"><button class="adm-mini" onclick="grTodos(1)">✅ Todos</button><button class="adm-mini" onclick="grTodos(0)">⬜ Ninguno</button>${hoyL ? `<button class="adm-mini" onclick="grHoy()">📅 Los que vienen hoy</button>` : ''}</div>
+      <div class="adm-filtros"><button class="adm-mini" onclick="grTodos(1)">✅ Todos</button><button class="adm-mini" onclick="grTodos(0)">⬜ Ninguno</button><button class="adm-mini" onclick="grSorteo()">🎲 Uno al azar</button>${hoyL ? `<button class="adm-mini" onclick="grHoy()">📅 Los que vienen hoy</button>` : ''}</div>
       <div class="gr-ninos">${ninos.map(n => `<button class="gr-n ${GR.sel[n.id] ? 'on' : ''}" onclick="grToca('${n.id}',this)">${esc(n.nombre)}</button>`).join('')}</div></div>
     <div class="adm-grupo"><h4>2️⃣ ¿Qué les apuntas?</h4>
       <div class="adm-item"><div class="adm-fila"><span class="adm-lbl">De la lista</span><label class="adm-campo grande"><select onchange="grCat(this.value)"><option value="">✏️ Otra cosa (escríbela abajo)</option>${['plus', 'multa', 'tienda', 'salida'].map(t => `<optgroup label="${{ plus: '⭐ Pluses', multa: '⚠️ Multas', tienda: '🛍️ Tienda', salida: '🚌 Salidas' }[t]}">${cat.map((c, i) => c.tipo === t ? `<option value="${i}" ${String(GR.cat) === String(i) ? 'selected' : ''}>${esc(c.emoji)} ${esc(c.concepto)} (${sig(c.importe)})</option>` : '').join('')}</optgroup>`).join('')}</select></label></div>
@@ -5746,6 +5767,7 @@ function admSecGrupo() {
 }
 function grContar() { const n = ADM.draft.ninos.filter(k => !k.nuevo && k.activo && GR.sel[k.id]).length; const a = document.getElementById('grCuantos'); if (a) a.textContent = n + ' de ' + ADM.draft.ninos.filter(k => !k.nuevo && k.activo).length; const b = document.getElementById('grBoton'); if (b) b.textContent = n; }
 function grToca(id, b) { GR.sel[id] = !GR.sel[id]; b.classList.toggle('on', GR.sel[id]); sonar('clic'); grContar(); }
+function grSorteo() { const L = ADM.draft.ninos.filter(n => !n.nuevo && n.activo); if (!L.length) return; const k = sortear(L, 1)[0]; L.forEach(n => { GR.sel[n.id] = n.id === k.id; }); sonar('fanfarria'); admPintar(); toast('🎲 Le ha tocado a ' + k.nombre, 'g'); }
 function grTodos(v) { ADM.draft.ninos.forEach(n => { if (!n.nuevo && n.activo) GR.sel[n.id] = !!v; }); sonar('clic'); admPintar(); }
 function grHoy() { const l = 'LMXJV'[(new Date().getDay() + 6) % 7]; ADM.draft.ninos.forEach(n => { GR.sel[n.id] = !n.nuevo && n.activo && !!l && (n.diasSem || '').includes(l); }); sonar('clic'); admPintar(); }
 function grCat(v) {
@@ -6017,6 +6039,7 @@ function admSecCopias() {
     <div class="adm-grupo"><h4>🗂️ Copias guardadas <small>${C.length}</small></h4>
     ${C.length ? C.map(c => `<div class="adm-item copia"><div class="adm-fila"><span class="cop-e">${/Autom/.test(c.motivo) ? '⏱️' : /Antes/.test(c.motivo) ? '🛟' : '💾'}</span><div style="flex:1"><b>${esc(fechaCopia(c.id))}</b><small class="adm-gris">${esc(c.motivo || 'Copia')} · ${c.ninos || '?'} niños · ${(c.movs || 0).toLocaleString('es-ES')} movimientos${c.completa ? '' : ' · ⚠️ incompleta'}</small></div>
       <button class="adm-mini" onclick="admVolverCopia('${esc(c.id)}')" ${c.completa ? '' : 'disabled'}>♻️ Volver a esta</button><button class="adm-x" onclick="admBorrarCopia('${esc(c.id)}')" aria-label="Borrar copia">🗑️</button></div></div>`).join('') : '<div class="adm-vacio">Aún no hay copias. La primera automática se hace sola la próxima vez que alguien apunte algo.</div>'}</div>
+    <button class="adm-sis-bt" onclick="toast('📊 ' + exportarCSV(ADM.orig.movs) + ' movimientos descargados', 'g')"><span>📊</span><div><b>Descargar los movimientos para Excel</b><small>Un archivo .csv con todos los apuntes (fecha, niño, tipo, concepto y cantidad)</small></div></button>
     <button class="adm-sis-bt" onclick="admCopia()"><span>⬇️</span><div><b>Descargar una copia en este aparato</b><small>Un archivo con todos los niños, movimientos, catálogo y ajustes</small></div></button>`;
 }
 function fechaCopia(id) { const m = String(id).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2})\.(\d{2})/); if (!m) return id; return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
@@ -6051,12 +6074,284 @@ function admSecHist() {
   }).join('');
 }
 
+/* ============================ MODO ADMIN: TERMINAL, CÓDIGO PROPIO Y MÁS ============================ */
+ADM_SECS.unshift(['term', '>_', 'Terminal'], ['codigo', '</>', 'Código']);
+ADM_GRUPOS.unshift(['consola', ['term', 'codigo']]);
+const admSeccionBase = admSeccion;
+admSeccion = function () { if (ADM.sec === 'term') return admSecTerm(); if (ADM.sec === 'codigo') return admSecCodigo(); return admSeccionBase(); };
+
+// ---------- código propio (CSS, JS y HTML que se añaden a la web sin tocar el original) ----------
+const CODIGO_VACIO = () => ({ css: '', js: '', html: '', panel: true, familias: false });
+const SEGURO = new URLSearchParams(location.search).get('seguro') === '1';
+let CODIGO_JS_HECHO = '', CODIGO_HTML = '';
+function aplicarCodigo(c) {
+  if (SEGURO) return;
+  c = c || CODIGO_VACIO();
+  let st = document.getElementById('codigoPropio');
+  if (c.css) { if (!st) { st = document.createElement('style'); st.id = 'codigoPropio'; document.head.appendChild(st); } if (st.textContent !== c.css) st.textContent = c.css; } else if (st) st.remove();
+  CODIGO_HTML = c.html || ''; ponerHtmlPropio();
+  if (c.js && c.js !== CODIGO_JS_HECHO) {
+    CODIGO_JS_HECHO = c.js;
+    try { new Function(c.js)(); } catch (e) { console.error('Código propio:', e); if (ADM.token) toast('</> Error en tu JS propio: ' + e.message, 'r'); }
+  }
+}
+function ponerHtmlPropio() {
+  document.querySelectorAll('.html-propio').forEach(x => x.remove());
+  if (!CODIGO_HTML || SEGURO) return;
+  const div = document.createElement('div'); div.className = 'html-propio'; div.innerHTML = CODIGO_HTML;
+  const tab = document.getElementById('tab'), fam = document.querySelector('.fam-grid');
+  if (tab && document.body.classList.contains('panel')) tab.parentNode.insertBefore(div, tab);
+  else if (fam) fam.parentNode.insertBefore(div, fam);
+}
+const setEstadoBase = setEstado;
+setEstado = function (e) { setEstadoBase(e); if (e) aplicarCodigo(e.codigo); };
+const pintarFamiliaBase = pintarFamilia;
+pintarFamilia = function (token, d, ...resto) { const r = pintarFamiliaBase(token, d, ...resto); if (d && !d.mant) aplicarCodigo(d.codigo); return r; };
+if (SEGURO) setTimeout(() => toast('🛟 Modo seguro: la web va sin el código propio'), 1500);
+
+const admBorradorBase = admBorrador;
+admBorrador = function (datos) { admBorradorBase(datos); ADM.orig.codigo = { ...CODIGO_VACIO(), ...(datos.codigo || {}) }; ADM.draft.codigo = { ...ADM.orig.codigo }; };
+const admCambiosBase = admCambios;
+admCambios = function () {
+  const L = admCambiosBase(), o = ADM.orig, d = ADM.draft;
+  if (o && d && o.codigo && d.codigo) {
+    [['css', 'CSS propio'], ['js', 'JS propio'], ['html', 'HTML propio']].forEach(([k, t]) => { if (o.codigo[k] !== d.codigo[k]) L.push(['</>', `${t}: ${d.codigo[k] ? d.codigo[k].length + ' letras' : 'vacío'}`]); });
+    if (o.codigo.panel !== d.codigo.panel) L.push(['</>', `Código propio en el panel: ${d.codigo.panel ? 'sí' : 'no'}`]);
+    if (o.codigo.familias !== d.codigo.familias) L.push(['</>', `Código propio para las familias: ${d.codigo.familias ? 'sí' : 'no'}`]);
+  }
+  return L;
+};
+const admPayloadBase = admPayload;
+admPayload = function () { const c = admPayloadBase(); if (ADM.orig.codigo && JSON.stringify(ADM.orig.codigo) !== JSON.stringify(ADM.draft.codigo)) c.codigo = ADM.draft.codigo; return c; };
+
+const SNIPPETS = [
+  ['css', 'Botones más grandes', '.bt{ min-height:74px; }\n.bt .c{ font-size:15px; }'],
+  ['css', 'Esconder el botón de Lluvi', '.lluvi-fab{ display:none !important; }'],
+  ['css', 'Títulos de color', '.titulo{ color:#E64A8B !important; }'],
+  ['html', 'Cartel de bienvenida', '<div style="margin:12px auto;max-width:1100px;padding:12px 16px;border-radius:16px;background:#FFF4C2;font-weight:700;text-align:center">💧 ¡Bienvenidos al Lluvibanco!</div>'],
+  ['js', 'Confeti al abrir', "setTimeout(() => { if (typeof chispas === 'function') chispas(innerWidth / 2, 160, 40); }, 1200);"],
+  ['js', 'Mensaje en la consola', "console.log('Hola desde el código propio 👋');"],
+];
+const COD = { ver: '', texto: '', q: '' };
+function admSecCodigo() {
+  const c = ADM.draft.codigo, o = ADM.orig.codigo;
+  const area = (k, titulo, ph) => `<div class="adm-grupo"><h4>${titulo} <small>${(c[k] || '').length} letras</small></h4>
+    <label class="adm-campo area cod ${o[k] !== c[k] ? 'cambiado' : ''}"><textarea rows="9" spellcheck="false" autocapitalize="off" placeholder="${ph}" oninput="codCambia('${k}',this)" onkeydown="codTab(event)">${esc(c[k] || '')}</textarea></label>
+    <div class="adm-filtros">${SNIPPETS.filter(s => s[0] === k).map(s => `<button class="adm-mini" onclick="codSnippet('${k}',${SNIPPETS.indexOf(s)})">+ ${esc(s[1])}</button>`).join('')}</div></div>`;
+  return `<div class="adm-nota">Aquí añades tu propio código a la web <b>sin tocar el original</b>: CSS para cambiar el aspecto, JS para añadir cosas que hagan algo y HTML para meter un bloque arriba. Se aplica al darle a Guardar. Si algo se rompe, abre la web con <b>?seguro=1</b> al final de la dirección y se carga sin tu código.</div>
+    <div class="adm-item"><div class="adm-fila"><label class="adm-sw ${o.panel !== c.panel ? 'cambiado' : ''}"><input type="checkbox" ${c.panel ? 'checked' : ''} onchange="codFlag('panel',this.checked)"><i></i>En el panel de los profes</label>
+      <label class="adm-sw ${o.familias !== c.familias ? 'cambiado' : ''}"><input type="checkbox" ${c.familias ? 'checked' : ''} onchange="codFlag('familias',this.checked)"><i></i>En la cuenta de las familias</label></div>
+      <div class="adm-filtros"><button class="adm-mini" onclick="codProbar()">probar en este aparato</button><button class="adm-mini" onclick="codQuitarPrueba()">quitar la prueba</button></div></div>
+    ${area('css', 'CSS propio', '.bt{ border-radius:30px; }')}${area('js', 'JS propio', "console.log('hola')")}${area('html', 'HTML propio (sale arriba)', '<div>Hola</div>')}
+    <div class="adm-grupo"><h4>Ver el código de la web</h4>
+      <div class="adm-nota">El código completo de la app, solo para mirar y buscar. Para cambiarlo de verdad se edita en GitHub: cada cambio queda guardado y se puede deshacer.</div>
+      <div class="adm-filtros"><button class="adm-mini ${COD.ver === 'index.html' ? 'azul' : ''}" onclick="codVer('index.html')">index.html (la web)</button><button class="adm-mini ${COD.ver === 'Code.gs' ? 'azul' : ''}" onclick="codVer('Code.gs')">Code.gs (el servidor)</button>
+        <a class="adm-mini" href="https://github.com/Holasoydany777/lluvibanco/edit/main/${COD.ver || 'index.html'}" target="_blank" rel="noopener">editar en GitHub</a></div>
+      ${COD.ver ? `<div class="adm-fila"><input class="cod-buscar" placeholder="buscar en ${esc(COD.ver)}…" value="${esc(COD.q)}" onkeydown="if(event.key==='Enter'){event.preventDefault();codBuscar(this.value)}"><button class="adm-mini" onclick="codBuscar(this.previousElementSibling.value)">buscar</button><small class="adm-gris" id="codInfo">${COD.texto ? COD.texto.split('\n').length.toLocaleString('es-ES') + ' líneas' : 'cargando…'}</small></div>
+        <textarea class="cod-ver" id="codVer" readonly spellcheck="false" rows="22">${esc(COD.texto)}</textarea>` : ''}</div>`;
+}
+function codCambia(k, el) { ADM.draft.codigo[k] = el.value; admMarca(el, ADM.orig.codigo[k] !== el.value); const s = el.closest('.adm-grupo').querySelector('h4 small'); if (s) s.textContent = el.value.length + ' letras'; admBarra(); }
+function codFlag(k, v) { ADM.draft.codigo[k] = v; admPintar(); admBarra(); }
+function codTab(e) { if (e.key !== 'Tab') return; e.preventDefault(); const t = e.target, a = t.selectionStart; t.setRangeText('  ', a, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input')); }
+function codSnippet(k, i) { const c = ADM.draft.codigo; c[k] = (c[k] ? c[k].replace(/\s*$/, '') + '\n' : '') + SNIPPETS[i][2]; sonar('chispa'); admPintar(); admBarra(); }
+function codProbar() { CODIGO_JS_HECHO = ''; aplicarCodigo(ADM.draft.codigo); toast('</> Probando tu código en este aparato (no se ha guardado)'); }
+function codQuitarPrueba() { const st = document.getElementById('codigoPropio'); if (st) st.remove(); CODIGO_JS_HECHO = ''; aplicarCodigo((S.estado && S.estado.codigo) || CODIGO_VACIO()); toast('Prueba quitada (el JS que ya se ejecutó se va al recargar)'); }
+async function codVer(f) {
+  COD.ver = f; COD.texto = ''; admPintar();
+  try {
+    const r = await fetch(f + '?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error();
+    COD.texto = await r.text();
+  } catch (e) { COD.texto = '// No se puede cargar ' + f + ' desde aquí.\n// Ábrelo en GitHub: https://github.com/Holasoydany777/lluvibanco/blob/main/' + f; }
+  if (ADM.sec === 'codigo' && COD.ver === f) admPintar();
+}
+function codBuscar(q) {
+  COD.q = q; const t = document.getElementById('codVer'); if (!t || !q) return;
+  const desde = t.selectionEnd || 0; let i = t.value.toLowerCase().indexOf(q.toLowerCase(), desde);
+  if (i < 0) i = t.value.toLowerCase().indexOf(q.toLowerCase());
+  const info = document.getElementById('codInfo');
+  if (i < 0) { if (info) info.textContent = 'no está'; sonar('error'); return; }
+  t.focus(); t.setSelectionRange(i, i + q.length);
+  const linea = t.value.slice(0, i).split('\n').length; t.scrollTop = Math.max(0, (linea - 5) * (parseFloat(getComputedStyle(t).lineHeight) || 18));
+  if (info) info.textContent = 'línea ' + linea.toLocaleString('es-ES');
+}
+
+// ---------- añadir varios niños de golpe ----------
+const admSecNinosBase = admSecNinos;
+admSecNinos = function () { return admSecNinosBase() + `<button class="adm-anadir" onclick="admVarios()">+ Añadir varios de golpe (pegar una lista)</button>`; };
+function admVarios() {
+  sonar('abrir');
+  overlay(`<h3>Añadir varios niños</h3><p style="color:var(--gris);margin:4px 0 10px">Un nombre por línea, o separados por comas. Se preparan como nuevos (cuentan al Guardar).</p>
+    <textarea id="admVariosT" rows="7" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid #E1E8F3" placeholder="Lucía&#10;Hugo&#10;Martina"></textarea>
+    <div class="adm-cod-bts"><button class="btn l" onclick="cerrarOverlay()">Cancelar</button><button class="btn" onclick="admVariosOk()">Preparar</button></div>`).querySelector('.box').classList.add('adm-box');
+  setTimeout(() => document.getElementById('admVariosT')?.focus(), 50);
+}
+function admVariosOk() { const n = termNuevos(document.getElementById('admVariosT').value); cerrarOverlay(); if (n) { admPintar(); toast(`${n} ${n === 1 ? 'niño preparado' : 'niños preparados'}. Dale a Guardar`, 'g'); } }
+function termNuevos(txt) {
+  const L = String(txt || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0, 60);
+  L.forEach((nombre, i) => ADM.draft.ninos.push({ id: 'nuevo' + Date.now() + i, nuevo: true, nombre: nombre.slice(0, 40), token: 'NUEVO', activo: true, diasSem: 'LMXJV', foto: false }));
+  if (L.length) { sonar('chispa'); admBarra(); }
+  return L.length;
+}
+
+// ---------- exportar a Excel (CSV) ----------
+function exportarCSV(movs, nombre) {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const filas = [['Fecha', 'Hora', 'Niño', 'Tipo', 'Concepto', MON.abrev]].concat(movs.slice().sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map(m => { const d = new Date(m.fecha); return [d.toLocaleDateString('es-ES'), d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }), nomNino(m.id).replace(/^🏆 /, ''), m.tipo, m.concepto, m.importe]; }));
+  const csv = '\ufeff' + filas.map(f => f.map(q).join(';')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = (nombre || 'lluvibanco-movimientos') + '-' + ymd() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  sonar('ok'); return filas.length - 1;
+}
+
+// ---------- sorteo ----------
+function sortear(lista, n = 1) { const L = lista.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L.slice(0, n); }
+
+// ---------- >_ terminal ----------
+const TERM = { lineas: [], hist: (() => { try { return JSON.parse(localStorage.getItem('lluvi_term_hist')) || []; } catch (e) { return []; } })(), hi: -1, jsOk: false };
+const BANNER = ` _     _             _ _
+| |   | |_   ___   _(_) |__   __ _ _ __   ___ ___
+| |   | | | | \\ \\ / / | '_ \\ / _\` | '_ \\ / __/ _ \\
+| |___| | |_| |\\ V /| | |_) | (_| | | | | (_| (_) |
+|_____|_|\\__,_| \\_/ |_|_.__/ \\__,_|_| |_|\\___\\___/  terminal`;
+function tLog(s, cls = 'out') { String(s).split('\n').forEach(l => TERM.lineas.push([cls, l])); if (TERM.lineas.length > 600) TERM.lineas.splice(0, TERM.lineas.length - 600); }
+function tPintar() {
+  const o = document.getElementById('termOut'); if (!o) return;
+  o.innerHTML = TERM.lineas.map(([c, s]) => `<div class="tl ${c}">${esc(s) || '&nbsp;'}</div>`).join('');
+  o.scrollTop = o.scrollHeight;
+}
+function admSecTerm() {
+  if (!TERM.lineas.length) { tLog(BANNER, 'ban'); tLog('Escribe «help» para ver todos los comandos. «help dar» explica uno. Flechas arriba/abajo = comandos anteriores, Tab = completar.', 'dim'); tLog('Truco: Ctrl+K abre un comando rápido desde cualquier sección del admin.', 'dim'); }
+  setTimeout(() => { tPintar(); document.getElementById('termIn')?.focus(); }, 0);
+  return `<div class="term" onclick="if(!getSelection().toString())document.getElementById('termIn')?.focus()"><div class="term-out" id="termOut"></div>
+    <div class="term-in"><span class="cs-u">root@lluvibanco</span>:<span class="cs-d">~</span>$&nbsp;<input id="termIn" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" enterkeyhint="send" onkeydown="termTecla(event)" aria-label="Comando"></div></div>
+    <div class="adm-filtros term-rap">${['help', 'ninos', 'top', 'stats', 'cambios', 'status', 'sorteo', 'cal'].map(c => `<button class="adm-mini" onclick="termCorre('${c}')">${c}</button>`).join('')}</div>`;
+}
+function termCorre(c) { termEjecutar(c); tPintar(); document.getElementById('termIn')?.focus(); }
+function termTecla(e) {
+  const i = e.target;
+  if (e.key === 'Enter') { e.preventDefault(); const c = i.value; i.value = ''; termEjecutar(c); tPintar(); return; }
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); if (!TERM.hist.length) return; TERM.hi = e.key === 'ArrowUp' ? Math.min(TERM.hist.length - 1, TERM.hi + 1) : Math.max(-1, TERM.hi - 1); i.value = TERM.hi < 0 ? '' : TERM.hist[TERM.hist.length - 1 - TERM.hi]; return; }
+  if (e.key === 'Tab') { e.preventDefault(); const p = i.value.split(' '); const ult = p.pop().toLowerCase(); const opciones = p.length ? ADM.draft.ninos.filter(n => !n.nuevo).map(n => n.nombre.split(' ')[0].toLowerCase()).concat(['todos', '@hoy']) : Object.keys(CMDS); const m = opciones.filter(x => quitaTildes(x).startsWith(quitaTildes(ult))); if (m.length === 1) i.value = [...p, m[0]].join(' ') + ' '; else if (m.length) { tLog(m.join('   '), 'dim'); tPintar(); } return; }
+  if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); TERM.lineas = []; tPintar(); }
+}
+const quitaTildes = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function partes(c) { const r = []; String(c).replace(/"([^"]*)"|'([^']*)'|(\S+)/g, (m, a, b, d) => { r.push(a ?? b ?? d); return ''; }); return r; }
+function buscaNino(q, permitirVarios = true) {
+  const ninos = ADM.draft.ninos.filter(n => !n.nuevo);
+  if (!q) throw new Error('falta el niño');
+  const k = quitaTildes(q);
+  if (permitirVarios && (k === 'todos' || k === '*')) return ninos.filter(n => n.activo);
+  if (permitirVarios && k === '@hoy') { const l = 'LMXJV'[(new Date().getDay() + 6) % 7]; return ninos.filter(n => n.activo && l && (n.diasSem || '').includes(l)); }
+  if (/^\d+$/.test(k) && ninos[+k - 1]) return [ninos[+k - 1]];
+  const ex = ninos.filter(n => quitaTildes(n.nombre) === k); if (ex.length) return ex;
+  const pre = ninos.filter(n => quitaTildes(n.nombre).startsWith(k)); if (pre.length === 1) return pre;
+  if (pre.length > 1) throw new Error(`«${q}» puede ser: ${pre.map(n => n.nombre).join(', ')}`);
+  throw new Error(`no encuentro a «${q}» (escribe «ninos» para ver la lista)`);
+}
+const saldoDraft = id => saldoOrig(id) + ADM.draft.nuevos.filter(x => x.id === id).reduce((s, x) => s + x.importe, 0);
+const tabla = (filas, anchos) => filas.map(f => f.map((v, i) => { const s = String(v); return i === f.length - 1 ? s : s.padEnd(anchos[i]); }).join('  ')).join('\n');
+function prepMov(id, tipo, concepto, emoji, importe) { ADM.draft.nuevos.unshift({ k: 't' + nuevoId(), g: true, id, tipo, concepto, emoji, importe, fecha: new Date().toISOString() }); }
+function setApp(k, v) { ADM.draft.app[k] = v; aplicarApp({ ...APP_ACT, ...ADM.draft.app }); }
+function nuevoExtra(lista, obj) { ADM.draft.extra[lista].unshift({ id: nuevoId(lista[0]), ...obj }); }
+const PEND = () => `  → ${admCambios().length} sin guardar. Escribe «guardar» para que cuente.`;
+const CMDS = {
+  help: ['help [comando]', 'lista los comandos o explica uno', a => {
+    if (a[0]) { const c = CMDS[a[0]] || CMDS[ALIAS[a[0]]]; if (!c) throw new Error('no existe el comando «' + a[0] + '»'); return `${c[0]}\n  ${c[1]}`; }
+    const g = { 'NIÑOS Y DINERO': ['ninos', 'saldo', 'hist', 'dar', 'quitar', 'ajustar', 'nuevo', 'renombrar', 'baja', 'alta', 'sorteo', 'buscar'], 'COMUNICAR': ['aviso', 'dia', 'reto'], 'REGLAS Y APP': ['limite', 'cerrar', 'abrir', 'tema', 'oscuro', 'sonido', 'moneda'], 'DATOS': ['top', 'stats', 'cal', 'export', 'copia', 'copias', 'status'], 'GUARDAR': ['cambios', 'guardar', 'descartar'], 'CONSOLA': ['ls', 'cd', 'clear', 'history', 'echo', 'date', 'whoami', 'version', 'js', 'css', 'matrix', 'app', 'salir'] };
+    return Object.keys(g).map(t => `## ${t}\n` + g[t].map(k => CMDS[k][0].length > 32 ? `  ${CMDS[k][0]}\n${' '.repeat(36)}${CMDS[k][1]}` : '  ' + CMDS[k][0].padEnd(34) + CMDS[k][1]).join('\n')).join('\n');
+  }],
+  clear: ['clear', 'limpia la pantalla (también Ctrl+L)', () => { TERM.lineas = []; return null; }],
+  ls: ['ls [ninos]', 'lista las secciones del admin, o los niños', a => a[0] ? CMDS.ninos[2]([]) : ADM_GRUPOS.map(([g, ks]) => g + '/  ' + ks.map(k => rutaSec(k)).join('  ')).join('\n')],
+  cd: ['cd <sección>', 'va a una sección del admin (cd avisos, cd ..)', a => { const k = ADM_SECS.find(s => rutaSec(s[0]) === quitaTildes(a[0] || '').replace(/\s+/g, '-') || s[0] === a[0]); if (!k) throw new Error('no existe esa sección (escribe «ls»)'); setTimeout(() => admIrSec(k[0]), 0); return 'cd ' + rutaSec(k[0]); }],
+  ninos: ['ninos', 'tabla de niños con saldo y días', () => tabla([['#', 'NOMBRE', 'SALDO', 'DÍAS', '']].concat(ADM.draft.ninos.filter(n => !n.nuevo).map((n, i) => [i + 1, n.nombre, saldoDraft(n.id) + ' ' + MON.abrev, n.diasSem || '-', n.activo ? '' : '(de baja)'])), [3, 16, 9, 6])],
+  saldo: ['saldo <niño>', 'dice cuánto tiene (contando lo preparado)', a => buscaNino(a[0]).map(n => `${n.nombre}: ${saldoDraft(n.id)} ${MON.abrev}`).join('\n')],
+  hist: ['hist <niño> [n]', 'últimos movimientos de un niño', a => { const n = buscaNino(a[0], false)[0], k = Math.min(100, +a[1] || 12); const L = ADM.orig.movs.filter(m => m.id === n.id).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))).slice(0, k); return L.length ? L.map(m => `${new Date(m.fecha).toLocaleDateString('es-ES')}  ${(m.importe > 0 ? '+' : '') + m.importe}`.padEnd(18) + m.concepto).join('\n') : 'sin movimientos'; }],
+  dar: ['dar <niño|todos|@hoy> <n> [motivo]', 'prepara un plus (ej: dar hugo 5 "ayudó a recoger")', a => { const L = buscaNino(a[0]), n = Math.abs(Math.round(+a[1])); if (!n) throw new Error('falta la cantidad'); const mot = a.slice(2).join(' ') || 'Plus del administrador'; L.forEach(k => prepMov(k.id, 'plus', mot, '⭐', n)); admBarra(); return `+${n} ${MON.abrev} a ${L.map(k => k.nombre).join(', ')}\n` + PEND(); }],
+  quitar: ['quitar <niño|todos|@hoy> <n> [motivo]', 'prepara una multa (sin bajar de 0)', a => { const L = buscaNino(a[0]), n = Math.abs(Math.round(+a[1])); if (!n) throw new Error('falta la cantidad'); const mot = a.slice(2).join(' ') || 'Multa del administrador'; const r = L.map(k => { const q = Math.min(n, Math.max(0, saldoDraft(k.id))); if (q) prepMov(k.id, 'multa', mot, '⚠️', -q); return `${k.nombre} −${q}`; }); admBarra(); return r.join(', ') + '\n' + PEND(); }],
+  ajustar: ['ajustar <niño> <saldo>', 'deja el saldo en esa cantidad exacta', a => { const k = buscaNino(a[0], false)[0], v = Math.round(+a[1]); if (!isFinite(v)) throw new Error('falta el saldo'); const dif = v - saldoDraft(k.id); if (!dif) return 'ya tiene ' + v; prepMov(k.id, 'ajuste', 'Ajuste del administrador', '🛠️', dif); admBarra(); return `${k.nombre}: ${dif > 0 ? '+' : ''}${dif} → ${v} ${MON.abrev}\n` + PEND(); }],
+  nuevo: ['nuevo <nombre>[, nombre…]', 'añade uno o varios niños', a => { const n = termNuevos(a.join(' ')); if (!n) throw new Error('falta el nombre'); return `${n} ${n === 1 ? 'niño nuevo' : 'niños nuevos'}\n` + PEND(); }],
+  renombrar: ['renombrar <niño> <nombre nuevo>', 'le cambia el nombre', a => { const k = buscaNino(a[0], false)[0], nom = a.slice(1).join(' ').trim(); if (!nom) throw new Error('falta el nombre nuevo'); const v = k.nombre; k.nombre = nom.slice(0, 40); admBarra(); return `${v} → ${k.nombre}\n` + PEND(); }],
+  baja: ['baja <niño>', 'deja de salir en la app (no se borra nada)', a => { const L = buscaNino(a[0], false); L.forEach(k => { k.activo = false; }); admBarra(); return L.map(k => k.nombre).join(', ') + ': de baja\n' + PEND(); }],
+  alta: ['alta <niño>', 'vuelve a salir en la app', a => { const L = buscaNino(a[0], false); L.forEach(k => { k.activo = true; }); admBarra(); return L.map(k => k.nombre).join(', ') + ': de alta\n' + PEND(); }],
+  sorteo: ['sorteo [n] [@hoy]', 'elige niños al azar', a => { const n = Math.max(1, Math.min(20, +a.find(x => /^\d+$/.test(x)) || 1)); const L = a.includes('@hoy') ? buscaNino('@hoy') : ADM.draft.ninos.filter(k => !k.nuevo && k.activo); if (!L.length) throw new Error('no hay niños'); sonar('fanfarria'); return '🎲 ' + sortear(L, n).map(k => k.nombre).join(', '); }],
+  buscar: ['buscar <texto>', 'busca en todos los movimientos', a => { const q = quitaTildes(a.join(' ')); if (!q) throw new Error('¿qué busco?'); const L = ADM.orig.movs.filter(m => quitaTildes(m.concepto + ' ' + nomNino(m.id)).includes(q)).sort((x, y) => String(y.fecha).localeCompare(String(x.fecha))); return L.length ? L.slice(0, 40).map(m => `${new Date(m.fecha).toLocaleDateString('es-ES')}  ${nomNino(m.id).replace(/^🏆 /, '').padEnd(12)} ${String((m.importe > 0 ? '+' : '') + m.importe).padStart(5)}  ${m.concepto}`).join('\n') + (L.length > 40 ? `\n… y ${L.length - 40} más` : '') : 'nada'; }],
+  aviso: ['aviso [@profes|@familias|@niño] [!] <texto>', 'escribe un aviso (con ! es importante)', a => { let para = 'todos', imp = false; while (a[0] && (a[0][0] === '@' || a[0] === '!')) { const x = a.shift(); if (x === '!') imp = true; else if (/^@(profes|familias|todos)$/.test(x)) para = x.slice(1); else para = 'nino:' + buscaNino(x.slice(1), false)[0].id; } const txt = a.join(' ').trim(); if (!txt) throw new Error('falta el texto'); nuevoExtra('avisos', { emoji: imp ? '❗' : '📣', titulo: txt.slice(0, 60), texto: txt.length > 60 ? txt : '', para, importante: imp, hasta: '', fecha: new Date().toISOString() }); admBarra(); return `aviso para ${para.startsWith('nino:') ? 'la familia de ' + nomNino(para.slice(5)) : para}${imp ? ' (importante)' : ''}: ${txt}\n` + PEND(); }],
+  dia: ['dia <x2|x3|rebajas|sueldo> [hoy|semana] [nombre]', 'crea un día especial', a => { const t = (a[0] || '').toLowerCase(), cuando = (a[1] || 'hoy').toLowerCase(); const ini = ymd(), fin = cuando === 'semana' ? ymd(masDias(lunesLocal(), 4)) : ini; const P = { x2: { pluses: 2, nombre: 'Doble plus' }, x3: { pluses: 3, nombre: 'Triple plus' }, rebajas: { tienda: 25, nombre: 'Rebajas' }, sueldo: { sueldo: 2, nombre: 'Sueldo doble' } }[t]; if (!P) throw new Error('usa: dia x2 | x3 | rebajas | sueldo'); const nombre = a.slice(2).join(' ') || P.nombre; nuevoExtra('dias', { emoji: '🎉', nombre, desde: ini, hasta: fin, pluses: P.pluses || 1, sueldo: P.sueldo || 1, tienda: P.tienda || 0, nota: '' }); admBarra(); return `día especial «${nombre}» del ${ini} al ${fin}\n` + PEND(); }],
+  reto: ['reto <premio> <nombre>', 'crea un reto de la semana', a => { const p = Math.max(0, Math.round(+a[0])); const nombre = a.slice(1).join(' ').trim(); if (!nombre || !isFinite(p)) throw new Error('usa: reto 3 Leer un libro'); nuevoExtra('retos', { emoji: '🎯', nombre: nombre.slice(0, 50), texto: '', premio: p, activo: true }); admBarra(); return `reto «${nombre}» (+${p})\n` + PEND(); }],
+  limite: ['limite <multas|compras|semana|saldo|plus|multa> <n>', 'pone un límite (0 = sin límite)', a => { const k = { multas: 'lim_multas_dia', compras: 'lim_compras_dia', semana: 'lim_compras_semana', saldo: 'lim_saldo_max', plus: 'lim_plus_max', multa: 'lim_multa_max' }[(a[0] || '').toLowerCase()]; if (!k) throw new Error('usa: limite multas 3'); const v = Math.max(0, Math.round(+a[1] || 0)); setApp(k, v); admBarra(); return `${APP_POR_K[k].t.replace(/^\S+ /, '')}: ${v || 'sin límite'}\n` + PEND(); }],
+  cerrar: ['cerrar [panel|familias|todo] [mensaje]', 'cierra la app un rato', a => { let q = quitaTildes(a[0] || ''); if (['panel', 'familias', 'todo'].includes(q)) a.shift(); else q = 'todo'; const msg = a.join(' ').trim(); if (q !== 'familias') setApp('mant_panel', true); if (q !== 'panel') setApp('mant_familias', true); if (msg) setApp('mant_texto', msg); admBarra(); return `se cerrará: ${q === 'todo' ? 'panel y familias' : q}${msg ? ' · «' + msg + '»' : ''}\n` + PEND(); }],
+  abrir: ['abrir', 'vuelve a abrir la app para todos', () => { setApp('mant_panel', false); setApp('mant_familias', false); admBarra(); return 'se abrirá para todos\n' + PEND(); }],
+  tema: ['tema <carnaval|pascua|canarias|verano|halloween> <on|off|ver>', 'enciende, apaga o prueba un tema', a => { const k = quitaTildes(a[0]); if (!TEMAS[k]) throw new Error('temas: ' + Object.keys(TEMAS).join(', ')); const v = (a[1] || 'on').toLowerCase(); if (v === 'ver') { probarTema(k); return 'probando ' + TEMAS[k].n + ' en este aparato'; } setApp('tema_' + k, v !== 'off'); admBarra(); return `${TEMAS[k].n}: ${v !== 'off' ? 'encendido' : 'apagado'}\n` + PEND(); }],
+  oscuro: ['oscuro <si|no|auto>', 'modo oscuro para todos', a => { const v = (a[0] || '').toLowerCase(); if (!['si', 'no', 'auto'].includes(v)) throw new Error('usa: oscuro si | no | auto'); setApp('oscuro', v); admBarra(); return 'modo oscuro: ' + v + '\n' + PEND(); }],
+  sonido: ['sonido <clasico|suave|retro|campanas|silencio>', 'estilo de los sonidos para todos', a => { const v = quitaTildes(a[0]); if (!SONIDOS_EST.some(s => s[0] === v)) throw new Error('estilos: ' + SONIDOS_EST.map(s => s[0]).join(', ')); setApp('sonidos', v); probarSonido(v); admBarra(); return 'sonido: ' + v + '\n' + PEND(); }],
+  moneda: ['moneda <plural> <singular> <abrev>', 'cambia el nombre de la moneda', a => { if (a.length < 3) throw new Error('usa: moneda Gotas Gota GT'); setApp('moneda_nombre', a[0]); setApp('moneda_una', a[1]); setApp('moneda_abrev', a[2].slice(0, 5)); admBarra(); return `moneda: ${a[0]} / ${a[1]} / ${a[2]}\n` + PEND(); }],
+  top: ['top [ahorro|pluses|multas|bote]', 'ranking de los niños', a => { const t = (a[0] || 'ahorro').toLowerCase(), mm = ADM.orig.movs; const val = { ahorro: n => saldoOrig(n.id), pluses: n => mm.filter(m => m.id === n.id && m.tipo === 'plus' && m.importe > 0).length, multas: n => mm.filter(m => m.id === n.id && m.tipo === 'multa' && m.importe < 0).length, bote: n => -mm.filter(m => m.id === n.id && m.tipo === 'bote' && m.importe < 0).reduce((s, m) => s + m.importe, 0) }[t]; if (!val) throw new Error('usa: top ahorro | pluses | multas | bote'); return tabla(ADM.orig.ninos.filter(n => n.activo).map(n => [n.nombre, val(n)]).sort((x, y) => y[1] - x[1]).slice(0, 10).map((f, i) => [(i + 1) + '.', f[0], f[1]]), [4, 16]); }],
+  stats: ['stats', 'resumen de esta semana', () => { const lun = lunesLocal(), mm = ADM.orig.movs.filter(m => m.id !== 'BOTE' && new Date(m.fecha) >= lun); const s = f => mm.filter(f).reduce((a, m) => a + m.importe, 0); return `semana desde el ${lun.toLocaleDateString('es-ES')}\n  ganado    +${s(m => (m.tipo === 'sueldo' || m.tipo === 'plus') && m.importe > 0)}\n  multas    ${s(m => m.tipo === 'multa' && m.importe < 0)}\n  gastado   ${s(m => (m.tipo === 'tienda' || m.tipo === 'bote') && m.importe < 0)}\n  apuntes   ${mm.length}\n  en cuentas ${ADM.orig.ninos.reduce((a, n) => a + saldoOrig(n.id), 0)} · bote ${saldoOrig('BOTE')}`; }],
+  cal: ['cal', 'calendario del mes con los días especiales', () => { const h = new Date(), y = h.getFullYear(), mo = h.getMonth(), dias = ADM.draft.extra.dias; const pri = (new Date(y, mo, 1).getDay() + 6) % 7, tot = new Date(y, mo + 1, 0).getDate(); let s = h.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).toUpperCase() + '\n lu  ma  mi  ju  vi  sá  do\n' + '    '.repeat(pri); for (let d = 1; d <= tot; d++) { const f = ymd(new Date(y, mo, d)), esp = dias.some(x => f >= x.desde && f <= x.hasta); s += (d === h.getDate() ? '[' : ' ') + String(d).padStart(2) + (d === h.getDate() ? ']' : esp ? '*' : ' '); if ((pri + d) % 7 === 0) s += '\n'; } return s + '\n\n[hoy]   * día especial' + (dias.length ? '\n' + dias.map(x => `  ${x.desde}${x.hasta !== x.desde ? ' → ' + x.hasta : ''}  ${x.nombre}`).join('\n') : ''); }],
+  export: ['export [niño]', 'descarga los movimientos en un archivo para Excel', a => { const L = a[0] ? ADM.orig.movs.filter(m => m.id === buscaNino(a[0], false)[0].id) : ADM.orig.movs; const n = exportarCSV(L, a[0] ? 'lluvibanco-' + quitaTildes(nomNino(L[0] && L[0].id)) : ''); return `descargado: ${n} movimientos`; }],
+  copia: ['copia', 'hace una copia de seguridad ahora', () => { admHacerCopia().then(() => { tLog('copia hecha ✔', 'ok'); tPintar(); }); return 'haciendo la copia…'; }],
+  copias: ['copias', 'lista las copias de seguridad', () => (ADM.orig.copias || []).map(c => `${c.id}  ${c.motivo || ''}  (${c.movs} movimientos)`).join('\n') || 'no hay copias'],
+  status: ['status', 'mira si el servidor responde y cuánto tarda', () => { const t0 = performance.now(); api('estado').then(e => { tLog(`servidor OK en ${Math.round(performance.now() - t0)} ms · ${e.ninos.length} niños · versión web ${APP_VER}${DEMO ? ' · DEMO' : ''}`, 'ok'); tPintar(); }).catch(e => { tLog('servidor: ' + e.message, 'err'); tPintar(); }); return `ping… (${navigator.onLine ? 'hay internet' : 'sin internet'})`; }],
+  cambios: ['cambios', 'lista lo que está sin guardar', () => { const L = admCambios(); return L.length ? L.map(([, t]) => '  • ' + String(t).replace(/\s+/g, ' ').trim()).join('\n') + `\n${L.length} sin guardar` : 'no hay nada sin guardar'; }],
+  guardar: ['guardar', 'guarda todos los cambios', () => { if (!admCambios().length) return 'no hay nada que guardar'; admGuardarTodo().then(() => { tLog(admCambios().length ? 'no se pudo guardar todo' : 'guardado ✔', admCambios().length ? 'err' : 'ok'); setTimeout(() => { if (ADM.sec === 'term') { const t = document.getElementById('tab'); t.innerHTML = tabAdmin(); } }, 0); }); return 'guardando…'; }],
+  descartar: ['descartar', 'deshace todo lo que no está guardado', () => { const n = admCambios().length; if (!n) return 'no hay nada que descartar'; admBorrador(ADM.orig); aplicarApp(S.estado && S.estado.app); admBarra(); return `${n} cambios descartados`; }],
+  history: ['history', 'los últimos comandos que has escrito', () => TERM.hist.slice(-30).map((c, i) => String(i + 1).padStart(3) + '  ' + c).join('\n') || 'vacío'],
+  echo: ['echo <texto>', 'repite el texto', a => a.join(' ')],
+  date: ['date', 'fecha y hora', () => new Date().toLocaleString('es-ES', { dateStyle: 'full', timeStyle: 'medium' })],
+  whoami: ['whoami', 'quién eres', () => 'root (administrador del Lluvibanco)'],
+  version: ['version', 'versión de la web', () => 'Lluvibanco ' + APP_VER + (DEMO ? ' (demo)' : '')],
+  js: ['js <código>', 'ejecuta JavaScript en este aparato (para expertos)', a => { const code = a.join(' '); if (!code) throw new Error('usa: js 2+2'); if (!TERM.jsOk) { TERM.jsOk = true; return '⚠ Ojo: esto ejecuta código en este aparato con permisos de admin. Si estás seguro, vuelve a escribir el comando.'; } let r; try { r = (0, eval)(code); } catch (e) { throw new Error(e.message); } try { return typeof r === 'string' ? r : JSON.stringify(r, null, 2) ?? String(r); } catch (e) { return String(r); } }],
+  css: ['css <reglas>', 'añade CSS al código propio (ej: css .titulo{color:red})', a => { const r = a.join(' '); if (!r) throw new Error('falta el CSS'); ADM.draft.codigo.css = (ADM.draft.codigo.css ? ADM.draft.codigo.css + '\n' : '') + r; codProbar(); admBarra(); return 'CSS añadido y probándose en este aparato\n' + PEND(); }],
+  matrix: ['matrix', '¿?', () => { lluviaMatrix(); return 'wake up, Neo...'; }],
+  app: ['app', 'vuelve a la app (sigues siendo admin)', () => { setTimeout(() => cambiarTab('ninos'), 0); return 'bye'; }],
+  salir: ['salir', 'cierra el modo admin', () => { setTimeout(() => admSalir(), 0); return 'logout'; }],
+};
+const ALIAS = { ayuda: 'help', '?': 'help', cls: 'clear', limpiar: 'clear', niños: 'ninos', dir: 'ls', plus: 'dar', multa: 'quitar', guarda: 'guardar', save: 'guardar', exit: 'salir', logout: 'salir', ranking: 'top', estado: 'status', ping: 'status', calendario: 'cal', csv: 'export', exportar: 'export', backup: 'copia' };
+function termEjecutar(linea) {
+  linea = String(linea || '').trim();
+  if (!linea) return;
+  tLog('$ ' + linea, 'cmd');
+  if (TERM.hist[TERM.hist.length - 1] !== linea) { TERM.hist.push(linea); TERM.hist = TERM.hist.slice(-100); try { localStorage.setItem('lluvi_term_hist', JSON.stringify(TERM.hist)); } catch (e) {} }
+  TERM.hi = -1;
+  const a = partes(linea), nombre = quitaTildes(a.shift()), cmd = CMDS[nombre] || CMDS[ALIAS[nombre]];
+  if (!cmd) { sonar('error'); tLog(`${nombre}: comando no encontrado. Escribe «help».`, 'err'); return; }
+  if (!ADM.draft && nombre !== 'help') { tLog('espera, todavía se están cargando los datos…', 'err'); return; }
+  try { const r = cmd[2](a); if (r !== null && r !== undefined && r !== '') tLog(r, nombre === 'help' ? 'out' : 'ok'); if (nombre !== 'help' && nombre !== 'clear') sonar('clic'); }
+  catch (e) { sonar('error'); tLog('error: ' + e.message, 'err'); }
+}
+// Ctrl+K: comando rápido desde cualquier sección del admin
+addEventListener('keydown', e => {
+  if (!((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || S.tab !== 'admin' || !ADM.token) return;
+  e.preventDefault();
+  if (ADM.sec === 'term') return document.getElementById('termIn')?.focus();
+  const o = overlay(`<h3>Comando rápido</h3><div class="term-in rap"><span class="cs-u">$</span>&nbsp;<input id="cmdRap" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="help, dar hugo 5, cd avisos…"></div><pre class="cmd-sal" id="cmdSal"></pre>`);
+  o.querySelector('.box').classList.add('adm-box');
+  o.addEventListener('click', ev => { if (ev.target === o) cerrarOverlay(); });
+  const i = document.getElementById('cmdRap'); i.focus();
+  i.onkeydown = ev => { if (ev.key === 'Escape') return cerrarOverlay(); if (ev.key !== 'Enter') return; const antes = TERM.lineas.length; termEjecutar(i.value); i.value = ''; document.getElementById('cmdSal').textContent = TERM.lineas.slice(antes + 1).map(l => l[1]).join('\n'); admPintar(); };
+});
+// lluvia de letras verdes
+function lluviaMatrix() {
+  const c = document.createElement('canvas'); c.className = 'matrix'; document.body.appendChild(c);
+  const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = Math.floor(c.width / 16), y = Array(cols).fill(0).map(() => Math.random() * -50);
+  const letras = 'LLUVIBANCO01💧アイウエオカキクケコ$#@%&'; let t0 = performance.now();
+  (function paso(t) {
+    x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#4DFF7C'; x.font = '15px monospace';
+    y.forEach((v, i) => { x.fillText(letras[Math.floor(Math.random() * letras.length)], i * 16, v * 16); y[i] = v * 16 > c.height && Math.random() > .975 ? 0 : v + 1; });
+    if (t - t0 < 5000) requestAnimationFrame(paso); else { c.style.opacity = 0; setTimeout(() => c.remove(), 600); }
+  })(t0);
+}
+
 // ---------- 🖥️ el modo admin es una consola aparte (negro y verde, sin dibujos) ----------
 const EMO_TXT = { '🗑️': 'rm', '🗑': 'rm', '✖': 'x', '✖️': 'x', '✕': 'x', '➕': '+', '✅': '[x]', '⬜': '[ ]', '✔️': 'ok', '⚠️': '!', '❗': '!', '↩️': '<-', '♻️': 'restore', '⬇️': 'dl', '📷': '', '👀': 'ver', '▶️': '>' };
 const RE_EMO = /\u{1F5D1}\uFE0F?|\u2716\uFE0F?|\u2795|\u2705|\u2B1C|\u2714\uFE0F?|\u26A0\uFE0F?|\u2757|\u21A9\uFE0F?|\u267B\uFE0F?|\u2B07\uFE0F?|\u{1F4F7}|\u{1F440}|\u25B6\uFE0F?|[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]\uFE0F?(\u200D[\p{Extended_Pictographic}]\uFE0F?)*|\uFE0F|\u20E3/gu;
 function sinEmojis(s) { return s.replace(RE_EMO, m => EMO_TXT[m] !== undefined ? EMO_TXT[m] : EMO_TXT[m.replace(/\uFE0F/g, '')] !== undefined ? EMO_TXT[m.replace(/\uFE0F/g, '')] : '').replace(/^\s+(?=\S)/, s.startsWith(' ') ? ' ' : ''); }
+const EMO_ZONA = '#tab, .adm-barra, .toast, .overlay';
 function quitarEmojis(nodo) {
   if (!nodo || !document.documentElement.classList.contains('consola')) return;
+  const el = nodo.nodeType === 1 ? nodo : nodo.parentElement;
+  if (!el || !el.closest(EMO_ZONA)) { if (nodo.nodeType === 1) nodo.querySelectorAll(EMO_ZONA).forEach(quitarEmojis); return; }
   if (nodo.nodeType === 3) { RE_EMO.lastIndex = 0; if (RE_EMO.test(nodo.nodeValue)) { RE_EMO.lastIndex = 0; nodo.nodeValue = sinEmojis(nodo.nodeValue); } RE_EMO.lastIndex = 0; return; }
   if (nodo.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT)$/.test(nodo.tagName)) return;
   const w = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT); const L = [];
@@ -6085,6 +6380,7 @@ pintarPanel = function (anim) {
   if (cerrada) { pintarCerradoPanel(cerrada); ponerConsola(); return; }
   pintarPanelNormal(anim);
   ponerConsola();
+  ponerHtmlPropio();
   if (ADM.token && S.estado && cerradaPor('panel') && !document.querySelector('.aviso-cerrada')) document.querySelector('.panel-head')?.insertAdjacentHTML('afterend', '<div class="aviso-app aviso-cerrada">🚧 La app está cerrada para los profes. Tú la ves porque tienes el modo admin abierto.</div>');
   setTimeout(() => { if (S.tab === 'ninos' && !S.abierto) avisosPopup('profes'); }, 900);
 };

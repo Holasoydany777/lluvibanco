@@ -475,7 +475,8 @@ function familiaDatos_(n) {
     metaBote: Number(conf_('META_BOTE')) || 400,
     app: appAjustes_(),
     img: imgHuellas_(),
-    avisos: avisosPara_('familias'),
+    avisos: avisosPara_('familias', n.id),
+    codigo: (() => { const c = codigo_(); return c.familias && (c.css || c.js || c.html) ? c : null; })(),
     dia: diaEspecial_(),
     retos: (() => { const hechos = retosHechos_(movs.filter(m => m.id === n.id)); return extra_().retos.filter(x => x.activo).map(x => ({ nombre: x.nombre, emoji: x.emoji, texto: x.texto, premio: x.premio, hecho: hechos.indexOf(x.nombre) >= 0 })); })(),
     insignias: insigniasFamilia_(movs.filter(m => m.id === n.id)),
@@ -503,6 +504,7 @@ function estadoDatos_() {
     lluvi: !!lluviKey_(),
     app: appAjustes_(),
     extra: extraPanel_(),
+    codigo: (() => { const c = codigo_(); return c.panel && (c.css || c.js || c.html) ? c : null; })(),
     img: imgHuellas_(),
     dia: diaEspecial_(),
     bote: saldo_(movs, ID_BOTE),
@@ -1593,7 +1595,7 @@ function adminDatos_() {
   const catFilas = hoja_(HOJA_CAT).getDataRange().getValues().slice(1).filter(f => f[1] !== '');
   const catalogo = catFilas.map(f => ({ tipo: String(f[0]), concepto: String(f[1]), lm: Math.abs(Number(f[2]) || 0), emoji: String(f[3]) }));
   const config = hoja_(HOJA_CONF).getDataRange().getValues().slice(1)
-    .filter(f => f[0] !== '' && ['APP', 'EXTRA', 'IMG'].indexOf(String(f[0])) < 0)
+    .filter(f => f[0] !== '' && ['APP', 'EXTRA', 'IMG', 'CODIGO'].indexOf(String(f[0])) < 0)
     .map(f => ({ clave: String(f[0]), valor: f[1] instanceof Date ? f[1].toISOString() : String(f[1]), para: String(f[2] || '') }));
   // Movimientos: a los que no tengan ID se les pone uno para poder editarlos
   const shM = hoja_(HOJA_MOV), fm = shM.getDataRange().getValues();
@@ -1609,7 +1611,7 @@ function adminDatos_() {
     ninos: ninos, catalogo: catalogo, config: config, app: appAjustes_(), movs: movs,
     papelera: pap ? Math.max(0, pap.getLastRow() - 1) : 0,
     huellas: { ninos: huellaNinos_(N.datos), cat: huellaCat_(catFilas) },
-    extra: extra_(), historial: historialAdmin_(), copias: copiasLista_(), img: imgHuellas_(),
+    extra: extra_(), historial: historialAdmin_(), copias: copiasLista_(), img: imgHuellas_(), codigo: codigo_(),
     ultimaCopia: Number(PropertiesService.getScriptProperties().getProperty('COPIA_ULTIMA') || 0),
   };
 }
@@ -1634,6 +1636,7 @@ function adminGuardar_(c, huellas) {
   if (c.config) pasos.push(['ajustes', adminConfig_(c.config)]);
   if (c.app) { const app = JSON.stringify(validarApp_(c.app)); pasos.push(['ajustes de la app', () => setConf_('APP', app, 'Ajustes de la app (los cambia el modo administrador)')]); }
   if (c.movs) pasos.push(['movimientos', adminMovs_(c.movs)]);
+  if (c.codigo) { const co = JSON.stringify(validarCodigo_(c.codigo)); pasos.push(['código propio', () => setConf_('CODIGO', co, 'CSS, JS y HTML propios de la app (los cambia el modo administrador)')]); }
   if (c.extra) { const ex = JSON.stringify(validarExtra_(c.extra)); pasos.push(['avisos, días, retos e insignias', () => setConf_('EXTRA', ex, 'Avisos, días especiales, retos e insignias (los cambia el modo administrador)')]); }
   let aviso = '';
   pasos.forEach(p => { const r = p[1](); if (r) aviso = r; });
@@ -1711,7 +1714,7 @@ function adminConfig_(cambios) {
   const fila = {}; for (let i = 1; i < filas.length; i++) fila[String(filas[i][0])] = i + 1;
   const escribir = [];
   Object.keys(cambios).forEach(k => {
-    if (k === 'APP' || k === 'EXTRA' || k === 'IMG' || !fila[k]) throw new Error('Ese ajuste no existe: ' + k);
+    if (k === 'APP' || k === 'EXTRA' || k === 'IMG' || k === 'CODIGO' || !fila[k]) throw new Error('Ese ajuste no existe: ' + k);
     const e = CONF_ESPECIALES[k] || { tipo: 'libre' };
     let v = cambios[k];
     if (e.tipo === 'pin') {
@@ -1822,7 +1825,7 @@ function validarExtra_(o) {
   const lista = (k, max) => { const l = Array.isArray(o[k]) ? o[k] : []; if (l.length > max) throw new Error('Demasiados elementos en ' + k); return l; };
   r.avisos = lista('avisos', 40).map(a => ({
     id: idOk_(a.id), emoji: String(a.emoji || '📣').slice(0, 8), titulo: textoOk_(a.titulo, 60, 'el título de un aviso'),
-    texto: String(a.texto || '').slice(0, 600), para: ['profes', 'familias', 'todos'].indexOf(a.para) >= 0 ? a.para : 'todos',
+    texto: String(a.texto || '').slice(0, 600), para: ['profes', 'familias', 'todos'].indexOf(a.para) >= 0 || /^nino:[A-Za-z0-9_-]{1,40}$/.test(String(a.para || '')) ? a.para : 'todos',
     importante: !!a.importante, fecha: String(a.fecha || new Date().toISOString()).slice(0, 30), hasta: a.hasta ? diaOk_(a.hasta, 'fin de un aviso') : '',
   }));
   r.dias = lista('dias', 60).map(x => {
@@ -1937,9 +1940,9 @@ function retosHechos_(mm) {
   mm.forEach(m => { if (m.fecha >= lun && ES_RETO.test(m.concepto)) r[m.concepto.replace(ES_RETO, '')] = true; });
   return Object.keys(r);
 }
-function avisosPara_(quien) {
+function avisosPara_(quien, idNino) {
   const hoy = hoyStr_(new Date());
-  return extra_().avisos.filter(a => (a.para === 'todos' || a.para === quien) && (!a.hasta || a.hasta >= hoy));
+  return extra_().avisos.filter(a => (a.para === 'todos' || a.para === quien || (idNino && a.para === 'nino:' + idNino)) && (!a.hasta || a.hasta >= hoy));
 }
 // Lo que necesitan ver los profes en el panel
 function extraPanel_() {
@@ -2085,4 +2088,19 @@ function nominas_(atras) {
     };
   });
   return { desde: desde.toISOString(), hasta: new Date(hasta.getTime() - 1).toISOString(), atras: atras, centro: conf_('NOMBRE_CENTRO') || 'Centro Lluvia', icl: icl_(), ninos: ninos };
+}
+
+/* ---------- código propio: CSS, JS y HTML que el admin añade a la web (fila CODIGO de Config) ---------- */
+function codigoVacio_() { return { css: '', js: '', html: '', panel: true, familias: false }; }
+function codigo_() {
+  const v = conf_('CODIGO'), r = codigoVacio_();
+  if (!v) return r;
+  try { const o = JSON.parse(String(v)); ['css', 'js', 'html'].forEach(k => { if (typeof o[k] === 'string') r[k] = o[k]; }); r.panel = o.panel !== false; r.familias = o.familias === true; } catch (e) {}
+  return r;
+}
+function validarCodigo_(o) {
+  if (!o || typeof o !== 'object') throw new Error('Código no válido');
+  const r = { css: String(o.css || ''), js: String(o.js || ''), html: String(o.html || ''), panel: o.panel !== false, familias: o.familias === true };
+  if (r.css.length + r.js.length + r.html.length > 45000) throw new Error('El código propio es demasiado largo (máximo 45.000 letras entre CSS, JS y HTML)');
+  return r;
 }
