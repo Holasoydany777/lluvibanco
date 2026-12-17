@@ -1362,6 +1362,332 @@
   .opc-seg button{ flex:1; min-width:0; background:#F2F6FD; color:var(--azul-osc); font-weight:700; font-size:13px; padding:9px 8px; border-radius:12px; border:2px solid transparent; white-space:nowrap; }
   .opc-seg button.on{ background:var(--azul); color:#fff; } .opc-seg.dos button{ flex:1 1 calc(50% - 6px); }
   .acc.opc-bt{ font-size:17px; }
+
+  /* ======================= MÁS COSAS DEL ADMIN ======================= */
+  /* avisos */
+  .avisos{ display:flex; flex-direction:column; gap:9px; margin-top:12px; }
+  .fam-izq > .avisos, .fam-izq > .dia-banner{ order:2; margin:0 0 12px; }
+  .fam-retos, .fam-ins{ order:3; }
+  .aviso-card{ display:flex; gap:11px; align-items:flex-start; background:#fff; border-radius:18px; padding:12px 12px 12px 14px; box-shadow:0 3px 14px rgba(30,70,140,.09); border-left:5px solid var(--oro); position:relative; transition:opacity .25s, transform .25s; }
+  .aviso-card.imp{ border-left-color:var(--rojo); }
+  .aviso-card.fuera{ opacity:0; transform:translateX(30px); }
+  .aviso-card .av-e{ font-size:26px; line-height:1; margin-top:2px; }
+  .aviso-card .av-t{ flex:1; min-width:0; } .aviso-card b{ display:block; font-size:15px; color:var(--azul-osc); }
+  .aviso-card p{ font-size:13.5px; margin-top:3px; line-height:1.45; color:var(--tinta); } .aviso-card small{ display:block; font-size:11.5px; color:var(--gris); margin-top:5px; }
+  .av-x{ width:28px; height:28px; border-radius:50%; background:#F0F4FA; color:var(--gris); font-size:12px; flex:none; }
+  .aviso-pop{ text-align:center; } .av-pop-e{ font-size:54px; line-height:1.1; animation:entra .7s cubic-bezier(.25,1.3,.45,1) both; }
+  .aviso-pop h3{ font-size:21px; color:var(--azul-osc); margin:8px 0 6px; } .aviso-pop p{ color:var(--tinta); line-height:1.5; margin-bottom:16px; } .aviso-pop .btn{ width:100%; }
+  /* día especial */
+  .dia-banner{ display:flex; align-items:center; gap:12px; margin-top:12px; padding:12px 14px; border-radius:18px; color:#fff; background:linear-gradient(120deg,#FF5FA2,#FF9A3D 55%,#FFC93C); box-shadow:0 6px 18px rgba(255,120,80,.3); }
+  .dia-banner .dia-e{ font-size:28px; animation:latido 1.6s ease-in-out infinite; } .dia-banner b{ display:block; font-size:15px; } .dia-banner small{ font-size:12.5px; opacity:.95; font-weight:600; }
+  @keyframes latido{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.18) rotate(-6deg) } }
+  .nota-precio.dia{ background:#FFF1E2; color:#7a3d00; }
+  /* retos e insignias */
+  .bt.reto{ border-color:#FFE3A6; } .bt.reto .i{ background:var(--oro); color:#5a3900; }
+  .bt.reto.hecho{ opacity:.6; background:#F4FBF7; border-color:var(--verde-cl); } .bt.reto.hecho .i{ background:var(--verde); color:#fff; }
+  .ins-card h2 small, .fam-ins h2 small{ margin-left:auto; font-size:12px; background:var(--oro-cl); color:var(--oro-osc); padding:2px 9px; border-radius:999px; }
+  .ins-lista{ display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:8px; }
+  .ins{ background:#F4F6FA; border-radius:16px; padding:10px 8px; text-align:center; filter:grayscale(1); opacity:.6; }
+  .ins.si{ filter:none; opacity:1; background:linear-gradient(160deg,#FFF6D6,#FFE7A3); box-shadow:0 3px 10px rgba(184,116,11,.18); }
+  .ins > span{ font-size:30px; display:block; line-height:1.2; } .ins.si > span{ animation:flota 3s ease-in-out infinite; }
+  .ins b{ display:block; font-size:12.5px; color:var(--tinta); margin-top:2px; } .ins small{ display:block; font-size:11px; color:var(--gris); margin-top:2px; line-height:1.3; }
+  .ins-barra{ height:6px; border-radius:6px; background:#DDE4EF; margin-top:6px; overflow:hidden; } .ins-barra i{ display:block; height:100%; background:linear-gradient(90deg,var(--cielo),var(--azul)); border-radius:6px; }
+  .ins em{ font-style:normal; font-size:10.5px; color:var(--gris); font-weight:700; }
+  .fam-ins .ins{ filter:none; opacity:1; } .fam-ins .ins:not(.si) > span{ filter:grayscale(1); opacity:.55; }
+  .reto-fila{ display:flex; align-items:center; gap:11px; padding:9px 2px; border-bottom:1px solid #EEF2F8; } .reto-fila:last-child{ border-bottom:none; }
+  .reto-fila .e{ font-size:24px; } .reto-fila > div{ flex:1; } .reto-fila b{ display:block; font-size:14px; } .reto-fila small{ font-size:12px; color:var(--gris); }
+  .r-est{ font-weight:800; font-size:13px; color:var(--oro-osc); white-space:nowrap; } .reto-fila.si .r-est{ font-size:20px; } .reto-fila.si b{ color:var(--verde); }
+  /* la app cerrada */
+  .login.cerrada h1{ font-size:26px; } .login.cerrada p{ max-width:420px; } .cer-hasta{ font-weight:700; }
+  .cer-bts{ display:flex; flex-direction:column; gap:9px; width:100%; max-width:300px; } .cer-bts .btn.l{ background:rgba(255,255,255,.22); color:#fff; }
+  .aviso-cerrada{ background:var(--rojo-cl); color:#8a1f1f; }
+  /* temas por fechas */
+  html.tema .panel-head, html.tema .hero{ background:linear-gradient(165deg,var(--t1) 0%,var(--t2) 55%,var(--t3) 100%); }
+  html.apple.tema .panel-head, html.apple.tema .hero{ background:linear-gradient(165deg,var(--t1),var(--t3)); }
+  html[data-fondo="tema"]{ background:var(--tf); }
+  html[data-fondo="tema"] body::before{ background:radial-gradient(48% 40% at 14% 18%, color-mix(in srgb,var(--t1) 70%,transparent), transparent 72%), radial-gradient(44% 38% at 88% 12%, color-mix(in srgb,var(--t2) 55%,transparent), transparent 72%), radial-gradient(50% 42% at 80% 80%, color-mix(in srgb,var(--t3) 45%,transparent), transparent 72%), radial-gradient(46% 42% at 14% 86%, color-mix(in srgb,var(--t1) 45%,transparent), transparent 72%), var(--tf); }
+  .copos.emojis i{ background:none !important; box-shadow:none !important; width:auto !important; height:auto !important; border-radius:0; line-height:1; opacity:.9; }
+  .tema-escena{ background:linear-gradient(135deg,var(--a),var(--b) 60%,var(--c)); }
+  .tema-grandes{ position:absolute; right:5%; bottom:12px; display:flex; gap:6px; z-index:2; }
+  .tema-grandes span{ font-size:52px; animation:saltito 2.2s ease-in-out infinite; animation-delay:calc(var(--i) * .25s); filter:drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
+  @keyframes saltito{ 0%,100%{ transform:translateY(0) rotate(-4deg) } 50%{ transform:translateY(-12px) rotate(5deg) } }
+  html.quieto .tema-grandes span, html.quieto .dia-banner .dia-e, html.quieto .ins.si > span{ animation:none; }
+  @media (max-width:420px){ .tema-grandes span{ font-size:40px; } }
+  /* foto de fondo */
+  .fondo-foto{ position:fixed; inset:0; z-index:-1; background:var(--foto) center/cover no-repeat; pointer-events:none; }
+  .fondo-foto::after{ content:''; position:absolute; inset:0; background:rgba(243,247,253,.5); }
+  html[data-fondo="foto"]{ background:#cfd8e6; } html[data-fondo="foto"] body::before{ display:none; }
+  /* admin: secciones nuevas */
+  @media (min-width:900px){ .adm-secs{ flex-wrap:wrap; overflow:visible; } }
+  .adm-campo.area{ display:flex; width:100%; margin-top:8px; padding:4px 10px; } .adm-campo.area textarea{ width:100%; border:none; background:transparent; font:inherit; font-size:14px; color:var(--tinta); resize:vertical; outline:none; padding:6px 0; }
+  .adm-campo input[type=date], .adm-campo input[type=datetime-local]{ min-width:130px; }
+  .adm-item.pasado{ opacity:.55; } .adm-item.hoy{ border-color:rgba(255,138,61,.55); background:#FFF8F0; }
+  .adm-estado{ font-size:12px; font-weight:700; color:var(--gris); }
+  .adm-estado-grande{ margin-top:12px; padding:14px; border-radius:16px; font-weight:800; font-size:15px; text-align:center; } .adm-estado-grande.verde{ background:var(--verde-cl); color:#126b43; } .adm-estado-grande.rojo{ background:var(--rojo-cl); color:#a32020; }
+  .gr-ninos{ display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+  .gr-n{ padding:8px 13px; border-radius:999px; background:#fff; color:var(--azul-osc); font-weight:700; font-size:13.5px; box-shadow:0 2px 8px rgba(30,70,140,.08); border:2px solid transparent; transition:transform .12s; }
+  .gr-n.on{ background:var(--azul); color:#fff; } .gr-n:active{ transform:scale(.94); }
+  .btn.ancho{ width:100%; display:flex; align-items:center; justify-content:center; gap:6px; margin-top:6px; cursor:pointer; }
+  .img-item{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .img-prev{ width:150px; height:100px; border-radius:14px; background:#EEF3FB center/cover no-repeat; display:flex; align-items:center; justify-content:center; color:var(--gris); font-weight:700; font-size:13px; flex:none; box-shadow:inset 0 0 0 2px #E1E8F3; }
+  .img-prev.logo{ width:100px; } .img-prev.logo img{ width:84px; height:84px; object-fit:contain; }
+  .img-bts{ flex:1; min-width:180px; display:flex; flex-direction:column; gap:4px; }
+  .st-filtros select{ border:none; background:#EEF3FB; color:var(--azul-osc); font:inherit; font-weight:700; font-size:12.5px; padding:8px 10px; border-radius:11px; }
+  .st-cifras{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+  .st-cifras div{ background:#fff; border-radius:16px; padding:10px 6px; text-align:center; box-shadow:0 2px 10px rgba(30,70,140,.07); } .st-cifras b{ display:block; font-size:19px; color:var(--azul-osc); } .st-cifras small{ font-size:11px; color:var(--gris); }
+  .st-cifras .g b{ color:var(--verde); } .st-cifras .o b{ color:var(--oro-osc); } .st-cifras .r b{ color:var(--rojo); }
+  @media (max-width:520px){ .st-cifras{ grid-template-columns:repeat(2,1fr); } }
+  .card h3{ font-size:15px; color:var(--azul-osc); margin-bottom:10px; }
+  .st-graf{ width:100%; height:auto; display:block; } .st-linea{ stroke:#E3E9F3; stroke-width:1; } .st-txt{ font-size:11px; fill:var(--gris); font-family:inherit; }
+  .st-ley{ display:flex; gap:14px; justify-content:center; font-size:12px; color:var(--gris); font-weight:600; margin-top:4px; } .st-ley i{ display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  .st-ranks{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; } .st-ranks .card{ margin-top:12px; }
+  .st-rank div{ display:flex; align-items:center; gap:9px; padding:6px 0; border-bottom:1px solid #F0F3F8; } .st-rank div:last-child{ border-bottom:none; } .st-rank b{ flex:1; font-size:14px; } .st-rank em{ font-style:normal; font-weight:800; color:var(--azul); }
+  .st-barras{ display:flex; flex-direction:column; gap:8px; } .st-b{ display:flex; align-items:center; gap:9px; } .st-e{ font-size:18px; width:24px; text-align:center; } .st-t{ flex:1; min-width:0; }
+  .st-t b{ display:block; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .st-bar{ height:8px; background:#EEF3FB; border-radius:8px; overflow:hidden; margin-top:3px; } .st-bar i{ display:block; height:100%; border-radius:8px; }
+  .st-b em{ font-style:normal; font-weight:800; font-size:12.5px; color:var(--gris); }
+  .hist-dia{ font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--gris); margin:16px 2px 7px; }
+  .adm-item.hist{ display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; padding:9px 12px; } .hist-h{ font-size:12px; color:var(--gris); font-weight:700; } .adm-item.hist b{ font-size:13.5px; } .hist-d{ flex-basis:100%; font-size:13px; color:var(--tinta); padding-left:44px; margin-top:-2px; }
+  .adm-item.copia b{ display:block; font-size:14px; text-transform:capitalize; } .cop-e{ font-size:22px; }
+  .ins-card .ins-lista{ grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:6px; } .ins-card .ins{ padding:7px 5px; } .ins-card .ins > span{ font-size:24px; } .ins-card .ins b{ font-size:11.5px; } .ins-card .ins small{ display:none; } .ins-card .ins.si small{ display:block; color:var(--oro-osc); font-weight:700; }
+
+
+
+  /* 🌙 INICIO OSCURO */
+  /* ======================= 🌙 MODO OSCURO (lo genera herramientas/oscuro.py; los retoques van al final) ======================= */
+  html.oscuro{ --azul-osc:#8EC1FF; --cielo-cl:#132B3A; --oro-osc:#FFC95A; --oro-cl:#403515; --verde-cl:#153E2A; --rojo-cl:#3A1313; --tinta:#C8D1E6; --gris:#AAB0C0; --fondo:#0B1322; }
+  html.oscuro .card{ background:#18233A; }
+  html.oscuro .stat.g{ color:#ABF0D1; }
+  html.oscuro .stat.r{ color:#E39191; }
+  html.oscuro .stat.o{ color:#F0D7AC; }
+  html.oscuro .filtros button{ background:#132239; }
+  html.oscuro .mov{ border-bottom:1px solid #162337; }
+  html.oscuro .t-ajuste .e{ background:#162337; }
+  html.oscuro .bote-bar{ background:#132239; }
+  html.oscuro .nino{ background:#18233A; }
+  html.oscuro .buscar{ border:2px solid #162741; background:#18233A; }
+  html.oscuro .nav{ background:#18233A; }
+  html.oscuro .seg{ background:#18233A; }
+  html.oscuro .bt{ background:#18233A; }
+  html.oscuro .form{ background:#18233A; }
+  html.oscuro .row input{ border:2px solid #162741; }
+  html.oscuro .btn.l{ background:#132239; }
+  html.oscuro .check{ background:#18233A; }
+  html.oscuro table.res td{ border-top:1px solid #162337; }
+  html.oscuro .tj{ background:#18233A; }
+  html.oscuro .tj .url{ background:#122036; }
+  html.oscuro .overlay .box{ background:#18233A; }
+  @media (min-width: 900px){ html.oscuro body.panel .nav button:hover{ background:#122037; } }
+  @media (min-width: 900px){ html.oscuro table.res tr:hover td{ background:#121F35; } }
+  html.oscuro.apple{ background:#14253B; }
+  html.oscuro.apple body::before{ background:radial-gradient(38% 32% at 18% 22%, rgba(72,180,255,1), transparent 70%),
+      radial-gradient(34% 30% at 86% 14%, rgba(255,196,40,.92), transparent 70%),
+      radial-gradient(40% 34% at 78% 78%, rgba(56,33,99,0.85), transparent 70%),
+      radial-gradient(34% 34% at 18% 86%, rgba(40,205,140,.78), transparent 70%),
+      radial-gradient(30% 26% at 52% 50%, rgba(95,32,60,0.5), transparent 70%), #14253B; }
+  html.oscuro.apple .card, html.oscuro.apple .nino, html.oscuro.apple .bt, html.oscuro.apple .form, html.oscuro.apple .check, html.oscuro.apple .tj, html.oscuro.apple .seg, html.oscuro.apple .buscar, html.oscuro.apple .stat, html.oscuro.apple .ticket{ border:1px solid rgba(24,35,58,0.62) !important; }
+  html.oscuro.apple .card::before, html.oscuro.apple .nino::before, html.oscuro.apple .bt::before, html.oscuro.apple .form::before, html.oscuro.apple .check::before, html.oscuro.apple .tj::before, html.oscuro.apple .seg::before, html.oscuro.apple .stat::before{ background:linear-gradient(140deg, rgba(24,35,58,0.6) 0%, rgba(255,255,255,.12) 28%, rgba(255,255,255,0) 52%, rgba(255,255,255,.1) 78%, rgba(255,255,255,.4) 100%); }
+  html.oscuro.apple .card::after, html.oscuro.apple .nino::after, html.oscuro.apple .bt::after, html.oscuro.apple .tj::after, html.oscuro.apple .check::after{ background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%), rgba(24,35,58,0.55), transparent 60%); }
+  html.oscuro.apple .mov{ border-bottom-color:rgba(24,35,58,0.55); }
+  html.oscuro.apple .filtros button{ border:1px solid rgba(24,35,58,0.75); }
+  html.oscuro.apple .filtros button.on{ border-color:rgba(24,35,58,0.4); }
+  html.oscuro.apple .nav{ border:1px solid rgba(24,35,58,0.7); }
+  html.oscuro.apple .scan{ background:linear-gradient(180deg, rgba(95,80,32,0.95), rgba(255,190,40,.92)); border:1px solid rgba(24,35,58,0.7); }
+  html.oscuro.apple .btn.l{ border:1px solid rgba(24,35,58,0.75); }
+  html.oscuro.apple .row input, html.oscuro.apple .buscar{ border:1px solid rgba(24,35,58,0.8) !important; }
+  html.oscuro.apple .overlay .box{ border:1px solid rgba(24,35,58,0.8); }
+  html.oscuro.apple .nav-pill{ border:1px solid rgba(24,35,58,0.9); }
+  html.oscuro.apple .nav-pill::before{ background:linear-gradient(180deg, rgba(24,35,58,0.85), rgba(255,255,255,0)); }
+  @media (min-width: 900px){ html.oscuro.apple .sheet{ border:1px solid rgba(24,35,58,0.7); } }
+  @media (prefers-reduced-transparency: reduce){ html.oscuro.apple .card, html.oscuro.apple .nino, html.oscuro.apple .bt, html.oscuro.apple .form, html.oscuro.apple .check, html.oscuro.apple .tj, html.oscuro.apple .seg, html.oscuro.apple .stat{ background:rgba(24,35,58,0.92) !important; } }
+  html.oscuro .cambiar-nombre{ border:1px solid rgba(24,35,58,0.45); }
+  html.oscuro .nm-edit input{ border:2px solid rgba(24,35,58,0.8); background:rgba(24,35,58,0.95); }
+  html.oscuro.apple .nm-edit input{ background:rgba(24,35,58,0.75); }
+  html.oscuro .esq{ background:linear-gradient(100deg, #15243E 20%, #122036 40%, #15243E 60%); }
+  html.oscuro .esq-claro{ background:linear-gradient(100deg, rgba(255,255,255,.25) 20%, rgba(24,35,58,0.55) 40%, rgba(255,255,255,.25) 60%); }
+  html.oscuro.apple .esq{ background:linear-gradient(100deg, rgba(255,255,255,.2) 20%, rgba(24,35,58,0.5) 40%, rgba(255,255,255,.2) 60%); }
+  html.oscuro.apple .onda-toque{ background:radial-gradient(circle, rgba(24,35,58,0.75), rgba(255,255,255,0) 70%); }
+  html.oscuro .tirar span{ background:rgba(24,35,58,0.85); }
+  html.oscuro.apple .tirar span{ border:1px solid rgba(24,35,58,0.7); }
+  html.oscuro .aviso-ayuda{ background:linear-gradient(135deg,#403515,#51431B); color:#F2DCB8; }
+  html.oscuro .rapido > div{ background:#18233A; }
+  html.oscuro.apple .rapido > div, html.oscuro.apple .aviso-ayuda{ border:1px solid rgba(24,35,58,0.62); }
+  html.oscuro .check input[type=checkbox]{ border:2px solid #202D46; background:#18233A; }
+  html.oscuro .check input[type=checkbox]:disabled{ background:#162337; border-color:#1C283B; }
+  html.oscuro .mini-barra{ background:#132239; }
+  html.oscuro .ay-item p{ color:#BEC5D7; }
+  html.oscuro .d-pin i{ background:#1B2941; }
+  html.oscuro .d-drag .barrita{ background:#18233A; }
+  html.oscuro .d-swipe .pantallas{ background:#18233A; }
+  html.oscuro .d-pull .movil, html.oscuro .d-close .movil{ background:#18233A; border:2px solid #1B2941; }
+  html.oscuro .d-pull .lineas i, html.oscuro .d-close .hoja span{ background:#15243E; }
+  html.oscuro .d-close .hoja{ background:linear-gradient(180deg,#5CC2FF 0 18px,#18233A 18px); }
+  html.oscuro .d-teclas kbd{ background:#18233A; border:1px solid #1B2941; }
+  html.oscuro .nota-multas{ color:#F2DCB8; background:#403515; }
+  html.oscuro.apple .nota-multas{ border:1px solid rgba(24,35,58,0.6); }
+  html.oscuro .form-r h3{ color:#ABF0D1; }
+  html.oscuro .form-m h3{ color:#E39191; }
+  html.oscuro .form-p h3{ color:#F0D7AC; }
+  html.oscuro .ret-fila{ background:#121F36; }
+  html.oscuro .zona-peligro h3{ color:#E39191; }
+  html.oscuro .btn-mantener{ color:#E39191; }
+  html.oscuro .btn-mantener .relleno{ background:linear-gradient(90deg,#591E1E,var(--rojo)); }
+  html.oscuro .d-mantener .bm{ color:#E39191; }
+  html.oscuro .d-mantener .bm span{ background:linear-gradient(90deg,#591E1E,var(--rojo)); }
+  html.oscuro.apple .tabla-dias span{ border:1px solid rgba(24,35,58,0.6); }
+  html.oscuro .paga{ background:#143B27; }
+  html.oscuro .paga button{ background:#18233A; color:#ABF0D1; }
+  html.oscuro .paga em{ color:#ABF0D1; }
+  html.oscuro .asis{ background:#122037; }
+  html.oscuro .asis.on{ background:#463C17; color:#F0D9AC; }
+  html.oscuro.apple .paga button{ background:rgba(24,35,58,0.75); }
+  html.oscuro.apple .asis.on{ background:rgba(99,83,33,0.6); }
+  html.oscuro .nota-precio{ background:#143B27; color:#B9EFD6; }
+  html.oscuro .dias{ background:#122037; }
+  html.oscuro .dias button{ background:#18233A; }
+  html.oscuro.apple .dias button{ background:rgba(24,35,58,0.75); }
+  html.oscuro .bote-bar div::after{ background:linear-gradient(90deg, transparent, rgba(24,35,58,0.6), transparent); }
+  html.oscuro .pin.ok div{ background:#21633F !important; }
+  @media (min-width: 900px){ html.oscuro body.panel .nav-fantasma{ background:#122037; } }
+  html.oscuro .btn-dias{ background:#122037; }
+  html.oscuro .btn-dias:hover{ background:#14233C; }
+  html.oscuro .btn-dias i{ background:#182640; }
+  html.oscuro.apple .btn-dias i{ background:rgba(24,35,58,0.5); }
+  html.oscuro .md-dias button{ background:#122037; }
+  html.oscuro .md-dias button b{ background:#182640; }
+  html.oscuro .md-dias button.si{ background:#132539; }
+  html.oscuro .md-res{ color:#BEC5D7; background:#121D35; }
+  html.oscuro .md-res .desc{ background:#143B27; color:#ABF0D1; }
+  html.oscuro.apple .md-dias button.si{ background:rgba(20,40,60,0.75); }
+  html.oscuro .carga-box{ background:#18233A; }
+  html.oscuro .carga-barra{ background:#14233C; }
+  html.oscuro.apple .carga-box{ background:rgba(24,35,58,0.55); border:1px solid rgba(24,35,58,0.85); }
+  html.oscuro .guardando .gir{ border-top-color:#18233A; }
+  @media (max-width: 899px){ html.oscuro.apple body.panel .fondo-nav{ background:linear-gradient(to top, rgba(20,37,59,0.92) 0, rgba(20,37,59,0.75) calc(100% - 50px), rgba(228,240,255,0) 100%); } }
+  html.oscuro .hor-tit span{ background:#132539; }
+  html.oscuro .hor-ops button{ background:#122037; }
+  html.oscuro .hor-ops button.on{ background:#132539; }
+  html.oscuro .hor-nota{ color:#BEC5D7; }
+  html.oscuro .banner-horario{ background:linear-gradient(135deg,#3F3515,#3A1323); color:#F2D9B8; }
+  html.oscuro .md-vac{ background:#3F3515; color:#F2D9B8; }
+  html.oscuro.apple .hor-ops button.on{ background:rgba(20,40,60,0.8); }
+  html.oscuro.apple .banner-horario{ background:linear-gradient(135deg,rgba(68,56,23,0.75),rgba(60,20,40,0.7)); border:1px solid rgba(24,35,58,0.7); }
+  html.oscuro .icl-info{ background:#201237; color:#BBA8E2; }
+  html.oscuro .icl-info span{ background:#18233A; }
+  html.oscuro .icl-tot{ color:#A88EDA; }
+  html.oscuro .pago-in{ color:#ABF0D1; }
+  html.oscuro .pago-in:focus{ background:#18233A; }
+  html.oscuro.apple .icl-info{ background:rgba(33,20,60,0.55); }
+  html.oscuro.apple .icl-info span{ background:rgba(24,35,58,0.6); }
+  html.oscuro .bote-bar .raya{ background:rgba(24,35,58,0.85); }
+  html.oscuro .ll-msg.ella .ll-burbuja{ background:#18233A; }
+  html.oscuro .ll-burbuja.error{ color:#ED9B9B !important; }
+  html.oscuro .ll-prop{ background:#18233A; }
+  html.oscuro .ll-prop.t-cambio .e{ background:#1D133A; }
+  html.oscuro .ll-prop.t-cambio{ border-color:#1F153E; }
+  html.oscuro .ll-prop .c .av{ color:#EDBA98; }
+  html.oscuro .ll-prop .no{ background:#162337; }
+  html.oscuro .ll-sug button{ background:#18233A; }
+  html.oscuro .ll-pie{ background:#18233A; border-top:1px solid #16243C; }
+  html.oscuro .ll-pie textarea{ border:2px solid #17253E; }
+  html.oscuro .ll-pie textarea:focus{ background:#18233A; }
+  html.oscuro .ll-pie .env:disabled{ background:#202E46; }
+  html.oscuro .ll-nota{ background:#18233A; }
+  html.oscuro .ll-clave{ background:#18233A; }
+  html.oscuro .ll-clave input{ border:2px solid #17253E; }
+  html.oscuro .dia-filtros button{ background:#18233A; }
+  html.oscuro .dia-filtros select{ border:2px solid #17253E; background:#18233A; }
+  html.oscuro .dia-resumen > div{ background:#18233A; }
+  html.oscuro .dia-cab em{ background:#162337; }
+  html.oscuro .dia-item{ border-top:1px solid #162337; }
+  html.oscuro .dia-item:hover{ background:#121F35; }
+  html.oscuro .dia-item:active{ background:#132238; }
+  html.oscuro .dia-esqueleto div{ background:linear-gradient(90deg,#162337 25%,#121D35 50%,#162337 75%); }
+  html.oscuro .av.foto{ background:#14233C !important; }
+  html.oscuro .ficha-av .cam{ background:#18233A; }
+  html.oscuro .overlay .box.foto, html.oscuro.apple .overlay .box.foto{ background:#18233A !important; }
+  html.oscuro .foto-tabs{ background:#162337; }
+  html.oscuro .foto-tabs button.on{ background:#18233A; }
+  html.oscuro .foto-prev canvas{ background:#132239; }
+  html.oscuro .av-grid button{ background:#122036; }
+  html.oscuro .av-grid button.on{ background:#14253B; }
+  html.oscuro .av-fila button{ background:#132239; }
+  html.oscuro .av-fila button.on{ background:#15263E; }
+  html.oscuro .av-fondos button{ border:3px solid #18233A; }
+  html.oscuro .btn.azar{ background:#1D1338; }
+  html.oscuro .btn.ghost{ background:#162337; }
+  html.oscuro .aviso-app{ color:#F2DEB8; }
+  html.oscuro .adm-secs button{ background:#18233A; }
+  html.oscuro .adm-vacio .gir{ border:3px solid #172C45; }
+  html.oscuro .adm-item{ background:#18233A; }
+  html.oscuro .adm-item.nuevo{ background:#123521; }
+  html.oscuro .adm-item.borrado{ background:#351212; }
+  html.oscuro .adm-item.baja{ background:#1A1F2F; }
+  html.oscuro .adm-campo{ background:#122037; }
+  html.oscuro .adm-campo:focus-within{ background:#18233A; }
+  html.oscuro .adm-campo.cambiado, html.oscuro .adm-sw.cambiado, html.oscuro .adm-dias.cambiado{ background:#3E3515 !important; }
+  html.oscuro .adm-mover button, html.oscuro .adm-x{ background:#132239; }
+  html.oscuro .adm-x{ background:#371212; }
+  html.oscuro .adm-x.on{ background:#153C27; }
+  html.oscuro .adm-dias button{ background:#132239; }
+  html.oscuro .adm-sw i{ background:#222E41; }
+  html.oscuro .adm-sw i::after{ background:#18233A; }
+  html.oscuro .adm-mini{ background:#132239; }
+  html.oscuro .adm-pend{ background:#463C17; color:#F0D7AC; }
+  html.oscuro .overlay .box.adm-box, html.oscuro.apple .overlay .box.adm-box{ background:#18233A !important; }
+  html.oscuro .adm-filtros select{ background:#18233A; }
+  html.oscuro .adm-sis-datos div{ background:#18233A; }
+  html.oscuro .adm-sis-bt, html.oscuro .adm-entrar-ayuda{ background:#18233A; }
+  html.oscuro .adm-cod input{ border:2px solid #172944; background:#111F34; }
+  html.oscuro .adm-cod input:focus{ background:#18233A; }
+  html.oscuro .adm-form input{ border:2px solid #172944; }
+  html.oscuro .adm-lista-camb div{ border-bottom:1px solid #162337; }
+  html.oscuro .cielo-estrellas i{ background:#18233A; }
+  html.oscuro[data-fondo="liso"]{ background:#122136; }
+  html.oscuro[data-fondo="navidad"]{ background:#3F1E15; }
+  html.oscuro[data-fondo="navidad"] body::before{ background:radial-gradient(48% 40% at 14% 18%, rgba(229,57,53,.75), transparent 72%), radial-gradient(44% 38% at 88% 12%, rgba(255,201,60,.9), transparent 72%), radial-gradient(50% 42% at 80% 80%, rgba(46,158,91,.75), transparent 72%), radial-gradient(46% 42% at 14% 86%, rgba(200,30,40,.55), transparent 72%), radial-gradient(36% 30% at 50% 50%, rgba(24,35,58,0.6), transparent 72%), #3F1E15; }
+  html.oscuro[data-fondo="reyes"]{ background:#21153F; }
+  html.oscuro[data-fondo="reyes"] body::before{ background:radial-gradient(48% 40% at 14% 18%, rgba(91,63,176,.7), transparent 72%), radial-gradient(44% 38% at 88% 12%, rgba(255,201,60,.9), transparent 72%), radial-gradient(50% 42% at 80% 80%, rgba(63,33,99,0.8), transparent 72%), radial-gradient(46% 42% at 14% 86%, rgba(60,80,200,.55), transparent 72%), radial-gradient(36% 30% at 50% 50%, rgba(85,72,28,0.5), transparent 72%), #21153F; }
+  html.oscuro[data-fondo="atardecer"]{ background:#422616; }
+  html.oscuro[data-fondo="atardecer"] body::before{ background:radial-gradient(48% 40% at 14% 18%, rgba(255,140,70,.9), transparent 72%), radial-gradient(44% 38% at 88% 12%, rgba(100,81,33,0.85), transparent 72%), radial-gradient(50% 42% at 80% 80%, rgba(56,33,99,0.75), transparent 72%), radial-gradient(46% 42% at 14% 86%, rgba(255,90,150,.8), transparent 72%), radial-gradient(36% 30% at 50% 50%, rgba(95,65,32,0.5), transparent 72%), #422616; }
+  html.oscuro[data-fondo="oceano"]{ background:#163B42; }
+  html.oscuro[data-fondo="oceano"] body::before{ background:radial-gradient(48% 40% at 14% 18%, rgba(20,200,190,.85), transparent 72%), radial-gradient(44% 38% at 88% 12%, rgba(33,74,99,0.95), transparent 72%), radial-gradient(50% 42% at 80% 80%, rgba(30,120,215,.7), transparent 72%), radial-gradient(46% 42% at 14% 86%, rgba(100,235,210,.75), transparent 72%), radial-gradient(36% 30% at 50% 50%, rgba(255,255,255,.4), transparent 72%), #163B42; }
+  html.oscuro[data-fondo="bosque"]{ background:#174422; }
+  html.oscuro[data-fondo="bosque"] body::before{ background:radial-gradient(48% 40% at 14% 18%, rgba(90,210,140,.9), transparent 72%), radial-gradient(44% 38% at 88% 12%, rgba(255,210,90,.6), transparent 72%), radial-gradient(50% 42% at 80% 80%, rgba(20,140,80,.65), transparent 72%), radial-gradient(46% 42% at 14% 86%, rgba(64,99,33,0.9), transparent 72%), radial-gradient(36% 30% at 50% 50%, rgba(255,255,255,.35), transparent 72%), #174422; }
+  html.oscuro[data-fondo="caramelo"]{ background:#3D142B; }
+  html.oscuro[data-fondo="caramelo"] body::before{ background:radial-gradient(48% 40% at 14% 18%, rgba(85,28,55,0.9), transparent 72%), radial-gradient(44% 38% at 88% 12%, rgba(44,27,82,0.9), transparent 72%), radial-gradient(50% 42% at 80% 80%, rgba(32,97,75,0.9), transparent 72%), radial-gradient(46% 42% at 14% 86%, rgba(92,75,31,0.7), transparent 72%), radial-gradient(36% 30% at 50% 50%, rgba(255,255,255,.4), transparent 72%), #3D142B; }
+  html.oscuro .opc-fondos button{ background:#122037; }
+  html.oscuro .opc-fondos button.on{ background:#132339; }
+  html.oscuro .opc-fila{ border-bottom:1px solid #162337; }
+  html.oscuro .opc-seg button{ background:#122037; }
+  html.oscuro .aviso-card{ background:#18233A; }
+  html.oscuro .av-x{ background:#132238; }
+  html.oscuro .nota-precio.dia{ background:#3C2814; color:#F1D2B2; }
+  html.oscuro .bt.reto{ border-color:#503F1B; }
+  html.oscuro .bt.reto.hecho{ background:#133622; }
+  html.oscuro .ins{ background:#172033; }
+  html.oscuro .ins.si{ background:linear-gradient(160deg,#403615,#51431B); }
+  html.oscuro .ins-barra{ background:#1C293C; }
+  html.oscuro .reto-fila{ border-bottom:1px solid #162337; }
+  html.oscuro .aviso-cerrada{ color:#EBA4A4; }
+  html.oscuro .fondo-foto::after{ background:rgba(18,33,54,0.5); }
+  html.oscuro[data-fondo="foto"]{ background:#222E41; }
+  html.oscuro .adm-item.hoy{ background:#372612; }
+  html.oscuro .adm-estado-grande.verde{ color:#B1F1D4; }
+  html.oscuro .adm-estado-grande.rojo{ color:#EB9898; }
+  html.oscuro .gr-n{ background:#18233A; }
+  html.oscuro .img-prev{ background:#132239 center/cover no-repeat; }
+  html.oscuro .st-filtros select{ background:#132239; }
+  html.oscuro .st-cifras div{ background:#18233A; }
+  html.oscuro .st-linea{ stroke:#19263B; }
+  html.oscuro .st-rank div{ border-bottom:1px solid #182334; }
+  html.oscuro .st-bar{ background:#132239; }
+
+  /* --- retoques a mano del modo oscuro --- */
+  html.oscuro{ --tinta:#E3E9F5; --gris:#A3AEC6; color-scheme:dark; }
+  html.oscuro body{ color:var(--tinta); }
+  html.oscuro input, html.oscuro select, html.oscuro textarea{ color:var(--tinta); }
+
+  /* 🌙 FIN OSCURO */
 </style>
 </head>
 <body>
@@ -1374,10 +1700,11 @@
    ===================================================================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbw-f_utQNJreuYTutYjPdR_IM6O7DtS9mD6B6KXq0Gcx7gn8AyHR4NB4k2TbxLqLjKJ/exec";
 
-const LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
+let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDAwIiB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCI+CiAgPGRlZnM+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9Im9ybyIgY3g9IjQwJSIgY3k9IjM1JSIgcj0iNzAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGMEE4Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC40NSIgc3RvcC1jb2xvcj0iI0ZGRDI0QSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGMEEyMUEiLz4KICAgIDwvcmFkaWFsR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJvcmRlIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0U5QTIxQyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCODc0MEIiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9ImNpZWxvIiBjeD0iNDUlIiBjeT0iMzUlIiByPSI3NSUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM3RkQzRkYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUU2M0M5Ii8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHBhdGggaWQ9ImFybyIgZD0iTTIwMCwyMDAgbS0xNDEsMCBhMTQxLDE0MSAwIDEsMSAyODIsMCBhMTQxLDE0MSAwIDEsMSAtMjgyLDAiLz4KICA8L2RlZnM+CiAgPCEtLSBtb25lZGEgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjA0IiByPSIxOTIiIGZpbGw9IiM5QTVGMDciIG9wYWNpdHk9IjAuMzUiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE5MiIgZmlsbD0idXJsKCNib3JkZSkiLz4KICA8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyMDAiIHI9IjE3OCIgZmlsbD0idXJsKCNvcm8pIi8+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRjZDQyIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIwLjgiLz4KICA8IS0tIHRleHRvIGRlbCBhcm8gLS0+CiAgPHRleHQgZm9udC1mYW1pbHk9IlBvcHBpbnMiIGZvbnQtd2VpZ2h0PSI4MDAiIGZvbnQtc2l6ZT0iMjUiIGZpbGw9IiM4QTRGMDAiIGxldHRlci1zcGFjaW5nPSIyIj4KICAgIDx0ZXh0UGF0aCBocmVmPSIjYXJvIiBzdGFydE9mZnNldD0iMCIgdGV4dExlbmd0aD0iODcwIiBsZW5ndGhBZGp1c3Q9InNwYWNpbmciPkxMVVZJTU9ORURBIOKYhSBDRU5UUk8gTExVVklBIOKYhTwvdGV4dFBhdGg+CiAgPC90ZXh0PgogIDwhLS0gY2VudHJvIGF6dWwgLS0+CiAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjAwIiByPSIxMTgiIGZpbGw9IiNCODc0MEIiIG9wYWNpdHk9IjAuNSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJ1cmwoI2NpZWxvKSIvPgogIDxjaXJjbGUgY3g9IjIwMCIgY3k9IjIwMCIgcj0iMTE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWRhc2hhcnJheT0iMiAxMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz4KICA8IS0tIGdvdGl0YXMgcGVxdWXDsWFzIC0tPgogIDxwYXRoIGQ9Ik0xMjggMTUwIGMwIDAgLTEwIDEzIC0xMCAyMCBhMTAgMTAgMCAwIDAgMjAgMCBjMCAtNyAtMTAgLTIwIC0xMCAtMjB6IiBmaWxsPSIjQ0ZFRkZGIiBvcGFjaXR5PSIwLjkiLz4KICA8cGF0aCBkPSJNMjc2IDE0MCBjMCAwIC04IDEwIC04IDE2IGE4IDggMCAwIDAgMTYgMCBjMCAtNiAtOCAtMTYgLTggLTE2eiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC45Ii8+CiAgPHBhdGggZD0iTTI4MiAyMzggYzAgMCAtNiA4IC02IDEyIGE2IDYgMCAwIDAgMTIgMCBjMCAtNCAtNiAtMTIgLTYgLTEyeiIgZmlsbD0iI0NGRUZGRiIgb3BhY2l0eT0iMC44Ii8+CiAgPCEtLSBnb3RhIHByaW5jaXBhbCAtLT4KICA8cGF0aCBkPSJNMjAwIDEwNCBDMjAwIDEwNCAxNDIgMTc2IDE0MiAyMjAgQTU4IDU4IDAgMCAwIDI1OCAyMjAgQzI1OCAxNzYgMjAwIDEwNCAyMDAgMTA0WiIgZmlsbD0iI0ZGRkZGRiIvPgogIDxwYXRoIGQ9Ik0xNjggMTkwIEMxNzYgMTY4IDE4OCAxNTAgMTk2IDEzOCIgc3Ryb2tlPSIjQ0ZFRkZGIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPgogIDwhLS0gY2FyaXRhIC0tPgogIDxjaXJjbGUgY3g9IjE4MyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjIxNyIgY3k9IjIyMiIgcj0iNyIgZmlsbD0iIzEyM0U4NiIvPgogIDxjaXJjbGUgY3g9IjE4NSIgY3k9IjIxOS41IiByPSIyLjIiIGZpbGw9IiNGRkZGRkYiLz4KICA8Y2lyY2xlIGN4PSIyMTkiIGN5PSIyMTkuNSIgcj0iMi4yIiBmaWxsPSIjRkZGRkZGIi8+CiAgPGVsbGlwc2UgY3g9IjE3MCIgY3k9IjIzOCIgcng9IjgiIHJ5PSI1IiBmaWxsPSIjRkY5REIwIiBvcGFjaXR5PSIwLjgiLz4KICA8ZWxsaXBzZSBjeD0iMjMwIiBjeT0iMjM4IiByeD0iOCIgcnk9IjUiIGZpbGw9IiNGRjlEQjAiIG9wYWNpdHk9IjAuOCIvPgogIDxwYXRoIGQ9Ik0xODcgMjQwIFEyMDAgMjUzIDIxMyAyNDAiIHN0cm9rZT0iIzEyM0U4NiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiLz4KICA8IS0tIGJyaWxsbyBkZSBsYSBtb25lZGEgLS0+CiAgPHBhdGggZD0iTTMzIDE2MCBBMTcyIDE3MiAwIDAgMSAxMjAgNDciIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9IjAuNiIvPgo8L3N2Zz4K";
+const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-16-opciones2';
+const APP_VER = '2026-12-17-admin2';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1400,7 +1727,7 @@ let S = { pin: localStorage.getItem('lluvi_pin') || '', estado: null, tab: 'nino
 /* ============================ API ============================ */
 // carga: texto para la pantalla de carga (acciones grandes: borrar, pagar…). Sin texto, las escrituras
 // enseñan una pastilla pequeña de "Guardando…". Las lecturas no enseñan nada.
-const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar', 'adminHay'];
+const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar', 'adminHay', 'imagen'];
 async function api(action, data = {}, carga) {
   const fin = SOLO_LEER.includes(action) ? null : carga ? pantallaCarga(carga) : guardando();
   try {
@@ -1412,7 +1739,7 @@ async function api(action, data = {}, carga) {
       // Lluvi puede tardar: si pasa de 2 minutos se corta con un aviso
       const corta = (action === 'lluvi' || action === 'lluviClave') && window.AbortController ? new AbortController() : null;
       const tt = corta ? setTimeout(() => corta.abort(), 120000) : null;
-      try { res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, pin: S.pin, ...data }), signal: corta ? corta.signal : undefined }); }
+      try { res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, pin: S.pin, ...(typeof ADM !== 'undefined' && ADM.token && !data.adm ? { adm: ADM.token } : {}), ...data }), signal: corta ? corta.signal : undefined }); }
       catch (e) { if (e.name === 'AbortError') throw new Error('Lluvi está tardando demasiado 😕 Prueba otra vez en un momento.'); throw e; }
       finally { if (tt) clearTimeout(tt); }
     }
@@ -1498,8 +1825,13 @@ function ac() {
   return SON.ctx;
 }
 function tono(f, t0, dur, o = {}) {
+  const est = typeof estiloSonido === 'function' ? estiloSonido() : 'clasico';
+  if (est === 'silencio') return;
   const c = ac(); if (!c) return;
-  const { tipo = 'sine', vol = 0.2, hasta = null, ataque = 0.006 } = o;
+  let { tipo = 'sine', vol = 0.2, hasta = null, ataque = 0.006 } = o;
+  if (est === 'suave') { tipo = 'sine'; vol *= 0.6; ataque = Math.max(ataque, 0.02); }
+  else if (est === 'retro') { tipo = 'square'; vol *= 0.45; }
+  else if (est === 'campanas') { tipo = 'sine'; f *= 2; dur *= 1.6; vol *= 0.7; }
   const osc = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
   osc.type = tipo; osc.frequency.setValueAtTime(f, t);
   if (hasta) osc.frequency.exponentialRampToValueAtTime(hasta, t + dur);
@@ -1507,6 +1839,8 @@ function tono(f, t0, dur, o = {}) {
   osc.connect(g); g.connect(SON.out); osc.start(t); osc.stop(t + dur + 0.05);
 }
 function ruido(t0, dur, o = {}) {
+  const est = typeof estiloSonido === 'function' ? estiloSonido() : 'clasico';
+  if (est === 'silencio' || est === 'suave' || est === 'campanas') return;
   const c = ac(); if (!c) return;
   const { vol = 0.15, desde = 800, hasta = 4000, q = 1.2 } = o;
   const buf = c.createBuffer(1, Math.ceil(c.sampleRate * dur), c.sampleRate), d = buf.getChannelData(0);
@@ -1679,7 +2013,8 @@ async function vistaFamilia(token) {
     guardar('fam_' + token, d);
     const cambio = !previo || JSON.stringify(previo) !== JSON.stringify(d);
     FAM = d;
-    if (cambio) pintarFamilia(token, d, previo ? previo.saldo : null, !previo);
+    const previoOk = previo && !previo.mant; // si antes estaba cerrada, se pinta como la primera vez
+    if (cambio) pintarFamilia(token, d, previoOk ? previo.saldo : null, !previoOk);
   } catch (e) {
     if (!previo || /no reconocida/i.test(e.message)) {
       try { localStorage.removeItem('lluvi_fam_' + token); } catch (x) {}
@@ -1690,6 +2025,7 @@ async function vistaFamilia(token) {
 }
 
 function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
+  if (d.mant) { aplicarApp(d.app); sincronizarImagenes(d.img); return pintarCerradoFamilia(d); }
   const filtrar = m => S.filtro === 'todo' ? true
     : S.filtro === 'gana' ? (m.tipo === 'sueldo' || m.tipo === 'plus')
     : S.filtro === 'multa' ? m.tipo === 'multa' : (m.tipo === 'tienda' || m.tipo === 'bote');
@@ -1700,6 +2036,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
     return;
   }
   aplicarApp(d.app);
+  sincronizarImagenes(d.img);
   const pct = Math.max(0, Math.min(100, Math.round(100 * d.bote / (d.metaBote || 400))));
   const esEdu = !!S.pin;
   const A = anim ? 'aparece' : '';
@@ -1715,6 +2052,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
 
     ${escenaFiesta()}
     ${appVal('txt_aviso_fam') ? `<div class="aviso-app fam">📣 ${esc(appVal('txt_aviso_fam'))}</div>` : ''}
+    ${bannerDia('', d.dia)}${avisosHTML('familias', d.avisos)}
     <div class="card fam-semana ${A}" style="--i:8"><h2>📅 Esta semana</h2>
       <div class="stats">
         <div class="stat g ${anim ? 'pop-in' : ''}" style="--i:12"><div class="v" data-n="${d.semana.ganado}" data-f="+">+${anim ? 0 : d.semana.ganado}</div><div class="k">Ganado</div></div>
@@ -1728,7 +2066,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
       ${barraBote(pct, d.metaBote, 'id="boteBar"', anim ? 0 : pct)}
     </div>
 
-    </div><div class="fam-der">
+    </div><div class="fam-der">${retosFamilia(d)}${insigniasFamilia(d)}
     <div class="card fam-movs ${A}" style="--i:10"><h2>🧾 Movimientos</h2>
       <div class="filtros">
         ${[['todo','Todo'],['gana','⭐ Ganado'],['multa','⚠️ Multas'],['gasto','🛍️ Gastos']].map(([k,l]) =>
@@ -1740,6 +2078,7 @@ function pintarFamilia(token, d, desde, anim = false, soloLista = false) {
     <div class="pie ${A}" style="--i:14">Lluvimonedas · ${esc(d.centro || 'Centro Lluvia')}<br>Las Lluvimonedas se ganan portándose bien y se canjean por premios en el centro.</div>
   </div></div>`;
 
+  setTimeout(() => avisosPopup('familias', d.avisos), anim && !QUIETO ? 2600 : 300);
   const el = document.getElementById('contador');
   const ponSaldo = v => { el.innerHTML = v + '<small>LM</small>'; };
   const celebrar = () => {
@@ -1807,7 +2146,7 @@ async function entrar(pin) {
 function salir() { localStorage.removeItem('lluvi_pin'); S.pin = ''; FOTOS = {}; guardar('fotos', {}); LL.msgs = []; guardarLL(); cerrarLluvi(); sonar('cerrar'); transicion(() => vistaLogin()); }
 
 /* ============================ PANEL ============================ */
-function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); aplicarApp(e.app); setTimeout(sincronizarFotos, 0); } }
+function setEstado(e) { if (e) { S.estado = e; guardar('estado', e); aplicarApp(e.app); setTimeout(sincronizarFotos, 0); setTimeout(() => sincronizarImagenes(e.img), 0); } }
 function aplicar(r, mio) {
   if (mio !== undefined && mio !== seq) return; // llegó una respuesta más nueva
   if (r.estado) setEstado(r.estado);
@@ -2025,6 +2364,7 @@ function tabNinos() {
   const clases = {}; E.ninos.forEach(n => { clases[n.id] = cambio(n); SALDOS_PREV[n.id] = n.saldo; });
   const total = E.ninos.reduce((a, n) => a + n.saldo, 0), cobrados = E.ninos.filter(n => pagadoSem(n)).length;
   return `<div class="saludo-panel ${A(0)}"><span class="mano">👋</span> ${saludoHora()} <small>${new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</small></div>
+    ${bannerDia(A(0))}${avisosHTML('profes')}
     ${enVacaciones() ? `<button class="banner-horario ${A(0)}" onclick="cambiarTab('sueldo')">${horarioAct()[1]} <span><b>Horario de ${horarioAct()[2]}${horarioAct()[3] ? ' (' + horarioAct()[3] + ')' : ''}</b>Todos los niños cuentan como que vienen los 5 días</span><i>›</i></button>` : ''}
     ${FIESTA ? `<div class="${A(0)}">${escenaFiesta()}</div>` : ''}
     ${leer('vioAyuda') ? '' : `<button class="aviso-ayuda ${A(0)}" onclick="cambiarTab('ayuda')"><span>📖</span><div><b>¿Primera vez por aquí?</b>Mira la Ayuda: te explica cada botón</div><i>›</i></button>`}
@@ -2048,7 +2388,7 @@ function filtrarNinos(q, el) {
 // El sueldo: el máximo son 100 LM a la semana (60 si viene 3 días, 40 si viene 2…).
 // El monitor decide cuánto paga (de 5 en 5, nunca más del máximo) y si se lleva el plus por venir todos sus días.
 const pagadoSem = n => n.pagadoSemana || n.cobradoSemana > 0;
-const maxSueldo = n => Math.min(5, n.dias) * S.estado.sueldoDiario;
+const maxSueldo = n => Math.round(Math.min(5, n.dias) * S.estado.sueldoDiario * diaHoy().sueldo);
 const plusAsis = () => S.estado.plusAsistencia ?? 10;
 const pctIcl = () => S.estado.icl ?? 0; // si la hoja aún no tiene el ICL, no se enseña
 // ICL (Impuesto Colaborativo Lluvia): el 5 % del sueldo va al Bote Común. 100 → 5, 80 → 4, 60 → 3…
@@ -2240,8 +2580,10 @@ async function pagarSueldo(btn) {
 /* precios de la tienda según los días que viene: el de 3 días paga el 60 %, el de 2 días el 40 %… */
 function precioNino(c, n) {
   if (!n || (c.tipo !== 'tienda' && c.tipo !== 'salida') || c.importe >= 0) return c.importe;
-  const d = Math.min(5, n.dias ?? 5); if (d >= 5 || d <= 0) return c.importe;
-  return -Math.max(1, Math.round(-c.importe * d / 5));
+  const d = Math.min(5, n.dias ?? 5);
+  let p = d >= 5 || d <= 0 ? -c.importe : Math.max(1, Math.round(-c.importe * d / 5));
+  const desc = diaHoy().tienda; if (desc) p = Math.max(1, Math.round(p * (100 - desc) / 100));
+  return -p;
 }
 
 function tabResumen() {
@@ -2385,6 +2727,10 @@ const AYUDA = [
     { ic: '🛍️', t: 'Tienda', d: '<b>💧 Gota</b> cuestan 15 LM, <b>⛈️ Tormenta</b> 30 LM y <b>🌈 Arcoíris</b> son las salidas. Si al niño no le llega, el botón sale apagado y no deja comprarlo.', demo: 'tienda' },
     { ic: '🚌', t: 'Salidas', d: 'En la Tienda, <b>Añadir una salida</b>: escribe la salida y su precio. Queda en Arcoíris para todos los niños hasta que la quites con la ✕.' },
     { ic: '🎁', t: 'Premio especial', d: 'En la Tienda: un premio puntual con el precio que decidáis en el momento. Escribe el premio, la cantidad y pulsa <b>Cobrar</b>.' },
+    { ic: '🎯', t: 'Retos de la semana', d: 'Si el administrador ha creado retos, salen arriba en <b>⭐ Pluses</b>. Cuando el niño lo consigue, pulsa el reto y se le da su premio. Cada reto vale <b>una vez por semana</b>: después sale <b>✅ Hecho</b>.' },
+    { ic: '🏅', t: 'Insignias', d: 'Se ganan <b>solas</b> cuando el niño llega a una meta (por ejemplo, ahorrar 100). Salen en su ficha y en lo que ven las familias. No hay que hacer nada.' },
+    { ic: '🎉', t: 'Días especiales', d: 'Cuando hay un día especial sale un cartel arriba. Ese día los pluses de la lista pueden valer el doble, el sueldo puede multiplicarse o la tienda tener descuento: la app ya lo cuenta sola.' },
+    { ic: '🚦', t: 'Si la app no te deja apuntar', d: 'Puede que el niño haya llegado a un límite (por ejemplo, el máximo de multas del día) o que la app esté cerrada un rato. El aviso te dice el motivo.' },
     { ic: '✏️', t: 'Más', d: '<b>Meter en el Bote Común</b>: el niño pasa monedas de su cuenta al bote del grupo. <b>Movimiento libre</b>: para lo que no está en la lista (número positivo suma, negativo resta).', demo: 'bote' },
     { ic: '↩️', t: 'Deshacer el último', d: '¿Te has equivocado? Abajo, en los movimientos del niño, pulsa <b>Deshacer el último</b> y se borra lo último que le apuntaste.', demo: 'deshacer' },
     { ic: '🧹', t: 'Empezar de cero',
@@ -2609,7 +2955,7 @@ function pintarNino(anim = false, soloCuerpo = false) {
       <div class="row"><input id="${id}Importe" type="number" min="1" inputmode="numeric" placeholder="Cantidad (LM)"><button class="btn ${cls}" onclick="${fn}">${btn}</button></div></div>`;
   let cuerpo = '';
   if (S.seg === 'plus') {
-    cuerpo = grupo('⭐ Pluses', cat.filter(c => c.tipo === 'plus'))
+    cuerpo = notaDiaFicha('plus') + retosFicha(n) + grupo('⭐ Pluses', cat.filter(c => c.tipo === 'plus'))
       + formLibre('r', '✨ Recompensa extra', 'Para premiar algo especial que no está en la lista. Tú decides cuánto.', '¿Por qué? (ej. Ayudó a recoger el patio)', 'Dar', 'g', 'personalizado(event,\'plus\')');
   } else if (S.seg === 'multa') {
     const multas = cat.filter(c => c.tipo === 'multa');
@@ -2621,7 +2967,7 @@ function pintarNino(anim = false, soloCuerpo = false) {
   } else if (S.seg === 'tienda') {
     const t = cat.filter(c => c.tipo === 'tienda');
     const dn = Math.min(5, n.dias ?? 5);
-    cuerpo = (dn > 0 && dn < 5 ? `<div class="nota-precio">🏷️ ${esc(n.nombre)} viene <b>${dn} ${dn === 1 ? 'día' : 'días'}</b>: paga el <b>${dn * 20}%</b> de cada premio, así le cuesta lo mismo ahorrar que a los que vienen 5 días.</div>` : '')
+    cuerpo = notaDiaFicha('tienda') + (dn > 0 && dn < 5 ? `<div class="nota-precio">🏷️ ${esc(n.nombre)} viene <b>${dn} ${dn === 1 ? 'día' : 'días'}</b>: paga el <b>${dn * 20}%</b> de cada premio, así le cuesta lo mismo ahorrar que a los que vienen 5 días.</div>` : '')
       + grupo('💧 Premios Gota', t.filter(c => c.importe >= -15))
       + grupo('⛈️ Premios Tormenta', t.filter(c => c.importe < -15 && c.importe >= -30))
       + grupo('🌈 Premios Arcoíris · salidas', t.filter(c => c.importe < -30).concat(cat.filter(c => c.tipo === 'salida')))
@@ -2667,7 +3013,7 @@ function pintarNino(anim = false, soloCuerpo = false) {
       <div class="seg">${[['plus','⭐ Pluses'],['multa','⚠️ Multas'],['tienda','🛍️ Tienda'],['mas','✏️ Más']].map(([k,l]) =>
         `<button data-k="${k}" class="${S.seg===k?'on':''}" onclick="sonar('clic');S.seg='${k}';pintarNino(true,true)">${l}</button>`).join('')}</div>
       <div class="ficha-grid"><div class="ficha-izq">${cuerpo}</div>
-      <div class="ficha-der"><div class="card"><h2>🧾 Últimos movimientos</h2>${listaMovs(movsAbierto.slice(0, 15), true, AN, 250)}
+      <div class="ficha-der">${insigniasFicha(n)}<div class="card"><h2>🧾 Últimos movimientos</h2>${listaMovs(movsAbierto.slice(0, 15), true, AN, 250)}
         ${movsAbierto.length ? '<button class="btn l undo" onclick="deshacer()">↩️ Deshacer el último</button>' : ''}</div></div></div>
     </div>`;
   if (cambioSaldo) { const el = document.getElementById('saldoNino'); animarNumero(el, saldoAntes, n.saldo, v => { el.textContent = v; }); }
@@ -2707,10 +3053,16 @@ async function enviar(datos, okMsg, tipoToast) {
 }
 const esIncidencia = c => /^incidencia/i.test(String(c || ''));
 let MULTAS_RETIRABLES = [];
-function apuntar(ev, idx) { const c = S.estado.catalogo[idx], n = S.estado.ninos.find(x => x.id === S.abierto); accion(ev, { ...c, importe: precioNino(c, n) }); }
+function apuntar(ev, idx) {
+  const c = S.estado.catalogo[idx], n = S.estado.ninos.find(x => x.id === S.abierto), k = diaHoy().pluses;
+  if (c.tipo === 'plus' && c.importe > 0 && k > 1) return accion(ev, { ...c, concepto: `${c.concepto} (×${k})`, importe: c.importe * k });
+  accion(ev, { ...c, importe: precioNino(c, n) });
+}
 function accion(ev, c) {
   const n = S.estado.ninos.find(x => x.id === S.abierto); if (!n) return;
   const tipo = c.tipo === 'salida' ? 'tienda' : c.tipo;
+  const limite = fueraDeLimite(n, tipo, c);
+  if (limite) { sonar('error'); return toast('🚦 ' + limite, 'r'); }
   if (tipo === 'tienda' && n.saldo < -c.importe) { sonar('error'); return toast(`${n.nombre} solo tiene ${n.saldo} LM`, 'r'); }
   const sd = document.getElementById('saldoNino');
   const [sx, sy] = sd ? centro(sd) : [innerWidth - 40, 40];
@@ -2990,7 +3342,7 @@ function demoApi(action, d) {
       if (d.tipo === 'multa' && /^incidencia/i.test(d.concepto)) { imp = -DB.movs.filter(m => m.id === d.id && m.tipo === 'sueldo' && new Date(m.fecha) >= lunes).reduce((x, m) => x + m.importe, 0); aviso = 'Sin sueldo toda la semana'; }
       if (imp < 0 && a + imp < 0) { if (d.tipo === 'tienda') throw new Error('No tiene suficientes LM'); imp = -a; aviso = a === 0 ? 'Está a 0 LM: toca una tarea de ayuda en lugar de la multa' : 'Solo se han podido quitar ' + a + ' LM'; }
       add(d.id, d.tipo, d.concepto, d.emoji, imp); return { saldo: a + imp, aviso }; }
-    case 'sueldo': { const pagados = [], sin = [], ya = []; let totIcl = 0; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); p.dias = (DB.horario || 'curso') !== 'curso' ? 5 : (n.dias ?? 5); if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.min(5, p.dias) * 20, imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); const icl = Math.round(imp * 5 / 100); if (icl > 0) { add(p.id, 'sueldo', 'ICL · Impuesto Colaborativo Lluvia (5%)', '🏛️', -icl); totIcl += icl; } if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); if (totIcl) { DB.bote.push(totIcl); DB.iclSem = (DB.iclSem || 0) + totIcl; } return { pagados, yaPagados: ya, sinSueldo: sin, icl: totIcl }; }
+    case 'sueldo': { const pagados = [], sin = [], ya = []; let totIcl = 0; (d.pagos || []).forEach(p => { const n = DB.ninos.find(x => x.id === p.id); p.dias = (DB.horario || 'curso') !== 'curso' ? 5 : (n.dias ?? 5); if (DB.movs.some(m => m.id === p.id && m.tipo === 'multa' && /^incidencia/i.test(m.concepto) && new Date(m.fecha) >= lunes)) { sin.push(n.nombre); return; } if (DB.movs.some(m => m.id === p.id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && new Date(m.fecha) >= lunes)) { ya.push(n.nombre); return; } if (!p.dias) return; const max = Math.round(Math.min(5, p.dias) * 20 * diaDe((DB.extra || {}).dias).sueldo), imp = Math.max(0, Math.min(max, Math.round(p.importe ?? max))); add(p.id, 'sueldo', `Sueldo de la semana (${p.dias} ${p.dias === 1 ? 'día' : 'días'})${imp < max ? ' · de ' + max : ''}`, '💧', imp); const icl = Math.round(imp * 5 / 100); if (icl > 0) { add(p.id, 'sueldo', 'ICL · Impuesto Colaborativo Lluvia (5%)', '🏛️', -icl); totIcl += icl; } if (p.asistencia) add(p.id, 'sueldo', 'Asistencia completa: vino todos sus días', '🌟', 10); pagados.push(n.nombre); }); if (totIcl) { DB.bote.push(totIcl); DB.iclSem = (DB.iclSem || 0) + totIcl; } return { pagados, yaPagados: ya, sinSueldo: sin, icl: totIcl }; }
     case 'deshacer': { const p = propios(d.id)[0]; if (!p) throw new Error('No hay nada que deshacer'); DB.movs.splice(DB.movs.indexOf(p), 1); return { deshecho: p.concepto }; }
     case 'bote': { if (d.id) { if (saldo(d.id) < d.cantidad) throw new Error('No tiene suficientes LM'); add(d.id, 'bote', 'Al Bote Común', '🏆', -d.cantidad); } else if (d.cantidad < 0 && bote() + d.cantidad < 0) throw new Error(bote() > 0 ? `En el Bote solo hay ${bote()} LM` : 'El Bote está vacío'); DB.bote.push(d.cantidad); return { bote: bote() }; }
     case 'deshacerSueldo': { if (!d.id && DB.iclSem) { DB.bote.push(-DB.iclSem); DB.iclSem = 0; } const quitar = DB.movs.filter(m => m.tipo === 'sueldo' && /^(Sueldo de la semana|Asistencia completa|ICL)/.test(m.concepto) && new Date(m.fecha) >= lunes && (!d.id || m.id === d.id)); const nombres = [...new Set(quitar.map(m => (DB.ninos.find(n => n.id === m.id) || {}).nombre))]; DB.movs = DB.movs.filter(m => !quitar.includes(m)); return { borrados: quitar.length, ninos: nombres, estado: demoApi('estado', {}) }; }
@@ -3006,6 +3358,101 @@ function demoApi(action, d) {
   }
   }
 }
+
+// ---------- la demo también tiene avisos, días especiales, retos, insignias, límites, copias… ----------
+const ESCRIBEN_DEMO = ['foto', 'movimiento', 'sueldo', 'deshacerSueldo', 'deshacer', 'bote', 'nino', 'catalogo', 'horario', 'limpiar', 'recuperar', 'vaciar', 'cambio'];
+function demoValorIns(x, mm) {
+  const lun = lunesLocal(), pl = mm.filter(m => m.tipo === 'plus' && m.importe > 0 && !/^Insignia: /.test(m.concepto));
+  switch (x.tipo) {
+    case 'saldo': return mm.reduce((s, m) => s + m.importe, 0);
+    case 'pluses_semana': return pl.filter(m => new Date(m.fecha) >= lun).length;
+    case 'pluses_total': return pl.length;
+    case 'ganado_total': return mm.filter(m => (m.tipo === 'sueldo' || m.tipo === 'plus') && m.importe > 0 && !/^Insignia: /.test(m.concepto)).reduce((s, m) => s + m.importe, 0);
+    case 'bote_total': return -mm.filter(m => m.tipo === 'bote' && m.importe < 0).reduce((s, m) => s + m.importe, 0);
+    case 'compras_total': return mm.filter(m => m.tipo === 'tienda' && m.importe < 0).length;
+    case 'retos_total': return mm.filter(m => /^Reto: /.test(m.concepto)).length;
+    case 'semanas_sin_multa': { let k = 0; for (let w = 1; w <= 60; w++) { const ini = masDias(lun, -7 * w), fin = masDias(lun, -7 * (w - 1)); const s = mm.filter(m => new Date(m.fecha) >= ini && new Date(m.fecha) < fin); if (!s.some(m => m.tipo === 'sueldo') || s.some(m => m.tipo === 'multa' && m.importe < 0)) break; k++; } return k; }
+  }
+  return 0;
+}
+const demoTiene = (mm, x) => mm.some(m => String(m.mid || '').startsWith('I' + x.id + '-'));
+function demoInsignias() {
+  let dadas = 0;
+  (DB.extra.insignias || []).filter(x => x.activa !== false).forEach(x => DB.ninos.forEach(n => {
+    const mm = DB.movs.filter(m => m.id === n.id);
+    if (demoTiene(mm, x) || demoValorIns(x, mm) < x.n) return;
+    DB.movs.push({ fecha: new Date().toISOString(), id: n.id, tipo: 'plus', concepto: 'Insignia: ' + x.nombre, emoji: x.emoji || '🏅', importe: x.premio || 0, mid: 'I' + x.id + '-' + Math.random().toString(36).slice(2, 6) });
+    dadas++;
+  }));
+  return dadas;
+}
+const demoImgH = () => { const h = {}; Object.keys(DB.img || {}).forEach(k => { if (DB.img[k]) h[k] = 'h' + DB.img[k].length; }); return h; };
+const demoLog = (q, d) => { (Array.isArray(d) ? d : [d]).forEach(x => DB.hist.unshift({ f: new Date().toISOString(), q, d: String(x) })); };
+const demoFoto = () => JSON.parse(JSON.stringify({ ninos: DB.ninos, movs: DB.movs, cat: DB.cat, conf: DB.conf, app: DB.app, extra: DB.extra, bote: DB.bote, horario: DB.horario }));
+const demoApiBase = demoApi;
+demoApi = function (action, d) {
+  if (!DB) demoInit();
+  DB.extra = DB.extra || { avisos: [], dias: [], retos: [], insignias: [] }; DB.img = DB.img || {}; DB.hist = DB.hist || []; DB.copias = DB.copias || [];
+  const app = DB.app || {};
+  const cerr = c => app['mant_' + c] === true && !(app.mant_hasta && new Date(app.mant_hasta) < new Date()) ? (app.mant_texto || 'La app está cerrada un rato por mantenimiento. ¡Vuelve en un ratito! 💧') : '';
+  if (action === 'imagen') return { k: d.k, data: DB.img[d.k] || '', h: demoImgH()[d.k] || '' };
+  if (action === 'familia' && cerr('familias')) return { mant: cerr('familias'), centro: 'Centro Lluvia', app: { ...app }, img: demoImgH() };
+  if (ESCRIBEN_DEMO.includes(action) && S.pin === '1234' && cerr('panel') && !(d.adm && d.adm === DB.admTok)) throw new Error('🚧 ' + cerr('panel'));
+  if (/^admin(Imagen|Copia|Volver|BorrarCopia)$/.test(action)) {
+    if (!DB.admTok || d.adm !== DB.admTok) throw new Error('ADMIN_CADUCADO');
+    if (action === 'adminImagen') { if (d.data) DB.img[d.k] = d.data; else delete DB.img[d.k]; demoLog(d.data ? '🖼️ Imagen' : '🖼️ Imagen quitada', d.k); return { img: demoImgH(), estado: demoApi('estado', {}) }; }
+    const lista = () => DB.copias.map(c => ({ id: c.id, motivo: c.motivo, movs: c.foto.movs.length, ninos: c.foto.ninos.length, completa: true })).reverse();
+    const nueva = motivo => { const p = x => String(x).padStart(2, '0'), t = new Date(); const id = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}.${p(t.getMinutes())}.${p(t.getSeconds())}`; DB.copias.push({ id, motivo, foto: demoFoto() }); DB.ultimaCopia = Date.now(); return id; };
+    if (action === 'adminCopia') { const id = nueva(d.motivo || 'Manual'); demoLog('💾 Copia', 'Copia hecha a mano: ' + id); return { id, copias: lista() }; }
+    if (action === 'adminBorrarCopia') { DB.copias = DB.copias.filter(c => c.id !== d.id); demoLog('🗑️ Copia borrada', d.id); return { copias: lista() }; }
+    if (action === 'adminVolver') { const c = DB.copias.find(x => x.id === d.id); if (!c) throw new Error('Esa copia no existe'); const antes = nueva('Antes de volver a la del ' + d.id); Object.assign(DB, JSON.parse(JSON.stringify(c.foto))); demoLog('♻️ Vuelta a una copia', d.id); return { antes, estado: demoApi('estado', {}), datos: demoApi('adminDatos', { adm: d.adm }) }; }
+  }
+  if (action === 'movimiento') {
+    const n = DB.ninos.find(x => x.id === d.id), mm = DB.movs.filter(m => m.id === d.id), lim = k => Math.max(0, Math.round(Number(app[k]) || 0));
+    const hoy = new Date().toDateString(), lun = lunesLocal();
+    if (d.tipo === 'multa' && d.importe < 0 && lim('lim_multas_dia') && mm.filter(m => m.tipo === 'multa' && m.importe < 0 && new Date(m.fecha).toDateString() === hoy).length >= lim('lim_multas_dia')) throw new Error(n.nombre + ' ya tiene ' + lim('lim_multas_dia') + ' multas hoy (es el máximo)');
+    if (d.tipo === 'tienda' && lim('lim_compras_dia') && mm.filter(m => m.tipo === 'tienda' && new Date(m.fecha).toDateString() === hoy).length >= lim('lim_compras_dia')) throw new Error(n.nombre + ' ya ha comprado hoy (es el máximo)');
+    if (/^Reto: /.test(d.concepto || '') && mm.some(m => m.concepto === d.concepto && new Date(m.fecha) >= lun)) throw new Error(n.nombre + ' ya ha conseguido este reto esta semana');
+    if (d.tipo === 'multa' && lim('lim_multa_max') && d.importe < -lim('lim_multa_max')) d = { ...d, importe: -lim('lim_multa_max') };
+    if (d.tipo === 'plus' && lim('lim_plus_max') && d.importe > lim('lim_plus_max')) d = { ...d, importe: lim('lim_plus_max') };
+    if (d.tipo === 'plus' && d.importe > 0 && lim('lim_saldo_max')) { const s = mm.reduce((a, m) => a + m.importe, 0); if (s >= lim('lim_saldo_max')) throw new Error(n.nombre + ' ya tiene el máximo'); d = { ...d, importe: Math.min(d.importe, lim('lim_saldo_max') - s) }; }
+  }
+  if (action === 'deshacer') {
+    const p = DB.movs.filter(m => m.id === d.id && !String(m.mid || '').startsWith('I')).sort((a, b) => new Date(b.fecha) - new Date(a.fecha))[0];
+    if (!p) throw new Error('No hay nada que deshacer');
+    DB.movs.splice(DB.movs.indexOf(p), 1);
+    return { deshecho: p.concepto, estado: demoApi('estado', {}), movimientos: DB.movs.filter(m => m.id === d.id).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 60) };
+  }
+  if (action === 'adminGuardar' && d.cambios) {
+    const c = d.cambios;
+    if (c.extra) { (c.extra.dias || []).forEach(x => { if (!x.nombre || !String(x.nombre).trim()) throw new Error('Falta el nombre de un día especial'); if (x.hasta < x.desde) throw new Error('«' + x.nombre + '» termina antes de empezar'); });
+      ['avisos', 'retos', 'insignias'].forEach(k => (c.extra[k] || []).forEach(x => { if (!String(x.titulo || x.nombre || '').trim()) throw new Error('Falta el nombre de algún ' + k.slice(0, -1)); }));
+      DB.extra = JSON.parse(JSON.stringify(c.extra)); }
+  }
+  let r = demoApiBase(action, d);
+  if (action === 'adminGuardar' && d.cambios) {
+    demoLog('💾 Guardado', d.cambios.resumen && d.cambios.resumen.length ? d.cambios.resumen : r.hechos);
+    if (d.cambios.extra) r.hechos.push('avisos, días, retos e insignias');
+    const dadas = demoInsignias(); if (dadas) r.aviso = '🏅 ' + dadas + ' insignias repartidas';
+    r.estado = demoApi('estado', {}); r.datos = demoApi('adminDatos', { adm: d.adm });
+  }
+  if (['movimiento', 'sueldo', 'bote'].includes(action)) { const dadas = demoInsignias(); if (dadas) { r.estado = demoApi('estado', {}); if (!r.aviso) r.aviso = '🏅 ¡Insignia nueva conseguida!'; if (d.id) r.movimientos = DB.movs.filter(m => m.id === d.id).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 60); } }
+  if (action === 'estado') {
+    const hoy = ymd();
+    r.extra = { avisos: DB.extra.avisos.filter(a => a.para !== 'familias' && (!a.hasta || a.hasta >= hoy)), dias: DB.extra.dias.filter(x => x.hasta >= hoy), retos: DB.extra.retos.filter(x => x.activo !== false), insignias: DB.extra.insignias };
+    r.img = demoImgH(); r.dia = diaDe(DB.extra.dias);
+    r.ninos.forEach(n => { const mm = DB.movs.filter(m => m.id === n.id); n.ins = DB.extra.insignias.filter(x => demoTiene(mm, x)).map(x => x.id); });
+  }
+  if (action === 'familia') {
+    const n = DB.ninos.find(x => x.token === d.t), mm = DB.movs.filter(m => m.id === n.id), hoy = ymd(), hechos = retosHechosDe(mm);
+    Object.assign(r, { img: demoImgH(), dia: diaDe(DB.extra.dias), avisos: DB.extra.avisos.filter(a => a.para !== 'profes' && (!a.hasta || a.hasta >= hoy)),
+      retos: DB.extra.retos.filter(x => x.activo !== false).map(x => ({ nombre: x.nombre, emoji: x.emoji, texto: x.texto, premio: x.premio, hecho: !!hechos[x.nombre] })),
+      insignias: DB.extra.insignias.filter(x => x.activa !== false || demoTiene(mm, x)).map(x => ({ ...x, ok: demoTiene(mm, x), valor: Math.max(0, Math.min(x.n, demoValorIns(x, mm))) })) });
+  }
+  if (action === 'adminDatos') Object.assign(r, { extra: JSON.parse(JSON.stringify(DB.extra)), historial: DB.hist.slice(0, 400), img: demoImgH(), ultimaCopia: DB.ultimaCopia || 0,
+    copias: DB.copias.map(c => ({ id: c.id, motivo: c.motivo, movs: c.foto.movs.length, ninos: c.foto.ninos.length, completa: true })).reverse() });
+  return r;
+};
 
 /* ============================ TECLADO (ordenador) ============================ */
 document.addEventListener('keydown', e => {
@@ -3858,8 +4305,8 @@ let FIESTA = '';
 function calcFiesta() {
   const f = opc('fiestas');
   if (f === 'no') return '';
-  if (f === 'navidad' || f === 'reyes') return f;
-  return appVal('fiestas') === false ? '' : fiestaPorFecha();
+  if (f === 'navidad' || f === 'reyes' || (TEMAS[f] && PRUEBA_TEMA)) return f;
+  return (appVal('fiestas') === false ? '' : fiestaPorFecha()) || temaPorFecha();
 }
 function diasParaReyes(d = new Date()) {
   const hoy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -3882,8 +4329,7 @@ function frasesFiesta(d = new Date()) {
 // ---------- dibujos (hechos a mano en SVG) ----------
 const GORRO_SVG = `<svg class="gorro" viewBox="0 0 64 56" aria-hidden="true"><path d="M8 40 C12 22 26 8 44 10 C54 11 60 18 58 26 C56 20 50 18 46 22 C42 28 44 36 44 40 Z" fill="#FF3B47" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 38 C18 26 28 16 40 14" stroke="#FF6670" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/><rect x="4" y="36" width="44" height="12" rx="6" fill="#fff"/><circle cx="57" cy="30" r="6.5" fill="#fff"/></svg>`;
 
-function lucesHTML(n = 18) {
-  const c = ['#FF4D5E', '#FFD34D', '#3DDC84', '#4DB8FF', '#FF8AD8'];
+function lucesHTML(n = 18, c = ['#FF4D5E', '#FFD34D', '#3DDC84', '#4DB8FF', '#FF8AD8']) {
   let h = '<div class="luces" aria-hidden="true">';
   for (let i = 0; i < n; i++) h += `<i style="--c:${c[i % c.length]};--d:${(i % 3) * .5 + (i % 2) * .25}s"></i>`;
   return h + '</div>';
@@ -3978,18 +4424,285 @@ function escenaNavidad() {
     <div class="escena-txt"><b>🎄 ${esc(f.tit)}</b><small>${esc(f.cuenta)}</small></div>
   </div>`;
 }
-const escenaFiesta = () => FIESTA === 'reyes' ? escenaReyes() : FIESTA === 'navidad' ? escenaNavidad() : '';
-const lucesFiesta = () => FIESTA ? lucesHTML(innerWidth > 900 ? 34 : 18) : '';
-const gorroFiesta = () => FIESTA === 'navidad' ? GORRO_SVG : FIESTA === 'reyes' ? '<span class="corona-logo" aria-hidden="true">👑</span>' : '';
+const escenaFiesta = () => FIESTA === 'reyes' ? escenaReyes() : FIESTA === 'navidad' ? escenaNavidad() : TEMAS[FIESTA] ? escenaTema(FIESTA) : '';
+const lucesFiesta = () => FIESTA ? lucesHTML(innerWidth > 900 ? 34 : 18, TEMAS[FIESTA] ? TEMAS[FIESTA].c : undefined) : '';
+const gorroFiesta = () => FIESTA === 'navidad' ? GORRO_SVG : FIESTA === 'reyes' ? '<span class="corona-logo" aria-hidden="true">👑</span>' : TEMAS[FIESTA] ? `<span class="corona-logo" aria-hidden="true">${TEMAS[FIESTA].e}</span>` : '';
 function capaNieve() {
   let c = document.querySelector('.nieve-capa');
   const quiero = FIESTA && opc('nieve') !== false && !QUIETO;
   if (!quiero) { if (c) c.remove(); return; }
-  if (!c) { c = document.createElement('div'); c.className = 'nieve-capa'; c.innerHTML = copos(innerWidth > 900 ? 40 : 24); document.body.appendChild(c); }
+  if (c && c.dataset.k !== FIESTA) { c.remove(); c = null; }
+  if (!c) { c = document.createElement('div'); c.className = 'nieve-capa'; c.dataset.k = FIESTA; c.innerHTML = TEMAS[FIESTA] ? particulas(TEMAS[FIESTA].p, innerWidth > 900 ? 26 : 16) : copos(innerWidth > 900 ? 40 : 24); document.body.appendChild(c); }
+}
+
+/* ============================ MÁS COSAS (avisos, días especiales, retos, insignias, aspecto) ============================ */
+// ---------- días especiales (sueldo ×2, pluses ×2, rebajas en la tienda…) ----------
+const DIA_NADA = { sueldo: 1, pluses: 1, tienda: 0, nombres: [] };
+const ymd = (d = new Date()) => { const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+const EXTRA = () => (S.estado && S.estado.extra) || { avisos: [], dias: [], retos: [], insignias: [] };
+function diaDe(dias, fecha = new Date()) {
+  const hoy = ymd(fecha), r = { sueldo: 1, pluses: 1, tienda: 0, nombres: [] };
+  (dias || []).forEach(x => {
+    if (hoy < x.desde || hoy > x.hasta) return;
+    r.sueldo = Math.max(r.sueldo, Number(x.sueldo) || 1); r.pluses = Math.max(r.pluses, Number(x.pluses) || 1); r.tienda = Math.max(r.tienda, Number(x.tienda) || 0);
+    r.nombres.push((x.emoji ? x.emoji + ' ' : '') + x.nombre);
+  });
+  return r;
+}
+function diaHoy() { return S.estado && S.estado.extra ? diaDe(S.estado.extra.dias) : DIA_NADA; }
+function efectosDia(d) {
+  const L = [];
+  if (d.pluses > 1) L.push(`⭐ pluses ×${d.pluses}`);
+  if (d.sueldo > 1) L.push(`💧 sueldo ×${String(d.sueldo).replace('.', ',')}`);
+  if (d.tienda) L.push(`🛍️ tienda −${d.tienda} %`);
+  return L;
+}
+function bannerDia(cls = '', dia) {
+  const d = dia || diaHoy();
+  if (!d || !d.nombres || !d.nombres.length) return '';
+  const ef = efectosDia(d);
+  return `<div class="dia-banner ${cls}"><span class="dia-e">🎉</span><div><b>Hoy: ${esc(d.nombres.join(' · '))}</b>${ef.length ? `<small>${ef.join(' · ')}</small>` : ''}</div></div>`;
+}
+function notaDiaFicha(seg) {
+  const d = diaHoy();
+  if (seg === 'plus' && d.pluses > 1) return `<div class="nota-precio dia">🎉 <b>${esc(d.nombres.join(' · '))}</b>: hoy los pluses de la lista valen <b>×${d.pluses}</b>.</div>`;
+  if (seg === 'tienda' && d.tienda) return `<div class="nota-precio dia">🎉 <b>${esc(d.nombres.join(' · '))}</b>: hoy la tienda tiene un <b>${d.tienda} % de descuento</b> (ya está puesto en los precios).</div>`;
+  return '';
+}
+
+// ---------- límites ----------
+function lunesLocal() { const x = new Date(); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+function fueraDeLimite(n, tipo, c) {
+  const lim = k => Math.max(0, Math.round(Number(appVal(k)) || 0));
+  const hoy = new Date().toDateString(), lun = lunesLocal(), mm = movsAbierto || [];
+  const deHoy = f => mm.filter(m => f(m) && new Date(m.fecha).toDateString() === hoy).length;
+  if (tipo === 'multa' && c.importe < 0 && lim('lim_multas_dia') && deHoy(m => m.tipo === 'multa' && m.importe < 0) >= lim('lim_multas_dia'))
+    return `${n.nombre} ya tiene ${lim('lim_multas_dia')} ${lim('lim_multas_dia') === 1 ? 'multa' : 'multas'} hoy (es el máximo)`;
+  if (tipo === 'tienda' && lim('lim_compras_dia') && deHoy(m => m.tipo === 'tienda' && m.importe < 0) >= lim('lim_compras_dia'))
+    return `${n.nombre} ya ha comprado ${lim('lim_compras_dia')} ${lim('lim_compras_dia') === 1 ? 'vez' : 'veces'} hoy (es el máximo)`;
+  if (tipo === 'tienda' && lim('lim_compras_semana') && mm.filter(m => m.tipo === 'tienda' && m.importe < 0 && new Date(m.fecha) >= lun).length >= lim('lim_compras_semana'))
+    return `${n.nombre} ya ha comprado ${lim('lim_compras_semana')} ${lim('lim_compras_semana') === 1 ? 'vez' : 'veces'} esta semana (es el máximo)`;
+  if (tipo === 'plus' && /^Reto: /.test(c.concepto || '') && mm.some(m => m.concepto === c.concepto && new Date(m.fecha) >= lun))
+    return `${n.nombre} ya ha conseguido este reto esta semana`;
+  if (tipo === 'plus' && c.importe > 0 && lim('lim_saldo_max') && n.saldo >= lim('lim_saldo_max'))
+    return `${n.nombre} ya tiene el máximo: ${lim('lim_saldo_max')} LM`;
+  return '';
+}
+
+// ---------- avisos (para profes, familias o todos) ----------
+const avisosOcultos = () => leer('avisos_ocultos') || [];
+function avisosActivos(lista) { const hoy = ymd(); return (lista || []).filter(a => !a.hasta || a.hasta >= hoy); }
+function textoAviso(t) { return esc(t || '').replace(/\n/g, '<br>'); }
+function avisosHTML(quien, lista) {
+  const L = avisosActivos(lista || EXTRA().avisos).filter(a => !avisosOcultos().includes(a.id));
+  if (!L.length) return '';
+  return `<div class="avisos ${quien}">${L.map(a => `<div class="aviso-card ${a.importante ? 'imp' : ''}" data-av="${esc(a.id)}"><span class="av-e">${esc(a.emoji || '📣')}</span>
+    <div class="av-t"><b>${esc(a.titulo)}</b>${a.texto ? `<p>${textoAviso(a.texto)}</p>` : ''}<small>${a.fecha ? new Date(a.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : ''}${a.hasta ? ' · hasta el ' + new Date(a.hasta + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }) : ''}</small></div>
+    <button class="av-x" onclick="ocultarAviso('${esc(a.id)}', this)" aria-label="Ocultar aviso">✕</button></div>`).join('')}</div>`;
+}
+function ocultarAviso(id, btn) {
+  guardar('avisos_ocultos', avisosOcultos().concat(id).slice(-80));
+  sonar('cerrar');
+  const c = btn && btn.closest('.aviso-card');
+  if (c) { c.classList.add('fuera'); setTimeout(() => { const p = c.parentNode; c.remove(); if (p && !p.children.length) p.remove(); }, QUIETO ? 0 : 260); }
+}
+function avisosPopup(quien, lista) {
+  const vistos = leer('avisos_vistos') || [];
+  const a = avisosActivos(lista || EXTRA().avisos).find(x => x.importante && !vistos.includes(x.id));
+  if (!a || document.querySelector('.overlay')) return;
+  guardar('avisos_vistos', vistos.concat(a.id).slice(-80));
+  sonar('abrir');
+  const o = overlay(`<div class="aviso-pop"><div class="av-pop-e">${esc(a.emoji || '📣')}</div><h3>${esc(a.titulo)}</h3>${a.texto ? `<p>${textoAviso(a.texto)}</p>` : ''}
+    <button class="btn" onclick="cerrarOverlay()">¡Entendido!</button></div>`);
+  o.querySelector('.box').classList.add('adm-box');
+  o.addEventListener('click', e => { if (e.target === o) cerrarOverlay(); });
+}
+
+// ---------- retos de la semana ----------
+function retosHechosDe(movs) { const lun = lunesLocal(), r = {}; (movs || []).forEach(m => { if (/^Reto: /.test(m.concepto) && new Date(m.fecha) >= lun) r[m.concepto.slice(6)] = true; }); return r; }
+function retosFicha(n) {
+  const R = (EXTRA().retos || []).filter(x => x.activo !== false);
+  if (!R.length) return '';
+  const hechos = retosHechosDe(movsAbierto);
+  return `<div class="grupo-tit">🎯 Retos de la semana</div><div class="botones">${R.map((x, i) => {
+    const h = hechos[x.nombre];
+    return `<button class="bt plus reto ${h ? 'hecho' : ''}" ${h ? 'disabled' : ''} onclick="hacerReto(event,${i})" title="${esc(x.texto || '')}"><span class="e">${esc(x.emoji || '🎯')}</span><span class="c">${esc(x.nombre)}</span><span class="i">${h ? '✅ Hecho' : x.premio ? '+' + x.premio : '🏅'}</span></button>`;
+  }).join('')}</div>`;
+}
+function hacerReto(ev, i) {
+  const x = (EXTRA().retos || []).filter(r => r.activo !== false)[i]; if (!x) return;
+  const n = S.estado.ninos.find(k => k.id === S.abierto); if (!n) return;
+  const c = { tipo: 'plus', concepto: 'Reto: ' + x.nombre, emoji: x.emoji || '🎯', importe: x.premio || 0 };
+  if (c.importe > 0) return accion(ev, c);
+  const lim = fueraDeLimite(n, 'plus', c); if (lim) { sonar('error'); return toast('🚦 ' + lim, 'r'); }
+  sonar('chispa'); if (ev && ev.clientX) chispas(ev.clientX, ev.clientY, 18);
+  optimista(n, 'plus', c.concepto, c.emoji, 0);
+  toast(`${c.emoji} ¡Reto conseguido! ${x.nombre}`, 'g');
+  enviar({ action: 'movimiento', id: n.id, ...c });
+}
+
+// ---------- insignias ----------
+const INS_TIPOS = { saldo: ['Tener ahorradas', 'LM'], pluses_semana: ['Pluses en una semana', 'pluses'], pluses_total: ['Pluses en total', 'pluses'], ganado_total: ['Ganar en total', 'LM'], bote_total: ['Meter en el Bote', 'LM'], compras_total: ['Compras en la tienda', 'compras'], retos_total: ['Retos conseguidos', 'retos'], semanas_sin_multa: ['Semanas seguidas sin multas', 'semanas'] };
+const metaIns = x => `${(INS_TIPOS[x.tipo] || ['?'])[0]}: ${x.n} ${(INS_TIPOS[x.tipo] || ['', ''])[1]}`;
+function insigniasFicha(n) {
+  const I = (EXTRA().insignias || []).filter(x => x.activa !== false || (n.ins || []).includes(x.id));
+  if (!I.length) return '';
+  const tiene = n.ins || [];
+  const ok = I.filter(x => tiene.includes(x.id)).length;
+  return `<div class="card ins-card"><h2>🏅 Insignias <small>${ok} de ${I.length}</small></h2><div class="ins-lista">${I.map(x => `<div class="ins ${tiene.includes(x.id) ? 'si' : ''}" title="${esc(metaIns(x))}"><span>${esc(x.emoji || '🏅')}</span><b>${esc(x.nombre)}</b><small>${tiene.includes(x.id) ? '¡Conseguida!' : esc(metaIns(x))}</small></div>`).join('')}</div></div>`;
+}
+function retosFamilia(d) {
+  if (!d.retos || !d.retos.length) return '';
+  return `<div class="card fam-retos"><h2>🎯 Retos de la semana</h2>${d.retos.map(x => `<div class="reto-fila ${x.hecho ? 'si' : ''}"><span class="e">${esc(x.emoji || '🎯')}</span><div><b>${esc(x.nombre)}</b>${x.texto ? `<small>${esc(x.texto)}</small>` : ''}</div><span class="r-est">${x.hecho ? '✅' : x.premio ? '+' + x.premio + ' LM' : '⬜'}</span></div>`).join('')}</div>`;
+}
+function insigniasFamilia(d) {
+  if (!d.insignias || !d.insignias.length) return '';
+  const ok = d.insignias.filter(x => x.ok).length;
+  return `<div class="card fam-ins"><h2>🏅 Insignias <small>${ok} de ${d.insignias.length}</small></h2><div class="ins-lista">${d.insignias.map(x => `<div class="ins ${x.ok ? 'si' : ''}"><span>${esc(x.emoji || '🏅')}</span><b>${esc(x.nombre)}</b>
+    ${x.ok ? '<small>¡Conseguida! 🎉</small>' : `<small>${esc(metaIns(x))}</small><div class="ins-barra"><i style="width:${Math.round(100 * Math.min(1, (x.valor || 0) / (x.n || 1)))}%"></i></div><em>${x.valor || 0} / ${x.n}</em>`}</div>`).join('')}</div></div>`;
+}
+
+// ---------- la app cerrada un rato (mantenimiento) ----------
+function cerradaPor(cual) {
+  if (appVal('mant_' + cual) !== true) return '';
+  const h = appVal('mant_hasta'); if (h && !isNaN(new Date(h)) && new Date(h) < new Date()) return '';
+  return appVal('mant_texto') || 'La app está cerrada un rato por mantenimiento. ¡Vuelve en un ratito! 💧';
+}
+function hastaTxt() { const h = appVal('mant_hasta'); if (!h || isNaN(new Date(h))) return ''; return 'Vuelve a abrir: ' + new Date(h).toLocaleString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); }
+function pintarCerradoFamilia(d) {
+  $app.innerHTML = `${bannerDemo()}<div class="login cerrada">${lluvia(16)}<img src="${LOGO}" alt=""><h1>🚧 Cerrado un ratito</h1><p>${esc(d.mant || '')}</p>${hastaTxt() ? `<p class="cer-hasta">${esc(hastaTxt())}</p>` : ''}<button class="btn" onclick="location.reload()">🔄 Volver a mirar</button></div>`;
+}
+function pintarCerradoPanel(texto) {
+  document.body.classList.remove('panel');
+  $app.innerHTML = `${bannerDemo()}<div class="login cerrada">${lluvia(16)}<img src="${LOGO}" alt="" onclick="toqueLogo()"><h1>🚧 App cerrada un rato</h1><p>${esc(texto)}</p>${hastaTxt() ? `<p class="cer-hasta">${esc(hastaTxt())}</p>` : ''}
+    <div class="cer-bts"><button class="btn" onclick="refrescarTodo().catch(()=>{})">🔄 Volver a mirar</button><button class="btn l" onclick="admPedirCodigo()">🔐 Soy el admin</button><button class="btn l" onclick="salir()">Salir</button></div></div>`;
+  admBarra && document.querySelector('.adm-barra')?.remove();
+}
+
+// ---------- temas por fechas (además de Navidad y Reyes) ----------
+function pascuaDe(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mes - 1, dia);
+}
+const masDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const TEMAS = {
+  carnaval: { n: 'Carnaval', e: '🎭', p: ['🎊', '🎉', '🎭', '✨', '🪅', '🎈'], c: ['#FF3EA5', '#FFD23F', '#3EC5FF', '#9B5CF6', '#22C55E'], cab: ['#FF4FB0', '#9B2FD6', '#3D0E7A'], fondo: '#F6DDF7',
+    rango: y => { const m = masDias(pascuaDe(y), -47); return [masDias(m, -11), masDias(m, 5)]; }, frase: '¡Feliz Carnaval!', sub: 'Disfraces, música y mucho color 🎶' },
+  pascua: { n: 'Semana Santa', e: '🐣', p: ['🥚', '🐣', '🌷', '🐰', '🌸'], c: ['#FFB3D9', '#FFE27A', '#9BE7B0', '#A8D8FF', '#D7B8FF'], cab: ['#7ED9A0', '#3FA6D9', '#5B6FD6'], fondo: '#E2F6EA',
+    rango: y => { const p = pascuaDe(y); return [masDias(p, -7), masDias(p, 1)]; }, frase: '¡Felices vacaciones de primavera!', sub: 'Toca buscar huevos de chocolate 🥚' },
+  canarias: { n: 'Día de Canarias', e: '🌴', p: ['🌴', '☀️', '🌋', '💛', '💙', '🐦'], c: ['#FFFFFF', '#1E63C9', '#FFD200', '#2BA3FF', '#FFD200'], cab: ['#2BA3FF', '#1E63C9', '#0E3C8C'], fondo: '#FFF6CC',
+    rango: y => [new Date(y, 4, 25), new Date(y, 4, 30)], frase: '¡Feliz Día de Canarias!', sub: 'El 30 de mayo celebramos nuestras islas 🌋' },
+  verano: { n: 'Verano', e: '☀️', p: ['☀️', '🏖️', '🍉', '🐚', '🌊', '🍦'], c: ['#FFB347', '#FF7A59', '#2AD6C9', '#FFE27A', '#5CC2FF'], cab: ['#FFB347', '#FF7A59', '#2A86DD'], fondo: '#FFEBD2',
+    rango: y => [new Date(y, 5, 21), new Date(y, 7, 31)], frase: '¡Llegó el verano!', sub: 'Agua, sol y mucha crema 🧴' },
+  halloween: { n: 'Halloween', e: '🎃', p: ['🎃', '🦇', '👻', '🍬', '🕸️'], c: ['#FF8A1F', '#9B5CF6', '#3DDC84', '#FFD23F', '#FF8A1F'], cab: ['#FF8A1F', '#6A2CA0', '#1C0F33'], fondo: '#F3E2FF',
+    rango: y => [new Date(y, 9, 25), new Date(y, 10, 1)], frase: '¡Feliz Halloween!', sub: '¿Truco o trato? 🍬' },
+};
+let PRUEBA_TEMA = false; // el admin puede ver cómo queda un tema antes de encenderlo
+function rangoTema(k, d = new Date()) { const [a, b] = TEMAS[k].rango(d.getFullYear()); a.setHours(0, 0, 0, 0); b.setHours(23, 59, 59, 999); return [a, b]; }
+function temaPorFecha(d = new Date()) {
+  for (const k of Object.keys(TEMAS)) {
+    if (appVal('tema_' + k) !== true) continue;
+    const [a, b] = rangoTema(k, d);
+    if (d >= a && d <= b) return k;
+  }
+  return '';
+}
+function particulas(lista, n) {
+  let h = '<div class="copos emojis" aria-hidden="true">';
+  for (let i = 0; i < n; i++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;font-size:${(14 + Math.random() * 14).toFixed(0)}px;animation-duration:${(7 + Math.random() * 8).toFixed(1)}s,${(2.5 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 12).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s">${lista[i % lista.length]}</i>`;
+  return h + '</div>';
+}
+function escenaTema(k) {
+  const T = TEMAS[k];
+  return `<div class="escena tema-escena tema-${k}" role="img" aria-label="${esc(T.n)}" style="--a:${T.cab[0]};--b:${T.cab[1]};--c:${T.cab[2]}">
+    ${particulas(T.p, 14).replace('copos emojis', 'copos emojis en-escena')}
+    <div class="tema-grandes" aria-hidden="true">${T.p.slice(0, 3).map((e, i) => `<span style="--i:${i}">${e}</span>`).join('')}</div>
+    <div class="escena-txt"><b>${T.e} ${esc(T.frase)}</b><small>${esc(T.sub)}</small></div></div>`;
+}
+
+// ---------- estilo de los sonidos ----------
+const SONIDOS_EST = [['clasico', '🎵 Clásico'], ['suave', '🌙 Suave'], ['retro', '👾 8 bits'], ['campanas', '🔔 Campanitas'], ['silencio', '🔇 Sin sonido']];
+let SONIDO_PRUEBA = '';
+function estiloSonido() {
+  if (SONIDO_PRUEBA) return SONIDO_PRUEBA;
+  try { return appVal('sonidos') || 'clasico'; } catch (e) { return 'clasico'; }
+}
+
+// ---------- modo oscuro ----------
+function modoOscuro() {
+  const a = appVal('oscuro');
+  return a === 'si' || (a === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { try { aplicarOpciones(); } catch (e) {} }); } catch (e) {}
+
+// ---------- imágenes del centro (foto de fondo y logo) ----------
+const IMG = (() => { const g = leer('img') || {}; return { fondo: g.fondo || '', logo: g.logo || '', h: g.h || {} }; })();
+if (IMG.logo) LOGO = IMG.logo;
+function ponerLogo(nuevo) {
+  const viejo = LOGO; LOGO = nuevo || LOGO_DEF;
+  if (viejo !== LOGO) document.querySelectorAll('img').forEach(i => { if (i.getAttribute('src') === viejo) i.setAttribute('src', LOGO); });
+}
+function guardarImg() { try { guardar('img', IMG); } catch (e) { toast('📱 La imagen no cabe en la memoria de este móvil', 'o'); } }
+let imgPidiendo = false;
+async function sincronizarImagenes(h) {
+  if (!h || imgPidiendo) return;
+  let cambio = false;
+  imgPidiendo = true;
+  try {
+    for (const k of ['fondo', 'logo']) {
+      if (!h[k]) { if (IMG[k]) { IMG[k] = ''; delete IMG.h[k]; cambio = true; } continue; }
+      if (IMG.h[k] === h[k] && IMG[k]) continue;
+      const r = await api('imagen', { k });
+      IMG[k] = r.data || ''; IMG.h[k] = r.h || h[k]; cambio = true;
+    }
+  } catch (e) {} finally { imgPidiendo = false; }
+  if (!cambio) return;
+  guardarImg();
+  ponerLogo(IMG.logo);
+  aplicarOpciones();
+  if (!document.querySelector('.overlay') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) repintarVista();
+}
+function ponerFondoFoto() {
+  let el = document.querySelector('.fondo-foto');
+  if (document.documentElement.dataset.fondo !== 'foto' || !IMG.fondo) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'fondo-foto'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+  if (el.dataset.h !== (IMG.h.fondo || 'x')) { document.documentElement.style.setProperty('--foto', `url("${IMG.fondo}")`); el.dataset.h = IMG.h.fondo || 'x'; }
+}
+function fondosLista() {
+  const L = FONDOS.slice();
+  if (IMG.fondo) { if (!document.documentElement.style.getPropertyValue('--foto')) document.documentElement.style.setProperty('--foto', `url("${IMG.fondo}")`); L.splice(1, 0, ['foto', '🖼️ Foto del centro', 'La que ha puesto el administrador', 'var(--foto) center/cover']); }
+  return L;
+}
+
+// ---------- nombre de la moneda (Lluvimonedas / LM) ----------
+const MON = { nombre: 'Lluvimonedas', una: 'Lluvimoneda', abrev: 'LM' };
+let monObs = null;
+const RE_MON = /\b(Lluvimonedas|Lluvimoneda|LM)\b/g;
+function trocarMoneda(s) { return s.replace(RE_MON, w => w === 'LM' ? MON.abrev : w === 'Lluvimonedas' ? MON.nombre : MON.una); }
+function monedaEn(nodo) {
+  if (!nodo) return;
+  if (nodo.nodeType === 3) { if (RE_MON.test(nodo.nodeValue)) { RE_MON.lastIndex = 0; const v = trocarMoneda(nodo.nodeValue); if (v !== nodo.nodeValue) nodo.nodeValue = v; } RE_MON.lastIndex = 0; return; }
+  if (nodo.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA)$/.test(nodo.tagName) || nodo.closest('[data-sin-moneda]')) return;
+  const w = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT);
+  const L = []; while (w.nextNode()) L.push(w.currentNode);
+  L.forEach(t => { if (!t.parentNode.closest('[data-sin-moneda],textarea,script,style')) { const v = trocarMoneda(t.nodeValue); if (v !== t.nodeValue) t.nodeValue = v; } });
+  nodo.querySelectorAll('input[placeholder]').forEach(i => { if (!i.closest('[data-sin-moneda]')) { const v = trocarMoneda(i.placeholder); if (v !== i.placeholder) i.placeholder = v; } });
+}
+function aplicarMoneda() {
+  MON.nombre = appVal('moneda_nombre') || 'Lluvimonedas'; MON.una = appVal('moneda_una') || 'Lluvimoneda'; MON.abrev = appVal('moneda_abrev') || 'LM';
+  const propia = MON.nombre !== 'Lluvimonedas' || MON.una !== 'Lluvimoneda' || MON.abrev !== 'LM';
+  if (!propia) { if (monObs) { monObs.disconnect(); monObs = null; } return; }
+  if (!monObs) {
+    monObs = new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') monedaEn(m.target); else m.addedNodes.forEach(monedaEn); }));
+    monObs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  monedaEn(document.body);
 }
 
 /* ============================ ⚙️ OPCIONES (de cada móvil) ============================ */
-const OPC_DEF = { fondo: 'auto', fiestas: 'auto', nieve: true, animaciones: 'auto', tam: 100, volumen: 90, cristal: 'auto' };
+const OPC_DEF = { fondo: 'auto', fiestas: 'auto', nieve: true, animaciones: 'auto', tam: 100, volumen: 90, cristal: 'auto', oscuro: 'auto', sonidos: 'auto' };
 let OPC = { ...OPC_DEF, ...(leer('opc') || {}) };
 const opc = k => OPC[k] !== undefined ? OPC[k] : OPC_DEF[k];
 const FONDOS = [
@@ -4004,13 +4717,23 @@ const FONDOS = [
   ['caramelo', '🍭 Caramelo', 'Rosa, lila y menta', 'linear-gradient(135deg,#FFB3D9,#C9B2FF 50%,#A8F0D8)'],
   ['liso', '⬜ Liso', 'Sin manchas de color (gasta menos)', 'linear-gradient(135deg,#F3F7FD,#E6EDF7)'],
 ];
-function fondoActivo() { const f = opc('fondo'); return f === 'auto' ? (FIESTA === 'reyes' ? 'reyes' : FIESTA === 'navidad' ? 'navidad' : 'lluvia') : f; }
+function fondoActivo() {
+  const f = opc('fondo');
+  if (f === 'foto') return IMG.fondo ? 'foto' : 'lluvia';
+  if (f !== 'auto') return f;
+  if (IMG.fondo && appVal('fondo_foto') !== false) return 'foto';
+  return FIESTA === 'reyes' ? 'reyes' : FIESTA === 'navidad' ? 'navidad' : TEMAS[FIESTA] ? 'tema' : 'lluvia';
+}
 function aplicarOpciones() {
   const raiz = document.documentElement;
   FIESTA = calcFiesta();
   raiz.classList.toggle('navidad', FIESTA === 'navidad');
   raiz.classList.toggle('reyes', FIESTA === 'reyes');
+  raiz.classList.toggle('tema', !!TEMAS[FIESTA]);
+  if (TEMAS[FIESTA]) { const T = TEMAS[FIESTA]; raiz.style.setProperty('--t1', T.cab[0]); raiz.style.setProperty('--t2', T.cab[1]); raiz.style.setProperty('--t3', T.cab[2]); raiz.style.setProperty('--tf', T.fondo); }
   raiz.dataset.fondo = fondoActivo();
+  ponerFondoFoto();
+  raiz.classList.toggle('oscuro', modoOscuro());
   const a = opc('animaciones');
   QUIETO = a === 'no' ? true : a === 'si' ? false : (QUIETO_SIS || appVal('animaciones') === false);
   const tam = (Number(appVal('tam')) || 100) * (Number(opc('tam')) || 100) / 100;
@@ -4019,13 +4742,14 @@ function aplicarOpciones() {
   if (SON.out) SON.out.gain.value = 0.9 * (Number(opc('volumen')) || 0) / 90;
   capaNieve();
 }
-const OPC_NOMBRES = { fondo: '🎨 Fondo', fiestas: '🎄 Navidad y Reyes', nieve: '❄️ Nieve', animaciones: '✨ Animaciones', tam: '🔠 Tamaño', cristal: '🪟 Estilo cristal' };
+const OPC_NOMBRES = { fondo: '🎨 Fondo', fiestas: '🎉 Fiestas y temas', nieve: '❄️ Nieve y confeti', animaciones: '✨ Animaciones', tam: '🔠 Tamaño', cristal: '🪟 Estilo cristal', oscuro: '🌙 Modo oscuro', sonidos: '🎵 Estilo de sonido' };
 function guardarOpc(k, v) {
   OPC[k] = v; guardar('opc', OPC);
   aplicarOpciones();
-  const txt = k === 'fondo' ? (FONDOS.find(f => f[0] === v) || [, v])[1] : k === 'fiestas' ? { auto: 'Automático', navidad: 'Navidad', reyes: 'Reyes', no: 'Nada' }[v] : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : k === 'tam' ? v + '%' : { auto: 'Automático', si: 'Sí', no: 'No' }[v] || v;
+  const txt = k === 'fondo' ? (fondosLista().find(f => f[0] === v) || [, v])[1] : k === 'fiestas' ? ({ auto: 'Automático', navidad: 'Navidad', reyes: 'Reyes', no: 'Nada' }[v] || (TEMAS[v] ? TEMAS[v].n : v)) : k === 'sonidos' ? (SONIDOS_EST.find(s => s[0] === v) || [, v])[1] : typeof v === 'boolean' ? (v ? 'Sí' : 'No') : k === 'tam' ? v + '%' : { auto: 'Automático', si: 'Sí', no: 'No' }[v] || v;
   sonar('clic'); toast(`${OPC_NOMBRES[k] || k}: ${txt}`, 'g');
   if (k === 'cristal') { toast('🔄 Cambiando el estilo…'); setTimeout(() => location.reload(), 500); return; }
+  if (k === 'sonidos') setTimeout(() => sonar('moneda'), 120);
   repintarVista();
 }
 function repintarVista() {
@@ -4046,10 +4770,10 @@ function abrirOpciones() {
     <div class="opc-tit">🔊 Sonido</div>
     <div class="opc-fila"><div><b>Sonidos de la app</b><small>Los «clics», monedas y avisos</small></div>${sw('sonido', SON.on, 'cambiarSonido();abrirOpciones()')}</div>
     <div class="opc-fila ${SON.on ? '' : 'apagada'}"><div><b>Volumen</b><small>${opc('volumen')}%</small></div><input class="opc-rango" type="range" min="10" max="100" step="10" value="${opc('volumen')}" ${SON.on ? '' : 'disabled'} oninput="this.closest('.opc-fila').querySelector('small').textContent=this.value+'%';OPC.volumen=+this.value;guardar('opc',OPC);aplicarOpciones()" onchange="sonar('moneda')"></div>
-    <div class="opc-tit">🎄 Navidad y Reyes</div>
-    <p class="opc-sub izq">${hoy === 'reyes' ? 'Ahora es la semana de Reyes 👑' : hoy === 'navidad' ? 'Ahora es Navidad: va solo hasta el 8 de enero 🎄' : 'Se pone solo del 1 de diciembre al 8 de enero, y los Reyes en su semana.'}</p>
+    <div class="opc-tit">🎉 Fiestas y temas</div>
+    <p class="opc-sub izq">${hoy === 'reyes' ? 'Ahora es la semana de Reyes 👑' : hoy === 'navidad' ? 'Ahora es Navidad: va solo hasta el 8 de enero 🎄' : temaPorFecha() ? 'Ahora toca ' + TEMAS[temaPorFecha()].e + ' ' + TEMAS[temaPorFecha()].n : 'Se pone solo del 1 de diciembre al 8 de enero, y los Reyes en su semana.'}</p>
     ${sel('fiestas', [['auto', '✨ Automático'], ['navidad', '🎄 Navidad'], ['reyes', '👑 Reyes'], ['no', '🚫 Nada']]).replace('opc-seg', 'opc-seg dos')}
-    <div class="opc-fila ${FIESTA ? '' : 'apagada'}"><div><b>Nieve que cae</b><small>Copos por toda la pantalla</small></div>${sw('nieve', opc('nieve') !== false, "guardarOpc('nieve',this.checked)")}</div>
+    <div class="opc-fila ${FIESTA ? '' : 'apagada'}"><div><b>Nieve y confeti que cae</b><small>Copos o dibujitos por toda la pantalla</small></div>${sw('nieve', opc('nieve') !== false, "guardarOpc('nieve',this.checked)")}</div>
     <div class="opc-tit">✨ Pantalla</div>
     <div class="opc-fila col"><div><b>Animaciones</b><small>Apágalas si el móvil va lento</small></div>${sel('animaciones', [['auto', 'Automático'], ['si', 'Sí'], ['no', 'No']])}</div>
     <div class="opc-fila col"><div><b>Estilo cristal</b><small>El efecto de cristal (va mejor en iPhone y Mac)</small></div>${sel('cristal', [['auto', 'Automático'], ['si', 'Sí'], ['no', 'No']])}</div>
@@ -4109,6 +4833,29 @@ const APP_DEF = [
   { k: 'c_gris', g: 'c', t: 'Gris (textos pequeños)', d: '#6B7590', v: '--gris' },
   { k: 'c_fondo', g: 'c', t: 'Fondo de la app', d: '#F3F7FD', v: '--fondo' },
   { k: 'tam', g: 'c', t: 'Tamaño de todo', h: 'Para verlo más grande o más pequeño', d: 100, min: 80, max: 130, paso: 5, unidad: '%' },
+  // 🚦 límites (0 = sin límite)
+  { k: 'lim_multas_dia', g: 'l', t: '⚠️ Multas al día por niño', h: 'Cuántas multas se le pueden poner a un niño en un mismo día', d: 0, num: 1, min: 0, max: 50, u: 'multas' },
+  { k: 'lim_multa_max', g: 'l', t: '📉 Lo máximo que quita una multa', h: 'Sobre todo para las multas personalizadas', d: 0, num: 1, min: 0, max: 1000, u: 'LM' },
+  { k: 'lim_plus_max', g: 'l', t: '📈 Lo máximo que da un plus', h: 'Sobre todo para las recompensas extra', d: 0, num: 1, min: 0, max: 1000, u: 'LM' },
+  { k: 'lim_compras_dia', g: 'l', t: '🛍️ Compras al día por niño', d: 0, num: 1, min: 0, max: 50, u: 'compras' },
+  { k: 'lim_compras_semana', g: 'l', t: '🗓️ Compras a la semana por niño', d: 0, num: 1, min: 0, max: 100, u: 'compras' },
+  { k: 'lim_saldo_max', g: 'l', t: '🐷 Lo máximo que puede ahorrar un niño', h: 'Si llega, no gana más hasta que gaste', d: 0, num: 1, min: 0, max: 100000, u: 'LM' },
+  // 🚧 cerrar la app un rato
+  { k: 'mant_panel', g: 'm', t: '🧑‍🏫 Cerrar el panel de los profes', h: 'Nadie puede apuntar (tú sí, con el modo admin)', d: false, bool: 1 },
+  { k: 'mant_familias', g: 'm', t: '👨‍👩‍👧 Cerrar la cuenta de las familias', h: 'Al pasar la tarjeta sale el aviso en vez del saldo', d: false, bool: 1 },
+  { k: 'mant_texto', g: 'm', t: '💬 Mensaje que ven', d: '', max: 200, ph: 'La app está cerrada un rato por mantenimiento. ¡Vuelve en un ratito! 💧' },
+  { k: 'mant_hasta', g: 'm', t: '⏰ Se vuelve a abrir sola el…', h: 'Vacío = hasta que la abras tú', d: '', fecha: 1 },
+  // 🖼️ aspecto
+  { k: 'oscuro', g: 'a', t: '🌙 Modo oscuro para todos', h: 'Se pone en todos los móviles y ordenadores', d: 'no', op: [['no', '☀️ No'], ['si', '🌙 Sí'], ['auto', '📱 Como tenga puesto el móvil']] },
+  { k: 'fondo_foto', g: 'a', t: '🖼️ Usar la foto de fondo', h: 'Si hay una foto subida, sale de fondo en todos los móviles', d: true, bool: 1 },
+  { k: 'sonidos', g: 'a', t: '🎵 Estilo de los sonidos', d: 'clasico', op: SONIDOS_EST },
+  { k: 'moneda_nombre', g: 'a', t: '🪙 Nombre de la moneda', h: 'En plural', d: 'Lluvimonedas', max: 24 },
+  { k: 'moneda_una', g: 'a', t: '🪙 En singular', d: 'Lluvimoneda', max: 24 },
+  { k: 'moneda_abrev', g: 'a', t: '🔤 Abreviatura', d: 'LM', max: 5 },
+  ...Object.keys(TEMAS).map(k => ({ k: 'tema_' + k, g: 'a', t: `${TEMAS[k].e} ${TEMAS[k].n}`, d: false, bool: 1, tema: k })),
+  // 💾 copias automáticas
+  { k: 'copias_cada', g: 'k', t: '⏱️ Copia automática', h: 'Se hace sola cuando alguien apunta algo y ya toca', d: 0, op: [[0, '🚫 Nunca'], [1, '📅 Cada día'], [7, '🗓️ Cada semana'], [30, '🗓️ Cada mes']] },
+  { k: 'copias_guardar', g: 'k', t: '🗂️ Cuántas copias se guardan', h: 'Las más viejas se borran solas', d: 8, num: 1, min: 2, max: 30, u: 'copias' },
 ];
 const APP_POR_K = {}; APP_DEF.forEach(x => { APP_POR_K[x.k] = x; });
 let APP_ACT = {};
@@ -4122,6 +4869,7 @@ function aplicarApp(app) {
     if (x.v) { if (APP_ACT[x.k] && /^#[0-9a-f]{6}$/i.test(APP_ACT[x.k])) raiz.style.setProperty(x.v, APP_ACT[x.k]); else raiz.style.removeProperty(x.v); }
   });
   aplicarOpciones(); // animaciones, tamaño, fondo y fiestas (mezcla lo del admin con las ⚙️ Opciones del móvil)
+  aplicarMoneda();
 }
 function calcTabs() {
   return TABS_TODAS.filter(k => k === 'ninos' || appVal('tab_' + k) !== false).concat(ADM.token ? ['admin'] : []);
@@ -4131,7 +4879,7 @@ aplicarApp(leer('estado') && leer('estado').app);
 // ---------- estado del modo admin ----------
 const admGuardado = leer('adm');
 let ADM = { token: admGuardado && admGuardado.exp > Date.now() ? admGuardado.token : '', orig: null, draft: null, sec: 'ninos', q: '', mov: { id: '', tipo: '', q: '', n: 40 }, cargando: false };
-const ADM_SECS = [['ninos', '👧', 'Niños'], ['movs', '💸', 'Movimientos'], ['cat', '🛍️', 'Catálogo'], ['ajustes', '⚙️', 'Ajustes'], ['f', '🧩', 'Funciones'], ['t', '✏️', 'Textos'], ['c', '🎨', 'Colores'], ['sistema', '🔐', 'Sistema']];
+const ADM_SECS = [['ninos', '👧', 'Niños'], ['movs', '💸', 'Movimientos'], ['grupo', '👥', 'En grupo'], ['avisos', '📣', 'Avisos'], ['dias', '📅', 'Días especiales'], ['retos', '🏅', 'Retos e insignias'], ['stats', '📈', 'Estadísticas'], ['cat', '🛍️', 'Catálogo'], ['limites', '🚦', 'Límites'], ['ajustes', '⚙️', 'Ajustes'], ['f', '🧩', 'Funciones'], ['t', '✏️', 'Textos'], ['c', '🎨', 'Colores'], ['aspecto', '🖼️', 'Aspecto'], ['cerrar', '🚧', 'Cerrar la app'], ['copias', '💾', 'Copias'], ['hist', '📜', 'Historial'], ['sistema', '🔐', 'Sistema']];
 const TIPOS_MOV_ADM = [['sueldo', '💧 Sueldo'], ['plus', '⭐ Plus'], ['multa', '⚠️ Multa'], ['tienda', '🛍️ Tienda'], ['salida', '🚌 Salida'], ['bote', '🏆 Bote'], ['ajuste', '🛠️ Ajuste'], ['incidencia', '🚨 Incidencia']];
 const TIPOS_CAT_ADM = [['plus', '⭐ Pluses'], ['multa', '⚠️ Multas'], ['tienda', '🛍️ Tienda'], ['salida', '🚌 Salidas']];
 const HORARIOS_ADM = [['curso', '📚 Curso (de tarde)'], ['navidad', '🎄 Navidad'], ['carnavales', '🎭 Carnavales'], ['semanasanta', '🐣 Semana Santa'], ['verano', '☀️ Verano']];
@@ -4153,7 +4901,8 @@ function admBorrador(datos) {
   const cfg = {}; datos.config.forEach(c => { cfg[c.clave] = c.valor; });
   ADM.origCfg = cfg;
   ADM.movPorMid = {}; datos.movs.forEach(m => { ADM.movPorMid[m.mid] = m; });
-  ADM.draft = { ninos: clonar(datos.ninos), catalogo: clonar(datos.catalogo), config: { ...cfg }, app: { ...(datos.app || {}) }, ed: {}, borrar: {}, nuevos: [] };
+  ADM.orig.extra = { ...EXTRA_VACIO(), ...(datos.extra || {}) };
+  ADM.draft = { ninos: clonar(datos.ninos), catalogo: clonar(datos.catalogo), config: { ...cfg }, app: { ...(datos.app || {}) }, extra: clonar(ADM.orig.extra), ed: {}, borrar: {}, nuevos: [] };
 }
 function admGuardarSesion(token, seg) { ADM.token = token; guardar('adm', token ? { token, exp: Date.now() + Math.max(60, (seg || 21600) - 300) * 1000 } : null); }
 
@@ -4267,7 +5016,18 @@ function admCambios() {
   Object.keys(d.config).forEach(k => { if (String(d.config[k]) !== String(ADM.origCfg[k])) L.push(['⚙️', `${(CONF_INFO[k] || {}).t || k}: ${k === 'PIN' ? '••••' : ADM.origCfg[k]} → ${k === 'PIN' ? '••••' : d.config[k]}`]); });
   APP_DEF.forEach(x => {
     const a = o.app && o.app[x.k] !== undefined && o.app[x.k] !== '' ? o.app[x.k] : x.d, b = d.app[x.k] !== undefined && d.app[x.k] !== '' ? d.app[x.k] : x.d;
-    if (String(a) !== String(b)) L.push([x.g === 'f' ? '🧩' : x.g === 't' ? '✏️' : '🎨', x.g === 'f' ? `${x.t}: ${b ? 'encendido' : 'apagado'}` : `${x.t}: ${b === '' ? '(vacío)' : b}${x.unidad || ''}`]);
+    if (String(a) === String(b)) return;
+    const ico = { f: '🧩', t: '✏️', c: '🎨', l: '🚦', m: '🚧', a: '🖼️', k: '💾' }[x.g] || '⚙️';
+    const txt = x.g === 'f' || x.bool ? (b ? 'encendido' : 'apagado') : x.op ? ((x.op.find(o2 => String(o2[0]) === String(b)) || [, b])[1]) : x.fecha ? (b ? new Date(b).toLocaleString('es-ES') : '(sin fecha)') : x.num && x.min === 0 && !b ? 'sin límite' : `${b === '' ? '(vacío)' : b}${x.unidad || (x.u ? ' ' + x.u : '')}`;
+    L.push([ico, `${x.t.replace(/^\S+ /, '')}: ${txt}`]);
+  });
+  [['avisos', '📣', 'Aviso', 'titulo'], ['dias', '📅', 'Día especial', 'nombre'], ['retos', '🎯', 'Reto', 'nombre'], ['insignias', '🏅', 'Insignia', 'nombre']].forEach(([k, e, nom, campo]) => {
+    const oL = (o.extra && o.extra[k]) || [], dL = (d.extra && d.extra[k]) || [], porId = {};
+    oL.forEach(x => { porId[x.id] = x; });
+    dL.forEach(x => { const a = porId[x.id]; if (!a) L.push([e, `${nom} nuevo: ${String(x[campo] || '').trim() || '(sin nombre)'}`]); else if (JSON.stringify(a) !== JSON.stringify(x)) L.push([e, `${nom} cambiado: ${x[campo]}`]); });
+    oL.forEach(a => { if (!dL.some(x => x.id === a.id)) L.push(['🗑️', `${nom} quitado: ${a[campo]}`]); });
+    const ord = l => l.map(x => x.id).filter(id => oL.some(y => y.id === id) && dL.some(y => y.id === id)).join();
+    if (ord(oL) !== ord(dL)) L.push(['↕️', `Orden de ${nom.toLowerCase()}s`]);
   });
   Object.keys(d.ed).forEach(mid => {
     const a = ADM.movPorMid[mid], e = d.ed[mid]; if (!a || d.borrar[mid]) return;
@@ -4292,6 +5052,7 @@ function admPayload() {
   }).filter(Boolean);
   const borrar = Object.keys(d.borrar), nuevos = d.nuevos.map(n => ({ id: n.id, tipo: n.tipo, concepto: n.concepto, emoji: n.emoji, importe: n.importe, fecha: n.fecha }));
   if (editar.length || borrar.length || nuevos.length) c.movs = { editar, borrar, nuevos };
+  if (JSON.stringify(o.extra || EXTRA_VACIO()) !== JSON.stringify(d.extra)) c.extra = d.extra;
   return c;
 }
 
@@ -4328,6 +5089,7 @@ async function admGuardarTodo() {
   const cambios = admPayload();
   if (!Object.keys(cambios).length) { admNoGuardar(); return; }
   const nuevoPin = cambios.config && cambios.config.PIN;
+  cambios.resumen = admCambios().map(([e, t]) => e + ' ' + t).slice(0, 200);
   try {
     const r = await api('adminGuardar', { adm: ADM.token, cambios, huellas: ADM.orig.huellas }, 'Guardando los cambios');
     if (nuevoPin) { S.pin = String(nuevoPin); localStorage.setItem('lluvi_pin', S.pin); }
@@ -4363,7 +5125,8 @@ salir = function () {
 // ---------- la pestaña ----------
 function admContar() {
   const o = ADM.draft; if (!o) return 0;
-  return o.ninos.length * 12 + o.ninos.filter(n => n.foto).length + o.catalogo.length * 7 + Object.keys(o.config).length + APP_DEF.length + (ADM.orig.movs.length + o.nuevos.length) * 7 + 12;
+  const ex = o.extra || EXTRA_VACIO();
+  return o.ninos.length * 12 + o.ninos.filter(n => n.foto).length + o.catalogo.length * 7 + Object.keys(o.config).length + APP_DEF.length + (ADM.orig.movs.length + o.nuevos.length) * 7 + ex.avisos.length * 7 + ex.dias.length * 8 + ex.retos.length * 6 + ex.insignias.length * 8 + (ADM.orig.copias || []).length * 2 + 40;
 }
 function tabAdmin() {
   if (!ADM.token) return `<div class="titulo">🛠️ Administrador</div><div class="sub">El modo administrador está cerrado.</div><button class="btn" style="margin-top:14px" onclick="admPedirCodigo()">🔐 Poner el código</button>`;
@@ -4396,6 +5159,16 @@ function admSeccion() {
     case 'ajustes': return admSecAjustes();
     case 'f': case 't': case 'c': return admSecApp(ADM.sec);
     case 'sistema': return admSecSistema();
+    case 'grupo': return admSecGrupo();
+    case 'avisos': return admSecAvisos();
+    case 'dias': return admSecDias();
+    case 'retos': return admSecRetos();
+    case 'stats': return admSecStats();
+    case 'limites': return admSecLimites();
+    case 'aspecto': return admSecAspecto();
+    case 'cerrar': return admSecCerrar();
+    case 'copias': return admSecCopias();
+    case 'hist': return admSecHist();
   }
   return '';
 }
@@ -4589,7 +5362,7 @@ function admSecApp(g) {
   const d = ADM.draft.app, o = ADM.orig.app || {};
   const val = (obj, x) => obj[x.k] !== undefined && obj[x.k] !== '' ? obj[x.k] : x.d;
   const notas = { f: '👉 Enciende o apaga partes de la app. Se aplica a todos los móviles al guardar.', t: '👉 Cambia los textos de la app. Vacío = el texto de siempre.', c: '👉 Cambia los colores de la app. Al tocar un color lo ves al momento (sin guardar todavía).' };
-  return `<div class="adm-nota">${notas[g]}</div>` + APP_DEF.filter(x => x.g === g).map(x => {
+  return `<div class="adm-nota">${notas[g]}</div>` + APP_DEF.filter(x => x.g === g && !x.bool && !x.op && !x.num && !x.fecha).map(x => {
     const v = val(d, x), cam = String(v) !== String(val(o, x)) ? 'cambiado' : '';
     let ed;
     if (g === 'f') ed = `<label class="adm-sw ${cam}"><input type="checkbox" ${v ? 'checked' : ''} onchange="admApp('${x.k}',this.checked,this)"><i></i></label>`;
@@ -4604,7 +5377,8 @@ function admApp(k, v, el) {
   if (v === '' || v === null) delete d[k]; else d[k] = v;
   const val = (obj) => obj[k] !== undefined && obj[k] !== '' ? obj[k] : x.d;
   if (el) admMarca(el, String(val(d)) !== String(val(ADM.orig.app || {}))); else admBarra();
-  if (x.g === 'c') aplicarApp({ ...APP_ACT, ...d, [k]: d[k] }); // vista previa de colores y tamaño
+  if (x.g === 'c' || x.g === 'a') aplicarApp({ ...APP_ACT, ...d, [k]: d[k] }); // vista previa de colores, tamaño y aspecto
+  if (x.g === 'm' && ADM.sec === 'cerrar') { const e = document.querySelector('.adm-estado-grande'); if (e) { const p = cerradaPorDraft('panel'), f = cerradaPorDraft('familias'); e.className = 'adm-estado-grande ' + (p || f ? 'rojo' : 'verde'); e.textContent = p || f ? `🚧 Cerrará al guardar: ${[p ? 'panel de profes' : '', f ? 'familias' : ''].filter(Boolean).join(' y ')}` : '✅ La app estará abierta para todos'; } }
 }
 
 // ---------- 🔐 Sistema ----------
@@ -4658,6 +5432,391 @@ function admBorrarMemoria() {
 const tabAyudaSinAdmin = tabAyuda;
 tabAyuda = function () {
   return tabAyudaSinAdmin() + `<button class="adm-entrar-ayuda" onclick="${ADM.token ? "cambiarTab('admin')" : 'admPedirCodigo()'}"><span>🔐</span><div><b>Modo administrador</b><small>${ADM.token ? 'Ya está abierto: ir a la pestaña Admin' : 'Solo con el código de administrador'}</small></div><i>›</i></button>`;
+};
+
+/* ============================ MODO ADMIN: SECCIONES NUEVAS ============================ */
+// Avisos, apuntes en grupo, días especiales, retos e insignias, límites, estadísticas, aspecto, cerrar la app, copias e historial.
+const nuevoId = (p = '') => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+const EXTRA_VACIO = () => ({ avisos: [], dias: [], retos: [], insignias: [] });
+const fechaCorta = s => { const d = new Date(String(s).length === 10 ? s + 'T12:00' : s); return isNaN(d) ? '' : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }); };
+
+// ---------- piezas comunes para editar listas (avisos, días, retos, insignias) ----------
+function admEx(lista, i, campo, v, el) {
+  const x = ADM.draft.extra[lista][i]; if (!x) return;
+  x[campo] = v;
+  const a = (ADM.orig.extra[lista] || []).find(y => y.id === x.id);
+  if (el) admMarca(el, !a || String(a[campo]) !== String(v)); else admBarra();
+}
+function admExBorrar(lista, i) { ADM.draft.extra[lista].splice(i, 1); sonar('cerrar'); admPintar(); admBarra(); }
+function admExMover(lista, i, dir) { const l = ADM.draft.extra[lista], j = i + dir; if (j < 0 || j >= l.length) return; [l[i], l[j]] = [l[j], l[i]]; sonar('clic'); admPintar(); admBarra(); }
+function admExNuevo(lista, obj, enfocar = true) {
+  ADM.draft.extra[lista].unshift({ id: nuevoId(lista[0]), ...obj });
+  sonar('chispa'); admPintar(); admBarra();
+  if (enfocar) setTimeout(() => document.querySelector('#admSec .adm-item.nuevo input:not([type=checkbox])')?.focus(), 30);
+}
+const esNuevoEx = (lista, x) => !(ADM.orig.extra[lista] || []).some(y => y.id === x.id);
+const camEx = (lista, x, k) => { const a = (ADM.orig.extra[lista] || []).find(y => y.id === x.id); return a && String(a[k]) !== String(x[k]) ? 'cambiado' : ''; };
+const selOp = (ops, v, fn) => `<select onchange="${fn}">${ops.map(([k, t]) => `<option value="${k}" ${String(v) === String(k) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+const cabItem = (lista, i, n, extra = '') => `<span class="adm-mover"><button aria-label="Subir" onclick="admExMover('${lista}',${i},-1)" ${i ? '' : 'disabled'}>▲</button><button aria-label="Bajar" onclick="admExMover('${lista}',${i},1)" ${i < n - 1 ? '' : 'disabled'}>▼</button></span>${extra}<button class="adm-x" onclick="admExBorrar('${lista}',${i})" aria-label="Quitar">🗑️</button>`;
+
+// ---------- 📣 Avisos ----------
+const PARA = [['todos', '👥 Profes y familias'], ['profes', '🧑‍🏫 Solo profes'], ['familias', '👨‍👩‍👧 Solo familias']];
+const AVISOS_EJ = [
+  { emoji: '🆕', titulo: 'Novedades en la app', texto: 'Hemos añadido cosas nuevas al Lluvibanco. ¡Echadles un vistazo!', para: 'profes' },
+  { emoji: '🚌', titulo: 'Excursión', texto: 'El viernes nos vamos de excursión. Traed gorra y agua.', para: 'familias' },
+  { emoji: '⏰', titulo: 'Recordatorio', texto: '', para: 'todos' },
+];
+function admSecAvisos() {
+  const L = ADM.draft.extra.avisos, hoy = ymd();
+  return `<div class="adm-nota">📣 Los avisos salen arriba en el panel de los profes y/o en la cuenta de cada niño (lo que ven las familias al pasar la tarjeta). Con <b>❗ Importante</b> sale en una ventana la primera vez que abren la app. Cada uno puede ocultarlo con la ✕.</div>
+    <div class="adm-filtros">${AVISOS_EJ.map((a, j) => `<button class="adm-mini" onclick="admExNuevo('avisos',{...AVISOS_EJ[${j}],importante:false,hasta:'',fecha:new Date().toISOString()})">${a.emoji} ${esc(a.titulo)}</button>`).join('')}</div>
+    <button class="adm-anadir" onclick="admExNuevo('avisos',{emoji:'📣',titulo:'',texto:'',para:'todos',importante:false,hasta:'',fecha:new Date().toISOString()})">➕ Escribir un aviso</button>
+    ${L.length ? '' : '<div class="adm-vacio">Todavía no hay avisos.</div>'}
+    ${L.map((a, i) => { const viejo = a.hasta && a.hasta < hoy; return `<div class="adm-item adm-aviso ${esNuevoEx('avisos', a) ? 'nuevo' : ''} ${viejo ? 'pasado' : ''}" data-q="${esc((a.titulo + ' ' + a.texto).toLowerCase())}">
+      <div class="adm-fila"><label class="adm-campo emo ${camEx('avisos', a, 'emoji')}"><input value="${esc(a.emoji)}" maxlength="8" oninput="admEx('avisos',${i},'emoji',this.value,this)"></label>
+        <label class="adm-campo grande ${camEx('avisos', a, 'titulo')}"><input value="${esc(a.titulo)}" maxlength="60" placeholder="Título del aviso" oninput="admEx('avisos',${i},'titulo',this.value,this)"></label>${cabItem('avisos', i, L.length)}</div>
+      <label class="adm-campo area ${camEx('avisos', a, 'texto')}"><textarea rows="3" maxlength="600" placeholder="Texto (opcional)" oninput="admEx('avisos',${i},'texto',this.value,this)">${esc(a.texto)}</textarea></label>
+      <div class="adm-fila"><label class="adm-campo ${camEx('avisos', a, 'para')}">${selOp(PARA, a.para, `admEx('avisos',${i},'para',this.value,this)`)}</label>
+        <label class="adm-sw ${camEx('avisos', a, 'importante')}"><input type="checkbox" ${a.importante ? 'checked' : ''} onchange="admEx('avisos',${i},'importante',this.checked,this)"><i></i>❗ Importante</label></div>
+      <div class="adm-fila"><span class="adm-lbl">Hasta</span><label class="adm-campo ${camEx('avisos', a, 'hasta')}"><input type="date" value="${esc(a.hasta || '')}" onchange="admEx('avisos',${i},'hasta',this.value,this)"></label><small class="adm-gris">${viejo ? '⌛ Ya no se ve' : a.hasta ? 'Desaparece solo después' : 'Vacío = hasta que lo quites'}</small></div>
+    </div>`; }).join('')}`;
+}
+
+// ---------- 👥 Apuntar en grupo ----------
+const GR = { sel: {}, cat: '', tipo: 'plus', concepto: '', emoji: '⭐', importe: 1 };
+function admSecGrupo() {
+  const ninos = ADM.draft.ninos.filter(n => !n.nuevo && n.activo), cat = (S.estado && S.estado.catalogo) || [];
+  const marcados = ninos.filter(n => GR.sel[n.id]).length, hoyL = 'LMXJV'[(new Date().getDay() + 6) % 7];
+  const pend = ADM.draft.nuevos.filter(x => x.g);
+  return `<div class="adm-nota">👥 Apunta lo mismo a varios niños de golpe (por ejemplo, +5 a todos los que fueron a la excursión). Se prepara como el resto: cuenta cuando le das a <b>💾 Guardar</b>.</div>
+    <div class="adm-grupo"><h4>1️⃣ ¿A quién? <small id="grCuantos">${marcados} de ${ninos.length}</small></h4>
+      <div class="adm-filtros"><button class="adm-mini" onclick="grTodos(1)">✅ Todos</button><button class="adm-mini" onclick="grTodos(0)">⬜ Ninguno</button>${hoyL ? `<button class="adm-mini" onclick="grHoy()">📅 Los que vienen hoy</button>` : ''}</div>
+      <div class="gr-ninos">${ninos.map(n => `<button class="gr-n ${GR.sel[n.id] ? 'on' : ''}" onclick="grToca('${n.id}',this)">${esc(n.nombre)}</button>`).join('')}</div></div>
+    <div class="adm-grupo"><h4>2️⃣ ¿Qué les apuntas?</h4>
+      <div class="adm-item"><div class="adm-fila"><span class="adm-lbl">De la lista</span><label class="adm-campo grande"><select onchange="grCat(this.value)"><option value="">✏️ Otra cosa (escríbela abajo)</option>${['plus', 'multa', 'tienda', 'salida'].map(t => `<optgroup label="${{ plus: '⭐ Pluses', multa: '⚠️ Multas', tienda: '🛍️ Tienda', salida: '🚌 Salidas' }[t]}">${cat.map((c, i) => c.tipo === t ? `<option value="${i}" ${String(GR.cat) === String(i) ? 'selected' : ''}>${esc(c.emoji)} ${esc(c.concepto)} (${sig(c.importe)})</option>` : '').join('')}</optgroup>`).join('')}</select></label></div>
+      <div class="adm-fila"><label class="adm-campo">${selOp([['plus', '⭐ Plus'], ['multa', '⚠️ Multa'], ['tienda', '🛍️ Tienda'], ['bote', '🏆 Al Bote (de su cuenta)'], ['ajuste', '🛠️ Ajuste']], GR.tipo, "GR.tipo=this.value;GR.cat='';admPintar()")}</label>
+        <label class="adm-campo emo"><input value="${esc(GR.emoji)}" maxlength="8" oninput="GR.emoji=this.value"></label>
+        <label class="adm-campo grande"><input value="${esc(GR.concepto)}" maxlength="80" placeholder="Concepto (ej. Excursión a la playa)" oninput="GR.concepto=this.value"></label>
+        <label class="adm-campo num"><input type="number" inputmode="numeric" min="0" value="${GR.importe}" oninput="GR.importe=Math.abs(Math.round(Number(this.value)||0))"><small>LM</small></label></div>
+      <small class="adm-gris">${GR.tipo === 'plus' || GR.tipo === 'ajuste' ? 'Suma' : 'Resta'} esa cantidad a cada niño. ${GR.tipo === 'multa' ? 'Si a alguno no le llega, se queda en 0 (la cuenta no baja de 0).' : GR.tipo === 'tienda' || GR.tipo === 'bote' ? 'A los que no les llegue no se les apunta.' : ''}</small></div>
+      <button class="btn g ancho" onclick="grPreparar()">👥 Preparar para <b id="grBoton">${marcados}</b> ${marcados === 1 ? 'niño' : 'niños'}</button></div>
+    ${pend.length ? `<div class="adm-grupo"><h4>⏳ Preparado sin guardar <small>${pend.length}</small></h4>${pend.map(x => `<div class="adm-item adm-mov nuevo ${x.importe > 0 ? 'pos' : 'neg'}"><div class="adm-fila"><b style="flex:1">${esc(nomNino(x.id))}</b><span>${esc(x.emoji)} ${esc(x.concepto)}</span><b>${sig(x.importe)}</b><button class="adm-x" onclick="admMovQuitarNuevo('${x.k}')" aria-label="Quitar">✖</button></div></div>`).join('')}</div>` : ''}`;
+}
+function grContar() { const n = ADM.draft.ninos.filter(k => !k.nuevo && k.activo && GR.sel[k.id]).length; const a = document.getElementById('grCuantos'); if (a) a.textContent = n + ' de ' + ADM.draft.ninos.filter(k => !k.nuevo && k.activo).length; const b = document.getElementById('grBoton'); if (b) b.textContent = n; }
+function grToca(id, b) { GR.sel[id] = !GR.sel[id]; b.classList.toggle('on', GR.sel[id]); sonar('clic'); grContar(); }
+function grTodos(v) { ADM.draft.ninos.forEach(n => { if (!n.nuevo && n.activo) GR.sel[n.id] = !!v; }); sonar('clic'); admPintar(); }
+function grHoy() { const l = 'LMXJV'[(new Date().getDay() + 6) % 7]; ADM.draft.ninos.forEach(n => { GR.sel[n.id] = !n.nuevo && n.activo && !!l && (n.diasSem || '').includes(l); }); sonar('clic'); admPintar(); }
+function grCat(v) {
+  GR.cat = v; const c = v === '' ? null : S.estado.catalogo[+v];
+  if (c) { GR.tipo = c.tipo === 'salida' ? 'tienda' : c.tipo; GR.concepto = c.concepto; GR.emoji = c.emoji; GR.importe = Math.abs(c.importe); }
+  sonar('clic'); admPintar();
+}
+function grPreparar() {
+  const ninos = ADM.draft.ninos.filter(n => !n.nuevo && n.activo && GR.sel[n.id]);
+  if (!ninos.length) { sonar('error'); return toast('Marca al menos un niño', 'r'); }
+  const cant = Math.abs(Math.round(Number(GR.importe) || 0));
+  const esIncid = GR.tipo === 'multa' && /^incidencia/i.test(GR.concepto);
+  if (!cant && !esIncid) { sonar('error'); return toast('Pon una cantidad', 'r'); }
+  const concepto = GR.concepto.trim() || { plus: 'Plus de grupo', multa: 'Multa de grupo', tienda: 'Compra de grupo', bote: 'Al Bote Común', ajuste: 'Ajuste de grupo' }[GR.tipo];
+  const resta = GR.tipo === 'multa' || GR.tipo === 'tienda' || GR.tipo === 'bote';
+  const saltados = [], ahora = new Date().toISOString(); let hechos = 0;
+  ninos.forEach(n => {
+    const saldo = saldoOrig(n.id) + ADM.draft.nuevos.filter(x => x.id === n.id).reduce((s, x) => s + x.importe, 0);
+    let imp = resta ? -cant : cant;
+    if (GR.tipo === 'tienda' && n.diasSem && n.diasSem.length < 5 && n.diasSem.length > 0) imp = -Math.max(1, Math.round(cant * n.diasSem.length / 5));
+    if ((GR.tipo === 'tienda' || GR.tipo === 'bote') && saldo < -imp) { saltados.push(n.nombre); return; }
+    if (GR.tipo === 'multa' && saldo + imp < 0) imp = -Math.max(0, saldo);
+    ADM.draft.nuevos.unshift({ k: 'g' + nuevoId(), g: true, id: n.id, tipo: GR.tipo, concepto, emoji: GR.emoji || '⭐', importe: imp, fecha: ahora });
+    if (GR.tipo === 'bote' && imp < 0) ADM.draft.nuevos.unshift({ k: 'g' + nuevoId(), g: true, id: 'BOTE', tipo: 'bote', concepto: 'Donación de ' + n.nombre, emoji: '🏆', importe: -imp, fecha: ahora });
+    hechos++;
+  });
+  sonar(hechos ? 'chispa' : 'error'); admPintar(); admBarra();
+  toast(hechos ? `👥 Preparado para ${hechos} ${hechos === 1 ? 'niño' : 'niños'}${saltados.length ? ` · no les llega a: ${saltados.join(', ')}` : ''}. Dale a 💾 Guardar` : `A ninguno le llega (${saltados.join(', ')})`, hechos ? 'g' : 'r');
+}
+
+// ---------- 📅 Días especiales ----------
+const OPS_SUELDO = [[1, '💧 Sueldo normal'], [1.5, '💧 Sueldo ×1,5'], [2, '💧 Sueldo ×2'], [3, '💧 Sueldo ×3']];
+const OPS_PLUS = [[1, '⭐ Pluses normales'], [2, '⭐ Pluses ×2'], [3, '⭐ Pluses ×3']];
+const OPS_TIENDA = [[0, '🛍️ Tienda normal'], [10, '🛍️ −10 %'], [20, '🛍️ −20 %'], [25, '🛍️ −25 %'], [30, '🛍️ −30 %'], [50, '🛍️ −50 %']];
+function presetDia(cual) {
+  const hoy = ymd(), finSem = ymd(masDias(lunesLocal(), 4));
+  const P = { doble: { emoji: '⭐', nombre: 'Día del doble plus', desde: hoy, hasta: hoy, pluses: 2, sueldo: 1, tienda: 0 },
+    rebajas: { emoji: '🏷️', nombre: 'Semana de rebajas', desde: hoy, hasta: finSem, pluses: 1, sueldo: 1, tienda: 25 },
+    sueldo: { emoji: '💧', nombre: 'Sueldo doble', desde: hoy, hasta: finSem, pluses: 1, sueldo: 2, tienda: 0 },
+    fiesta: { emoji: '🎉', nombre: 'Día de fiesta', desde: hoy, hasta: hoy, pluses: 2, sueldo: 1, tienda: 20 } }[cual];
+  admExNuevo('dias', { ...P, nota: '' }, false);
+}
+function admSecDias() {
+  const L = ADM.draft.extra.dias, hoy = ymd();
+  return `<div class="adm-nota">📅 En un día especial la app cambia sola: los pluses valen más, el sueldo de la semana se multiplica o la tienda tiene descuento. Sale un cartel 🎉 para los profes y las familias.</div>
+    <div class="adm-filtros"><button class="adm-mini" onclick="presetDia('doble')">⭐ Doble plus hoy</button><button class="adm-mini" onclick="presetDia('rebajas')">🏷️ Rebajas esta semana</button><button class="adm-mini" onclick="presetDia('sueldo')">💧 Sueldo doble esta semana</button><button class="adm-mini" onclick="presetDia('fiesta')">🎉 Día de fiesta</button></div>
+    <button class="adm-anadir" onclick="admExNuevo('dias',{emoji:'🎉',nombre:'',desde:ymd(),hasta:ymd(),pluses:2,sueldo:1,tienda:0,nota:''})">➕ Crear un día especial</button>
+    ${L.length ? '' : '<div class="adm-vacio">No hay días especiales.</div>'}
+    ${L.map((x, i) => { const est = x.hasta < hoy ? ['pasado', '⌛ Ya pasó'] : x.desde <= hoy ? ['hoy', '🟢 Activo hoy'] : ['', '🗓️ Empieza el ' + fechaCorta(x.desde)]; return `<div class="adm-item adm-dia ${esNuevoEx('dias', x) ? 'nuevo' : ''} ${est[0]}" data-q="${esc(x.nombre.toLowerCase())}">
+      <div class="adm-fila"><label class="adm-campo emo ${camEx('dias', x, 'emoji')}"><input value="${esc(x.emoji)}" maxlength="8" oninput="admEx('dias',${i},'emoji',this.value,this)"></label>
+        <label class="adm-campo grande ${camEx('dias', x, 'nombre')}"><input value="${esc(x.nombre)}" maxlength="40" placeholder="Nombre (ej. Día del doble plus)" oninput="admEx('dias',${i},'nombre',this.value,this)"></label>${cabItem('dias', i, L.length)}</div>
+      <div class="adm-fila"><span class="adm-lbl">Desde</span><label class="adm-campo ${camEx('dias', x, 'desde')}"><input type="date" value="${esc(x.desde)}" onchange="admEx('dias',${i},'desde',this.value,this);if(ADM.draft.extra.dias[${i}].hasta<this.value){admEx('dias',${i},'hasta',this.value,null);admPintar()}"></label>
+        <span class="adm-lbl">hasta</span><label class="adm-campo ${camEx('dias', x, 'hasta')}"><input type="date" value="${esc(x.hasta)}" onchange="admEx('dias',${i},'hasta',this.value,this)"></label><span class="adm-estado">${est[1]}</span></div>
+      <div class="adm-fila"><label class="adm-campo ${camEx('dias', x, 'pluses')}">${selOp(OPS_PLUS, x.pluses, `admEx('dias',${i},'pluses',Number(this.value),this)`)}</label>
+        <label class="adm-campo ${camEx('dias', x, 'sueldo')}">${selOp(OPS_SUELDO, x.sueldo, `admEx('dias',${i},'sueldo',Number(this.value),this)`)}</label>
+        <label class="adm-campo ${camEx('dias', x, 'tienda')}">${selOp(OPS_TIENDA, x.tienda, `admEx('dias',${i},'tienda',Number(this.value),this)`)}</label></div>
+    </div>`; }).join('')}
+    <div class="adm-nota">💧 El sueldo ×2 cuenta si el sueldo de la semana se paga un día que esté dentro del día especial.</div>`;
+}
+
+// ---------- 🏅 Retos e insignias ----------
+const RETOS_EJ = [['📚', 'Leer un libro', 'Termina un libro y cuéntanoslo', 3], ['🧹', 'Ayudante de la semana', 'Ayuda a recoger todos los días', 3], ['🤝', 'Hacer un amigo nuevo', 'Juega con alguien con quien no sueles jugar', 2], ['🥦', 'Merienda sana toda la semana', '', 2]];
+const INS_EJ = [['🐷', 'Ahorrador', 'saldo', 100, 5], ['💎', 'Gran ahorrador', 'saldo', 300, 10], ['⭐', 'Estrella de la semana', 'pluses_semana', 5, 3], ['😇', 'Semana limpia', 'semanas_sin_multa', 1, 3], ['🔥', 'Racha de 4 semanas limpias', 'semanas_sin_multa', 4, 10], ['🤝', 'Generoso', 'bote_total', 20, 3], ['🎯', 'Retador', 'retos_total', 3, 5], ['🛍️', 'Cliente VIP', 'compras_total', 5, 2]];
+function admRetosEjemplo() { RETOS_EJ.slice().reverse().forEach(([emoji, nombre, texto, premio]) => { if (!ADM.draft.extra.retos.some(r => r.nombre === nombre)) ADM.draft.extra.retos.unshift({ id: nuevoId('r'), emoji, nombre, texto, premio, activo: true }); }); sonar('chispa'); admPintar(); admBarra(); }
+function admInsEjemplo() { INS_EJ.slice().reverse().forEach(([emoji, nombre, tipo, n, premio]) => { if (!ADM.draft.extra.insignias.some(r => r.nombre === nombre)) ADM.draft.extra.insignias.unshift({ id: nuevoId('i'), emoji, nombre, tipo, n, premio, activa: true, texto: '' }); }); sonar('chispa'); admPintar(); admBarra(); }
+function admSecRetos() {
+  const R = ADM.draft.extra.retos, I = ADM.draft.extra.insignias;
+  const ganadas = id => ADM.orig.movs.filter(m => String(m.mid || '').startsWith('I' + id + '-')).length;
+  return `<div class="adm-grupo"><h4>🎯 Retos de la semana <small>${R.filter(r => r.activo !== false).length} activos</small></h4>
+    <div class="adm-nota">Los profes los marcan en la ficha del niño (en ⭐ Pluses). Cada reto se puede conseguir <b>una vez por semana</b> y da su premio. Las familias ven los retos y cuáles ha conseguido.</div>
+    <div class="adm-filtros"><button class="adm-mini" onclick="admRetosEjemplo()">✨ Añadir retos de ejemplo</button></div>
+    <button class="adm-anadir peq" onclick="admExNuevo('retos',{emoji:'🎯',nombre:'',texto:'',premio:2,activo:true})">➕ Crear un reto</button>
+    ${R.map((x, i) => `<div class="adm-item ${esNuevoEx('retos', x) ? 'nuevo' : ''} ${x.activo === false ? 'baja' : ''}" data-q="${esc(x.nombre.toLowerCase())}">
+      <div class="adm-fila"><label class="adm-campo emo ${camEx('retos', x, 'emoji')}"><input value="${esc(x.emoji)}" maxlength="8" oninput="admEx('retos',${i},'emoji',this.value,this)"></label>
+        <label class="adm-campo grande ${camEx('retos', x, 'nombre')}"><input value="${esc(x.nombre)}" maxlength="50" placeholder="Nombre del reto" oninput="admEx('retos',${i},'nombre',this.value,this)"></label>
+        <label class="adm-campo num ${camEx('retos', x, 'premio')}"><input type="number" min="0" inputmode="numeric" value="${x.premio}" oninput="admEx('retos',${i},'premio',Math.max(0,Math.round(Number(this.value)||0)),this)"><small>LM</small></label>${cabItem('retos', i, R.length)}</div>
+      <div class="adm-fila"><label class="adm-campo grande ${camEx('retos', x, 'texto')}"><input value="${esc(x.texto || '')}" maxlength="200" placeholder="Explicación para los niños (opcional)" oninput="admEx('retos',${i},'texto',this.value,this)"></label>
+        <label class="adm-sw ${camEx('retos', x, 'activo')}"><input type="checkbox" ${x.activo !== false ? 'checked' : ''} onchange="admEx('retos',${i},'activo',this.checked,this)"><i></i>Activo</label></div></div>`).join('')}</div>
+  <div class="adm-grupo"><h4>🏅 Insignias que se ganan solas <small>${I.filter(x => x.activa !== false).length} activas</small></h4>
+    <div class="adm-nota">La app las da sola cuando un niño llega a la meta, y le suma el premio. Las familias ven sus insignias y lo que le falta para las demás. Al guardar, los que ya cumplan la meta la ganan en ese momento.</div>
+    <div class="adm-filtros"><button class="adm-mini" onclick="admInsEjemplo()">✨ Añadir insignias de ejemplo</button></div>
+    <button class="adm-anadir peq" onclick="admExNuevo('insignias',{emoji:'🏅',nombre:'',tipo:'saldo',n:50,premio:2,activa:true,texto:''})">➕ Crear una insignia</button>
+    ${I.map((x, i) => `<div class="adm-item ${esNuevoEx('insignias', x) ? 'nuevo' : ''} ${x.activa === false ? 'baja' : ''}" data-q="${esc(x.nombre.toLowerCase())}">
+      <div class="adm-fila"><label class="adm-campo emo ${camEx('insignias', x, 'emoji')}"><input value="${esc(x.emoji)}" maxlength="8" oninput="admEx('insignias',${i},'emoji',this.value,this)"></label>
+        <label class="adm-campo grande ${camEx('insignias', x, 'nombre')}"><input value="${esc(x.nombre)}" maxlength="40" placeholder="Nombre de la insignia" oninput="admEx('insignias',${i},'nombre',this.value,this)"></label>${cabItem('insignias', i, I.length)}</div>
+      <div class="adm-fila"><span class="adm-lbl">Meta</span><label class="adm-campo ${camEx('insignias', x, 'tipo')}">${selOp(Object.keys(INS_TIPOS).map(k => [k, INS_TIPOS[k][0]]), x.tipo, `admEx('insignias',${i},'tipo',this.value,this);admPintar()`)}</label>
+        <label class="adm-campo num ${camEx('insignias', x, 'n')}"><input type="number" min="1" inputmode="numeric" value="${x.n}" oninput="admEx('insignias',${i},'n',Math.max(1,Math.round(Number(this.value)||1)),this)"><small>${esc((INS_TIPOS[x.tipo] || ['', ''])[1])}</small></label></div>
+      <div class="adm-fila"><span class="adm-lbl">Premio</span><label class="adm-campo num ${camEx('insignias', x, 'premio')}"><input type="number" min="0" inputmode="numeric" value="${x.premio}" oninput="admEx('insignias',${i},'premio',Math.max(0,Math.round(Number(this.value)||0)),this)"><small>LM</small></label>
+        <label class="adm-sw ${camEx('insignias', x, 'activa')}"><input type="checkbox" ${x.activa !== false ? 'checked' : ''} onchange="admEx('insignias',${i},'activa',this.checked,this)"><i></i>Activa</label>
+        ${esNuevoEx('insignias', x) ? '' : `<small class="adm-gris">🏅 La tienen ${ganadas(x.id)}</small>`}</div></div>`).join('')}</div>`;
+}
+
+// ---------- ajustes sueltos (límites, aspecto, cerrar la app, copias) ----------
+function admCampoApp(x) {
+  const d = ADM.draft.app, o = ADM.orig.app || {};
+  const val = obj => obj[x.k] !== undefined && obj[x.k] !== '' ? obj[x.k] : x.d;
+  const v = val(d), cam = String(v) !== String(val(o)) ? 'cambiado' : '';
+  let ed;
+  if (x.bool) ed = `<label class="adm-sw ${cam}"><input type="checkbox" ${v ? 'checked' : ''} onchange="admApp('${x.k}',this.checked,this)"><i></i></label>`;
+  else if (x.op) ed = `<label class="adm-campo ${cam}">${selOp(x.op, v, `admApp('${x.k}',${typeof x.d === 'number' ? 'Number(this.value)' : 'this.value'},this)`)}</label>`;
+  else if (x.num) ed = `<label class="adm-campo num ${cam}"><input type="number" inputmode="numeric" min="${x.min}" max="${x.max}" value="${v}" oninput="admApp('${x.k}',Math.max(${x.min},Math.min(${x.max},Math.round(Number(this.value)||0))),this)"><small>${esc(x.u || '')}</small></label>`;
+  else if (x.fecha) ed = `<label class="adm-campo ${cam}"><input type="datetime-local" value="${v ? aLocal(v) : ''}" onchange="admApp('${x.k}',this.value?new Date(this.value).toISOString():'',this)"></label>`;
+  else ed = `<label class="adm-campo grande ${cam}"><input value="${esc(d[x.k] || '')}" placeholder="${esc(x.ph || x.d || '')}" maxlength="${x.max || 100}" oninput="admApp('${x.k}',this.value,this)"></label>`;
+  const ayuda = x.num && !v && x.min === 0 ? 'Sin límite' : x.h || '';
+  return `<div class="adm-item adm-ajuste" data-q="${esc((x.t + ' ' + (x.h || '')).toLowerCase())}"><div class="adm-aj-t"><b>${esc(x.t)}</b>${ayuda ? `<small>${esc(ayuda)}</small>` : ''}</div>${ed}</div>`;
+}
+const camposApp = g => APP_DEF.filter(x => x.g === g).map(admCampoApp).join('');
+function admSecLimites() {
+  return `<div class="adm-nota">🚦 Reglas que la app cumple sola. <b>0 = sin límite.</b> Si un profe intenta pasarse, la app no le deja y le dice por qué.</div>${camposApp('l')}`;
+}
+function admSecCerrar() {
+  const p = cerradaPorDraft('panel'), f = cerradaPorDraft('familias');
+  return `<div class="adm-estado-grande ${p || f ? 'rojo' : 'verde'}">${p || f ? `🚧 Cerrado: ${[p ? 'panel de profes' : '', f ? 'familias' : ''].filter(Boolean).join(' y ')}` : '✅ La app está abierta para todos'}</div>
+    <div class="adm-nota">🚧 Para hacer cambios tranquilos o si algo va mal. Mientras está cerrada, los profes ven un cartel y no pueden apuntar; tú sí puedes, porque tienes el modo admin abierto. Se aplica al darle a 💾 Guardar.</div>${camposApp('m')}`;
+}
+function cerradaPorDraft(cual) { const d = ADM.draft.app; if (d['mant_' + cual] !== true) return false; const h = d.mant_hasta; return !(h && new Date(h) < new Date()); }
+
+// ---------- 🖼️ Aspecto ----------
+function admSecAspecto() {
+  const temas = APP_DEF.filter(x => x.g === 'a' && x.tema);
+  return `<div class="adm-grupo"><h4>🖼️ Foto de fondo</h4>
+      <div class="adm-item img-item"><div class="img-prev fondo" style="${IMG.fondo ? `background-image:url('${IMG.fondo}')` : ''}">${IMG.fondo ? '' : '<span>Sin foto</span>'}</div>
+        <div class="img-bts"><label class="btn ancho">📷 ${IMG.fondo ? 'Cambiar la foto' : 'Subir una foto'}<input type="file" accept="image/*" hidden onchange="admSubirImg('fondo',this.files[0]);this.value=''"></label>${IMG.fondo ? `<button class="btn l ancho" onclick="admQuitarImg('fondo')">🗑️ Quitar la foto</button>` : ''}
+        <small class="adm-gris">Se cambia al momento en todos los móviles (sin Guardar). Una foto del centro, del grupo o del paisaje queda genial.</small></div></div>
+      ${admCampoApp(APP_POR_K.fondo_foto)}</div>
+    <div class="adm-grupo"><h4>💧 Logo</h4>
+      <div class="adm-item img-item"><div class="img-prev logo"><img src="${LOGO}" alt=""></div>
+        <div class="img-bts"><label class="btn ancho">📷 ${IMG.logo ? 'Cambiar el logo' : 'Poner otro logo'}<input type="file" accept="image/*" hidden onchange="admSubirImg('logo',this.files[0]);this.value=''"></label>${IMG.logo ? `<button class="btn l ancho" onclick="admQuitarImg('logo')">↩️ Volver a la moneda de siempre</button>` : ''}
+        <small class="adm-gris">Mejor una imagen cuadrada (PNG con fondo transparente queda mejor). Sale arriba, en la moneda de las familias y en el menú.</small></div></div></div>
+    <div class="adm-grupo" data-sin-moneda><h4>🪙 La moneda</h4><div class="adm-nota">Cambia «Lluvimonedas» y «LM» en toda la app (también lo que ven las familias).</div>${['moneda_nombre', 'moneda_una', 'moneda_abrev'].map(k => admCampoApp(APP_POR_K[k])).join('')}</div>
+    <div class="adm-grupo"><h4>🎵 Sonidos</h4>${admCampoApp(APP_POR_K.sonidos)}<div class="adm-filtros">${SONIDOS_EST.filter(s => s[0] !== 'silencio').map(([k, t]) => `<button class="adm-mini" onclick="probarSonido('${k}')">▶️ ${t}</button>`).join('')}</div>
+      <div class="adm-nota">Es el sonido de todos los móviles y ordenadores. El volumen sí lo elige cada uno.</div></div>
+    <div class="adm-grupo"><h4>🌙 Modo oscuro</h4>${admCampoApp(APP_POR_K.oscuro)}</div>
+    <div class="adm-grupo"><h4>🎉 Temas por fechas</h4><div class="adm-nota">Vienen apagados. Los que enciendas se ponen solos en sus fechas, con su decoración, colores y dibujitos que caen. Navidad y Reyes están en 🧩 Funciones.</div>
+      ${temas.map(x => { const [a, b] = rangoTema(x.tema); return admCampoApp({ ...x, h: `Del ${a.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} al ${b.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}` }); }).join('')}
+      <div class="adm-filtros">${Object.keys(TEMAS).map(k => `<button class="adm-mini" onclick="probarTema('${k}')">👀 ${TEMAS[k].e} ${TEMAS[k].n}</button>`).join('')}<button class="adm-mini" onclick="probarTema('')">↩️ Quitar la prueba</button></div></div>`;
+}
+function probarSonido(k) { SONIDO_PRUEBA = k; sonar('moneda'); setTimeout(() => sonar('chispa'), 250); setTimeout(() => { SONIDO_PRUEBA = ''; }, 900); }
+function probarTema(k) { PRUEBA_TEMA = !!k; OPC.fiestas = k || 'auto'; aplicarOpciones(); const y = scrollY; pintarPanel(false); scrollTo(0, y); toast(k ? `👀 Así se ve ${TEMAS[k].e} ${TEMAS[k].n} (solo en este móvil, hasta que recargues)` : '↩️ Prueba quitada'); }
+function reducirImg(file, max, tipo, calidad) {
+  return new Promise((ok, mal) => {
+    if (!file || !/^image\//.test(file.type)) return mal(new Error('Eso no es una imagen'));
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height)), w = Math.round(im.width * k), h = Math.round(im.height * k);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(im, 0, 0, w, h); URL.revokeObjectURL(url);
+      ok(c.toDataURL(tipo, calidad));
+    };
+    im.onerror = () => mal(new Error('No se puede abrir esa imagen'));
+    im.src = url;
+  });
+}
+async function admSubirImg(k, file) {
+  try {
+    let data = k === 'fondo' ? await reducirImg(file, 1600, 'image/jpeg', 0.72) : await reducirImg(file, 256, 'image/png');
+    if (k === 'fondo' && data.length > 600000) data = await reducirImg(file, 1100, 'image/jpeg', 0.6);
+    if (k === 'logo' && data.length > 200000) data = await reducirImg(file, 256, 'image/jpeg', 0.85);
+    const r = await api('adminImagen', { adm: ADM.token, k, data }, k === 'fondo' ? '🖼️ Subiendo la foto' : '💧 Subiendo el logo');
+    IMG[k] = data; IMG.h[k] = r.img[k]; guardarImg();
+    if (k === 'logo') ponerLogo(data);
+    setEstado(r.estado); sonar('ok'); toast(k === 'fondo' ? '🖼️ Foto de fondo puesta' : '💧 Logo cambiado', 'g');
+    const y = scrollY; pintarPanel(false); scrollTo(0, y);
+  } catch (e) { if (!admCaducado(e)) { sonar('error'); toast(e.message, 'r'); } }
+}
+async function admQuitarImg(k) {
+  if (!confirm(k === 'fondo' ? '¿Quitar la foto de fondo?' : '¿Volver al logo de siempre?')) return;
+  try {
+    const r = await api('adminImagen', { adm: ADM.token, k, data: '' }, 'Quitando');
+    IMG[k] = ''; delete IMG.h[k]; guardarImg(); if (k === 'logo') ponerLogo('');
+    setEstado(r.estado); sonar('cerrar'); toast('Hecho', 'g');
+    const y = scrollY; pintarPanel(false); scrollTo(0, y);
+  } catch (e) { if (!admCaducado(e)) toast(e.message, 'r'); }
+}
+
+// ---------- 📈 Estadísticas ----------
+const ST = { per: 28, nino: '' };
+function stMovs() {
+  const desde = ST.per ? Date.now() - ST.per * 864e5 : 0;
+  return ADM.orig.movs.filter(m => m.id !== 'BOTE' && (!ST.nino || m.id === ST.nino) && new Date(m.fecha).getTime() >= desde);
+}
+function stTop(lista, clave, n = 8) {
+  const c = {}; lista.forEach(m => { const k = clave(m); if (!k) return; c[k] = c[k] || { k, n: 0, lm: 0, e: m.emoji }; c[k].n++; c[k].lm += m.importe; });
+  return Object.values(c).sort((a, b) => b.n - a.n || Math.abs(b.lm) - Math.abs(a.lm)).slice(0, n);
+}
+function stBarras(L, color) {
+  if (!L.length) return '<div class="adm-vacio">Nada en este periodo.</div>';
+  const max = Math.max(...L.map(x => x.n));
+  return `<div class="st-barras">${L.map(x => `<div class="st-b"><span class="st-e">${esc(x.e || '')}</span><div class="st-t"><b>${esc(x.k)}</b><div class="st-bar"><i style="width:${Math.round(100 * x.n / max)}%;background:${color}"></i></div></div><em>${x.n}×</em></div>`).join('')}</div>`;
+}
+function stSemanas(movs, nSem) {
+  const lun = lunesLocal(), S2 = [];
+  for (let w = nSem - 1; w >= 0; w--) {
+    const ini = masDias(lun, -7 * w), fin = masDias(ini, 7);
+    const mm = movs.filter(m => { const f = new Date(m.fecha); return f >= ini && f < fin; });
+    S2.push({ ini, ganado: mm.filter(m => (m.tipo === 'sueldo' || m.tipo === 'plus') && m.importe > 0).reduce((s, m) => s + m.importe, 0),
+      multas: -mm.filter(m => m.tipo === 'multa' && m.importe < 0).reduce((s, m) => s + m.importe, 0),
+      gastado: -mm.filter(m => (m.tipo === 'tienda' || m.tipo === 'bote') && m.importe < 0).reduce((s, m) => s + m.importe, 0) });
+  }
+  return S2;
+}
+function stGrafica(sem) {
+  const W = innerWidth >= 900 ? 1000 : 640, H = 220, pad = 30, max = Math.max(10, ...sem.flatMap(s => [s.ganado, s.multas, s.gastado]));
+  const bw = (W - pad * 2) / sem.length, b = Math.max(4, Math.min(16, bw / 4.2));
+  const y = v => H - 26 - (H - 46) * v / max;
+  const lineas = [0, .5, 1].map(k => `<line x1="${pad}" x2="${W - 6}" y1="${y(max * k)}" y2="${y(max * k)}" class="st-linea"/><text x="${pad - 6}" y="${y(max * k) + 4}" text-anchor="end" class="st-txt">${Math.round(max * k)}</text>`).join('');
+  const barras = sem.map((s, i) => { const x = pad + i * bw + bw / 2; return [['ganado', '#22B573', -1.15], ['gastado', '#FFB020', 0], ['multas', '#EF4B4B', 1.15]].map(([k, c, o]) => `<rect x="${x + o * b - b / 2}" y="${y(s[k])}" width="${b}" height="${Math.max(0, H - 26 - y(s[k]))}" rx="3" fill="${c}"><title>${k}: ${s[k]}</title></rect>`).join('') + `<text x="${x}" y="${H - 8}" text-anchor="middle" class="st-txt">${s.ini.getDate()}/${s.ini.getMonth() + 1}</text>`; }).join('');
+  return `<svg class="st-graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica por semanas">${lineas}${barras}</svg>
+    <div class="st-ley"><span><i style="background:#22B573"></i>Ganado</span><span><i style="background:#FFB020"></i>Gastado</span><span><i style="background:#EF4B4B"></i>Multas</span></div>`;
+}
+function admSecStats() {
+  const movs = stMovs(), ninos = ADM.orig.ninos.filter(n => n.activo), todos = ADM.orig.movs;
+  const sum = f => movs.filter(f).reduce((s, m) => s + m.importe, 0);
+  const ganado = sum(m => (m.tipo === 'sueldo' || m.tipo === 'plus') && m.importe > 0), multas = -sum(m => m.tipo === 'multa' && m.importe < 0), gastado = -sum(m => (m.tipo === 'tienda' || m.tipo === 'bote') && m.importe < 0);
+  const nSem = ST.per === 7 ? 4 : ST.per === 28 ? 8 : ST.per === 91 ? 13 : 16;
+  const porNino = ninos.map(n => { const mm = movs.filter(m => m.id === n.id); return { n, saldo: todos.filter(m => m.id === n.id).reduce((s, m) => s + m.importe, 0), pluses: mm.filter(m => m.tipo === 'plus' && m.importe > 0).length, multas: mm.filter(m => m.tipo === 'multa' && m.importe < 0).length, bote: -mm.filter(m => m.tipo === 'bote' && m.importe < 0).reduce((s, m) => s + m.importe, 0), compras: mm.filter(m => m.tipo === 'tienda' && m.importe < 0).length }; });
+  const rank = (campo, menos = false, cuantos = 5) => porNino.slice().sort((a, b) => menos ? a[campo] - b[campo] : b[campo] - a[campo]).slice(0, cuantos);
+  const medalla = i => ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'][i];
+  const tarjRank = (tit, campo, suf, menos) => { const L = rank(campo, menos); return `<div class="card st-rank"><h3>${tit}</h3>${!menos && !(L[0] && L[0][campo]) ? '<div class="adm-vacio" style="padding:14px">Nadie todavía</div>' : L.map((x, i) => `<div><span>${medalla(i)}</span><b>${esc(x.n.nombre)}</b><em>${x[campo]}${suf}</em></div>`).join('')}</div>`; };
+  return `<div class="adm-filtros st-filtros">${[[7, 'Esta semana'], [28, '4 semanas'], [91, '3 meses'], [0, 'Todo']].map(([p, t]) => `<button class="adm-mini ${ST.per === p ? 'azul' : ''}" onclick="ST.per=${p};admPintar()">${t}</button>`).join('')}
+      <select onchange="ST.nino=this.value;admPintar()"><option value="">👥 Todo el grupo</option>${ninos.map(n => `<option value="${n.id}" ${ST.nino === n.id ? 'selected' : ''}>${esc(n.nombre)}</option>`).join('')}</select>
+      <button class="adm-mini azul" onclick="informeImprimir()">🖨️ Informe para imprimir</button></div>
+    <div class="st-cifras"><div class="g"><b>+${ganado}</b><small>LM ganadas</small></div><div class="o"><b>−${gastado}</b><small>LM gastadas</small></div><div class="r"><b>−${multas}</b><small>LM en multas</small></div><div><b>${movs.length}</b><small>apuntes</small></div></div>
+    <div class="card"><h3>📊 Semana a semana ${ST.nino ? '· ' + esc(nomNino(ST.nino)) : ''}</h3>${stGrafica(stSemanas(ST.nino ? todos.filter(m => m.id === ST.nino) : todos.filter(m => m.id !== 'BOTE'), nSem))}</div>
+    ${ST.nino ? '' : `<div class="st-ranks">${tarjRank('🐷 Más ahorrado (ahora)', 'saldo', ' LM')}${tarjRank('⭐ Más pluses', 'pluses', '')}${tarjRank('😇 Menos multas', 'multas', '', true)}${tarjRank('🤝 Más generoso con el Bote', 'bote', ' LM')}</div>`}
+    <div class="st-ranks dos"><div class="card"><h3>🛍️ Lo más comprado</h3>${stBarras(stTop(movs.filter(m => m.tipo === 'tienda' && m.importe < 0), m => m.concepto), '#FFB020')}</div>
+      <div class="card"><h3>⚠️ Las multas que más se ponen</h3>${stBarras(stTop(movs.filter(m => m.tipo === 'multa' && m.importe < 0), m => m.concepto), '#EF4B4B')}</div>
+      <div class="card"><h3>⭐ Los pluses que más se dan</h3>${stBarras(stTop(movs.filter(m => m.tipo === 'plus' && m.importe > 0 && !/^Insignia: /.test(m.concepto)), m => m.concepto.replace(/ \(×\d\)$/, '')), '#22B573')}</div>
+      <div class="card"><h3>📅 Qué día se apunta más</h3>${stBarras(['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((d, i) => ({ k: d, n: movs.filter(m => (new Date(m.fecha).getDay() + 6) % 7 === i && m.tipo !== 'sueldo').length, e: '' })).filter(x => x.n).sort((a, b) => b.n - a.n), '#2A86DD')}</div></div>`;
+}
+function informeImprimir() {
+  const movs = stMovs(), todos = ADM.orig.movs, ninos = ADM.orig.ninos.filter(n => n.activo && (!ST.nino || n.id === ST.nino));
+  const per = { 7: 'Esta semana', 28: 'Últimas 4 semanas', 91: 'Últimos 3 meses', 0: 'Desde el principio' }[ST.per];
+  const filas = ninos.map(n => { const mm = movs.filter(m => m.id === n.id), s = f => mm.filter(f).reduce((a, m) => a + m.importe, 0);
+    return { n: n.nombre, g: s(m => (m.tipo === 'sueldo' || m.tipo === 'plus') && m.importe > 0), mu: -s(m => m.tipo === 'multa' && m.importe < 0), ga: -s(m => (m.tipo === 'tienda' || m.tipo === 'bote') && m.importe < 0), nm: mm.filter(m => m.tipo === 'multa' && m.importe < 0).length, saldo: todos.filter(m => m.id === n.id).reduce((a, m) => a + m.importe, 0) }; });
+  const tot = k => filas.reduce((a, f) => a + f[k], 0);
+  const bote = todos.filter(m => m.id === 'BOTE').reduce((a, m) => a + m.importe, 0);
+  const topM = stTop(movs.filter(m => m.tipo === 'multa' && m.importe < 0), m => m.concepto, 5), topT = stTop(movs.filter(m => m.tipo === 'tienda' && m.importe < 0), m => m.concepto, 5);
+  const centro = (S.estado && S.estado.centro) || 'Centro Lluvia', ab = MON.abrev;
+  const detalle = ST.nino ? `<h2>Movimientos</h2><table><tr><th>Fecha</th><th>Concepto</th><th class="n">${ab}</th></tr>${movs.slice().sort((a, b) => a.fecha.localeCompare(b.fecha)).map(m => `<tr><td>${new Date(m.fecha).toLocaleDateString('es-ES')}</td><td>${esc(m.emoji)} ${esc(m.concepto)}</td><td class="n ${m.importe < 0 ? 'neg' : 'pos'}">${m.importe > 0 ? '+' : ''}${m.importe}</td></tr>`).join('')}</table>` : '';
+  const html = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Informe ${esc(centro)}</title><style>
+    body{font-family:Poppins,system-ui,sans-serif;color:#1F2A44;margin:28px;font-size:13px} h1{font-size:22px;margin:0 0 2px} h2{font-size:15px;margin:22px 0 8px;color:#123E86}
+    .sub{color:#6B7590;margin-bottom:16px} .cab{display:flex;align-items:center;gap:14px;border-bottom:3px solid #1E63C9;padding-bottom:12px;margin-bottom:10px} .cab img{width:56px;height:56px}
+    table{width:100%;border-collapse:collapse} th,td{padding:6px 8px;border-bottom:1px solid #E3E9F3;text-align:left} th{background:#EEF4FC;font-size:12px} .n{text-align:right} .pos{color:#159A63} .neg{color:#D33}
+    .tot td{font-weight:800;border-top:2px solid #1E63C9} .cifras{display:flex;gap:10px} .cifras div{flex:1;background:#F3F7FD;border-radius:12px;padding:10px;text-align:center} .cifras b{display:block;font-size:20px}
+    .dos{display:flex;gap:18px} .dos>div{flex:1} .pie{margin-top:26px;color:#6B7590;font-size:11px;text-align:center} @media print{body{margin:10mm} .no{display:none}}
+    .no{position:fixed;top:12px;right:12px;padding:10px 16px;border-radius:12px;border:none;background:#1E63C9;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+  </style></head><body><button class="no" onclick="print()">🖨️ Imprimir</button>
+  <div class="cab"><img src="${LOGO}" alt=""><div><h1>Informe de ${esc(MON.nombre)}${ST.nino ? ' · ' + esc(nomNino(ST.nino)) : ''}</h1><div class="sub">${esc(centro)} · ${per} · hecho el ${new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</div></div></div>
+  <div class="cifras"><div><b class="pos">+${tot('g')}</b>ganado</div><div><b>−${tot('ga')}</b>gastado</div><div><b class="neg">−${tot('mu')}</b>en multas</div><div><b>${bote}</b>en el Bote</div></div>
+  <h2>Por niño</h2><table><tr><th>Niño</th><th class="n">Ganado</th><th class="n">Multas</th><th class="n">Nº multas</th><th class="n">Gastado</th><th class="n">Saldo ahora</th></tr>
+  ${filas.map(f => `<tr><td>${esc(f.n)}</td><td class="n pos">+${f.g}</td><td class="n neg">−${f.mu}</td><td class="n">${f.nm}</td><td class="n">−${f.ga}</td><td class="n"><b>${f.saldo} ${ab}</b></td></tr>`).join('')}
+  ${ST.nino ? '' : `<tr class="tot"><td>Total</td><td class="n pos">+${tot('g')}</td><td class="n neg">−${tot('mu')}</td><td class="n">${tot('nm')}</td><td class="n">−${tot('ga')}</td><td class="n">${tot('saldo')} ${ab}</td></tr>`}</table>
+  <div class="dos"><div><h2>Multas más puestas</h2><table>${topM.map(x => `<tr><td>${esc(x.e)} ${esc(x.k)}</td><td class="n">${x.n}×</td></tr>`).join('') || '<tr><td>Ninguna 😇</td></tr>'}</table></div>
+  <div><h2>Lo más comprado</h2><table>${topT.map(x => `<tr><td>${esc(x.e)} ${esc(x.k)}</td><td class="n">${x.n}×</td></tr>`).join('') || '<tr><td>Nada</td></tr>'}</table></div></div>
+  ${detalle}<div class="pie">Lluvibanco · ${esc(centro)}</div><script>setTimeout(()=>print(),400)<\/script></body></html>`;
+  const w = window.open('', '_blank');
+  if (!w) { toast('El navegador ha bloqueado la ventana: déjale abrir ventanas nuevas', 'o'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  sonar('ok');
+}
+
+// ---------- 💾 Copias ----------
+function admSecCopias() {
+  const C = ADM.orig.copias || [], u = ADM.orig.ultimaCopia;
+  return `<div class="adm-nota">💾 Las copias se guardan dentro de la hoja de Google, en pestañas escondidas. Si algo se rompe o se borra sin querer, puedes volver a una copia. Antes de volver, la app guarda otra copia de cómo estaba, por si acaso.</div>
+    <button class="adm-sis-bt" onclick="admHacerCopia()"><span>💾</span><div><b>Hacer una copia ahora</b><small>${u ? 'La última se hizo el ' + new Date(u).toLocaleString('es-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'Todavía no se ha hecho ninguna'}</small></div></button>
+    ${camposApp('k')}
+    <div class="adm-grupo"><h4>🗂️ Copias guardadas <small>${C.length}</small></h4>
+    ${C.length ? C.map(c => `<div class="adm-item copia"><div class="adm-fila"><span class="cop-e">${/Autom/.test(c.motivo) ? '⏱️' : /Antes/.test(c.motivo) ? '🛟' : '💾'}</span><div style="flex:1"><b>${esc(fechaCopia(c.id))}</b><small class="adm-gris">${esc(c.motivo || 'Copia')} · ${c.ninos || '?'} niños · ${(c.movs || 0).toLocaleString('es-ES')} movimientos${c.completa ? '' : ' · ⚠️ incompleta'}</small></div>
+      <button class="adm-mini" onclick="admVolverCopia('${esc(c.id)}')" ${c.completa ? '' : 'disabled'}>♻️ Volver a esta</button><button class="adm-x" onclick="admBorrarCopia('${esc(c.id)}')" aria-label="Borrar copia">🗑️</button></div></div>`).join('') : '<div class="adm-vacio">Aún no hay copias. La primera automática se hace sola la próxima vez que alguien apunte algo.</div>'}</div>
+    <button class="adm-sis-bt" onclick="admCopia()"><span>⬇️</span><div><b>Descargar una copia en este aparato</b><small>Un archivo con todos los niños, movimientos, catálogo y ajustes</small></div></button>`;
+}
+function fechaCopia(id) { const m = String(id).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2})\.(\d{2})/); if (!m) return id; return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+async function admHacerCopia() {
+  try { const r = await api('adminCopia', { adm: ADM.token, motivo: 'Manual' }, '💾 Haciendo la copia'); ADM.orig.copias = r.copias; ADM.orig.ultimaCopia = Date.now(); sonar('ok'); toast('💾 Copia hecha', 'g'); admPintar(); }
+  catch (e) { if (!admCaducado(e)) toast(e.message, 'r'); }
+}
+async function admVolverCopia(id) {
+  if (admCambios().length) return admPreguntarSalir(() => admVolverCopia(id));
+  if (!confirm(`♻️ ¿Volver a la copia del ${fechaCopia(id)}?\n\nLos niños, movimientos, catálogo y ajustes quedarán como estaban entonces. Lo de después se pierde (pero antes se guarda una copia de cómo está ahora, por si te arrepientes).`)) return;
+  try {
+    const r = await api('adminVolver', { adm: ADM.token, id }, '♻️ Volviendo a la copia');
+    admBorrador(r.datos); setEstado(r.estado); sonar('fanfarria'); toast('♻️ Hecho. Si te arrepientes, vuelve a la copia «Antes de volver…»', 'g');
+    const y = scrollY; pintarPanel(false); scrollTo(0, y);
+  } catch (e) { if (!admCaducado(e)) toast(e.message, 'r'); }
+}
+async function admBorrarCopia(id) {
+  if (!confirm(`¿Borrar para siempre la copia del ${fechaCopia(id)}?`)) return;
+  try { const r = await api('adminBorrarCopia', { adm: ADM.token, id }, 'Borrando la copia'); ADM.orig.copias = r.copias; sonar('cerrar'); toast('🗑️ Copia borrada'); admPintar(); }
+  catch (e) { if (!admCaducado(e)) toast(e.message, 'r'); }
+}
+
+// ---------- 📜 Historial del admin ----------
+function admSecHist() {
+  const H = ADM.orig.historial || [];
+  if (!H.length) return '<div class="adm-nota">📜 Aquí sale todo lo que se cambie desde el modo admin: qué, cuándo y el detalle.</div><div class="adm-vacio">Todavía no hay nada.</div>';
+  let dia = '';
+  return `<div class="adm-nota">📜 Todo lo que se ha cambiado desde el modo admin (lo más nuevo arriba). Se guarda en la pestaña «Historial admin» de la hoja.</div>` + H.map(h => {
+    const d = new Date(h.f), k = d.toDateString(), cab = k !== dia ? `<div class="hist-dia">${d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}</div>` : '';
+    dia = k;
+    return `${cab}<div class="adm-item hist" data-q="${esc((h.q + ' ' + h.d).toLowerCase())}"><span class="hist-h">${d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</span><b>${esc(h.q)}</b><span class="hist-d">${esc(h.d)}</span></div>`;
+  }).join('');
+}
+
+// ---------- la app cerrada: los profes ven el cartel (el admin no) ----------
+const pintarPanelNormal = pintarPanel;
+pintarPanel = function (anim) {
+  const cerrada = S.estado && !ADM.token ? cerradaPor('panel') : '';
+  if (cerrada) return pintarCerradoPanel(cerrada);
+  pintarPanelNormal(anim);
+  if (ADM.token && S.estado && cerradaPor('panel') && !document.querySelector('.aviso-cerrada')) document.querySelector('.panel-head')?.insertAdjacentHTML('afterend', '<div class="aviso-app aviso-cerrada">🚧 La app está cerrada para los profes. Tú la ves porque tienes el modo admin abierto.</div>');
+  setTimeout(() => { if (S.tab === 'ninos' && !S.abierto) avisosPopup('profes'); }, 900);
 };
 
 /* ============================ ARRANQUE ============================ */
