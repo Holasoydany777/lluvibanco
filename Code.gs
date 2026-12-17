@@ -67,27 +67,27 @@ const CATALOGO_INICIAL = [
   ['plus', 'Reto de la semana', 2, '🎯'],
   ['plus', 'Lluvi-reparación', 1, '🔄'],
   // 🟡 Multas leves (−1)
-  ['multa', 'Palabrota', -1, '🤬'],
-  ['multa', 'No cumplir una norma', -1, '📏'],
-  ['multa', 'Mal uso del agua', -1, '🚰'],
-  ['multa', 'Correr dentro del centro', -1, '🏃'],
-  ['multa', 'Estar en el centro con juguetes sin permiso', -1, '🧸'],
-  ['multa', 'No lavarse las manos con jabón', -1, '🧼'],
-  ['multa', 'Gritar en la hora de deberes', -1, '📢'],
-  ['multa', 'Jugar con la comida o tirarla', -1, '🍞'],
+  ['multa', 'Palabrota', -5, '🤬'],
+  ['multa', 'No cumplir una norma', -5, '📏'],
+  ['multa', 'Mal uso del agua', -5, '🚰'],
+  ['multa', 'Correr dentro del centro', -5, '🏃'],
+  ['multa', 'Estar en el centro con juguetes sin permiso', -5, '🧸'],
+  ['multa', 'No lavarse las manos con jabón', -5, '🧼'],
+  ['multa', 'Gritar en la hora de deberes', -5, '📢'],
+  ['multa', 'Jugar con la comida o tirarla', -5, '🍞'],
   // 🟠 Multas graves (−3)
-  ['multa', 'No traer agenda o deberes', -3, '🎒'],
-  ['multa', 'Coger cosas de otro sin permiso', -3, '👜'],
-  ['multa', 'Insultar a un compañero', -3, '🗯️'],
-  ['multa', 'Burlarse de un compañero', -3, '🤭'],
-  ['multa', 'Mal uso del baño', -3, '🚽'],
-  ['multa', 'Faltar al respeto a un educador', -3, '🙅'],
-  ['multa', 'No hacer la tarea', -3, '📝'],
-  ['multa', 'Salir de la sala sin permiso', -3, '🚪'],
-  ['multa', 'Romper material', -3, '🔨'],
+  ['multa', 'No traer agenda o deberes', -10, '🎒'],
+  ['multa', 'Coger cosas de otro sin permiso', -10, '👜'],
+  ['multa', 'Insultar a un compañero', -10, '🗯️'],
+  ['multa', 'Burlarse de un compañero', -10, '🤭'],
+  ['multa', 'Mal uso del baño', -10, '🚽'],
+  ['multa', 'Faltar al respeto a un educador', -10, '🙅'],
+  ['multa', 'No hacer la tarea', -10, '📝'],
+  ['multa', 'Salir de la sala sin permiso', -10, '🚪'],
+  ['multa', 'Romper material', -10, '🔨'],
   // 🔴 Multas muy graves (−5)
-  ['multa', 'Empujar o pegar a un compañero', -5, '✋'],
-  ['multa', 'Tirar cosas a alguien', -5, '🥏'],
+  ['multa', 'Empujar o pegar a un compañero', -15, '✋'],
+  ['multa', 'Tirar cosas a alguien', -15, '🥏'],
   ['multa', 'Incidencia: toda la semana sin sueldo', 0, '🚨'],
   // 💧 Premios Gota (15)
   ['tienda', 'Chuche sorpresa', -15, '🍬'],
@@ -158,6 +158,28 @@ function ponerValoresNuevosMultas() {
   return cambiadas;
 }
 
+// Vuelve a poner las multas con los valores de antes (lo pidió Carla, dic 2026): leves −1 → −5, graves −3 → −10, muy graves −5 → −15.
+// Se cambian todas de una vez (así ninguna se convierte dos veces). Solo se aplica una vez (queda apuntado en Config como MULTAS_V3).
+function volverMultasAntiguas() {
+  if (conf_('MULTAS_V3')) { Logger.log('Las multas ya tenían los valores de antes'); return 0; }
+  const sh = hoja_(HOJA_CAT), filas = sh.getDataRange().getValues();
+  const mapa = { '-1': -5, '-3': -10, '-5': -15 };
+  let cambiadas = 0;
+  const raras = [];
+  for (let i = 1; i < filas.length; i++) {
+    if (String(filas[i][0]) !== 'multa' || Number(filas[i][2]) === 0) continue;
+    const v = mapa[String(Number(filas[i][2]))];
+    if (v !== undefined) { sh.getRange(i + 1, 3).setValue(v); cambiadas++; }
+    else raras.push(filas[i][1] + ' (' + filas[i][2] + ')');
+  }
+  setConf_('MULTAS_V3', 'sí', 'Las multas volvieron a los valores de antes (leves −5, graves −10, muy graves −15)');
+  invalidar_();
+  Logger.log('Multas cambiadas: ' + cambiadas + (raras.length ? ' · sin tocar (valor distinto): ' + raras.join(', ') : ''));
+  const L = limites_();
+  if (L.multaMax && L.multaMax < 15) Logger.log('OJO: en el admin (Límites) hay puesto un máximo por multa de ' + L.multaMax + ' LM: las multas de más se quedarán en ' + L.multaMax);
+  return cambiadas;
+}
+
 /* ============================ ENTRADA WEB ============================ */
 
 function doGet(e) {
@@ -197,6 +219,7 @@ function manejar_(d) {
     case 'fotos':      return fotos_();
     case 'foto':       return conLock_(() => { guardarFoto_(d.id, d.foto); invalidar_(); return { estado: estado_(), fotos: fotos_().fotos }; });
     case 'diario':     return diario_(d.dias);
+    case 'nominas':    return nominas_(d.atras);
     case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
     case 'sueldo':     return conLock_(() => tras_(sueldo_(d.pagos || d.ids || []), null));
     case 'deshacerSueldo': return conLock_(() => tras_(deshacerSueldoSemana_(d.id), null));
@@ -2042,3 +2065,24 @@ function borrarCopia_(id) {
 }
 // Ejecutar a mano desde el editor si quieres una copia ya
 function hacerCopiaAhora() { Logger.log('Copia hecha: ' + hacerCopia_('Desde el editor')); }
+
+/* ============================ NÓMINAS DE LA SEMANA ============================ */
+// Extracto de cada niño para una semana (de lunes a domingo): con cuánto empezó, todo lo que pasó y con cuánto acaba.
+// atras = 0 → esta semana, 1 → la semana pasada… Solo lee, no cambia nada.
+function nominas_(atras) {
+  atras = Math.max(0, Math.min(52, Math.round(Number(atras) || 0)));
+  const desde = lunes_(); desde.setDate(desde.getDate() - 7 * atras);
+  const hasta = new Date(desde); hasta.setDate(hasta.getDate() + 7);
+  const movs = movs_();
+  const ninos = ninos_().map(n => {
+    const suyos = movs.filter(m => m.id === n.id);
+    const inicio = suyos.filter(m => m.fecha < desde).reduce((s, m) => s + m.importe, 0);
+    const sem = suyos.filter(m => m.fecha >= desde && m.fecha < hasta).sort((a, b) => a.fecha - b.fecha);
+    return {
+      id: n.id, nombre: n.nombre, diasSem: n.diasSem, saldoInicio: inicio,
+      saldoFin: inicio + sem.reduce((s, m) => s + m.importe, 0),
+      movs: sem.map(m => ({ f: m.fecha.toISOString(), t: m.tipo, c: m.concepto, e: m.emoji, i: m.importe })),
+    };
+  });
+  return { desde: desde.toISOString(), hasta: new Date(hasta.getTime() - 1).toISOString(), atras: atras, centro: conf_('NOMBRE_CENTRO') || 'Centro Lluvia', icl: icl_(), ninos: ninos };
+}

@@ -1776,6 +1776,89 @@
   html.oscuro input, html.oscuro select, html.oscuro textarea{ color:var(--tinta); }
 
   /* 🌙 FIN OSCURO */
+
+  /* ===== 🧾 Nóminas ===== */
+  .nom-vista{ position:fixed; inset:0; z-index:80; background:#E9EEF6; overflow:auto; -webkit-overflow-scrolling:touch; }
+  body.nom-abierta{ overflow:hidden; }
+  .nom-barra{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:10px 14px; padding-top:calc(10px + env(safe-area-inset-top)); background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 2px 14px rgba(20,40,90,.1); }
+  .nom-volver{ background:#EEF3FB; color:var(--azul-osc); font-weight:800; padding:9px 13px; border-radius:12px; font-size:14px; }
+  .nom-tit{ font-weight:800; color:var(--azul-osc); font-size:17px; margin-right:auto; }
+  .nom-barra select{ font:inherit; font-size:13.5px; font-weight:700; color:var(--azul-osc); background:#EEF3FB; border:none; border-radius:12px; padding:9px 10px; max-width:46vw; }
+  .nom-dos{ display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; color:var(--azul-osc); }
+  .nom-imprimir{ background:var(--verde); color:#fff; font-weight:800; padding:10px 15px; border-radius:12px; font-size:14px; box-shadow:0 4px 14px rgba(34,181,115,.35); }
+  .nom-info{ max-width:820px; margin:14px auto 0; padding:0 14px; font-size:13px; color:var(--gris); }
+  .nom-cargando{ padding:60px 20px; text-align:center; color:var(--gris); font-weight:700; display:flex; gap:10px; align-items:center; justify-content:center; }
+  .nom-cargando .gir{ width:18px; height:18px; border-radius:50%; border:3px solid #cfe0f5; border-top-color:var(--azul); animation: giraPlano .8s linear infinite; }
+  .nom-hojas{ max-width:820px; margin:12px auto 40px; padding:0 12px; display:flex; flex-direction:column; gap:16px; }
+  .nomina{ background:#fff; color:#1F2A44; border-radius:18px; box-shadow:0 8px 28px rgba(20,40,90,.12); padding:18px 20px 14px; font-family:'Poppins',system-ui,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .nom-cab{ display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom:3px solid #1E63C9; }
+  .nom-cab img{ width:46px; height:46px; }
+  .nom-cab-t b{ display:block; font-size:19px; font-weight:800; color:#123E86; text-transform:uppercase; letter-spacing:.04em; line-height:1.1; }
+  .nom-cab-t small{ font-size:12px; color:#6B7590; font-weight:600; }
+  .nom-sem{ margin-left:auto; text-align:right; background:#EAF3FF; border-radius:12px; padding:6px 12px; }
+  .nom-sem small{ display:block; font-size:10px; color:#6B7590; font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+  .nom-sem b{ display:block; font-size:13.5px; color:#123E86; line-height:1.2; }
+  .nom-quien{ display:flex; align-items:center; gap:14px; margin:14px 0 12px; }
+  .nom-av{ width:58px; height:58px; border-radius:50%; flex:none; overflow:hidden; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#5CC2FF,#1E63C9); color:#fff; font-size:26px; font-weight:800; border:3px solid #FFC93C; }
+  .nom-av img{ width:100%; height:100%; object-fit:cover; }
+  .nom-nombre small{ display:block; font-size:10.5px; color:#6B7590; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+  .nom-nombre b{ display:block; font-size:24px; font-weight:800; color:#1F2A44; line-height:1.15; }
+  .nom-dias{ display:flex; gap:3px; margin-top:4px; }
+  .nom-dias i{ font-style:normal; width:20px; height:20px; border-radius:50%; background:#EEF2F8; color:#A0A9BD; font-size:10.5px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .nom-dias i.si{ background:#1E63C9; color:#fff; }
+  .nom-datos{ margin-left:auto; display:flex; gap:8px; }
+  .nom-datos div{ background:#F5F8FD; border-radius:12px; padding:6px 10px; text-align:center; min-width:72px; }
+  .nom-datos small{ display:block; font-size:10px; color:#6B7590; font-weight:700; }
+  .nom-datos b{ font-size:15px; color:#123E86; }
+  .nom-cols{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .nom-sec{ border-radius:14px; padding:9px 10px 8px; display:flex; flex-direction:column; }
+  .nom-sec h4{ margin:0 0 6px; font-size:12.5px; font-weight:800; }
+  .nom-sec.gan{ background:#E9F8F0; } .nom-sec.gan h4, .nom-sec.gan .nom-tot b, .nom-sec.gan .nom-fila b{ color:#14804F; }
+  .nom-sec.qui{ background:#FDECEC; } .nom-sec.qui h4, .nom-sec.qui .nom-tot b, .nom-sec.qui .nom-fila b{ color:#C23434; }
+  .nom-sec.gas{ background:#FFF5DC; } .nom-sec.gas h4, .nom-sec.gas .nom-tot b, .nom-sec.gas .nom-fila b{ color:#A86A00; }
+  .nom-lista{ flex:1; }
+  .nom-fila{ display:grid; grid-template-columns:42px 18px minmax(0,1fr) auto; gap:4px; align-items:baseline; font-size:11.5px; padding:3px 0; border-bottom:1px dashed rgba(0,0,0,.08); }
+  .nom-fila .nd{ color:#6B7590; font-size:10.5px; font-weight:600; }
+  .nom-fila .nc{ line-height:1.25; }
+  .nom-fila b{ font-variant-numeric:tabular-nums; }
+  .nom-vacio{ font-size:11.5px; color:#6B7590; font-style:italic; padding:4px 0; }
+  .nom-tot{ display:flex; justify-content:space-between; margin-top:6px; padding-top:5px; border-top:2px solid rgba(0,0,0,.1); font-size:12px; font-weight:700; }
+  .nom-cuenta{ display:flex; align-items:center; justify-content:center; gap:6px; margin-top:12px; flex-wrap:wrap; }
+  .nom-cuenta > div{ background:#F5F8FD; border-radius:12px; padding:6px 10px; text-align:center; min-width:64px; }
+  .nom-cuenta small{ display:block; font-size:10px; color:#6B7590; font-weight:700; }
+  .nom-cuenta b{ font-size:17px; font-variant-numeric:tabular-nums; }
+  .nom-cuenta .v b{ color:#14804F; } .nom-cuenta .r b{ color:#C23434; } .nom-cuenta .a b{ color:#A86A00; }
+  .nom-cuenta i{ font-style:normal; font-weight:800; color:#A0A9BD; font-size:16px; }
+  .nom-cuenta .fin{ background:linear-gradient(135deg,#FFE27A,#FFC93C); border:2px solid #E9A21C; }
+  .nom-cuenta .fin b{ font-size:21px; color:#7A4B00; } .nom-cuenta .fin b span{ font-size:12px; }
+  .nom-pie{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:12px; padding-top:9px; border-top:1px solid #E6ECF5; font-size:12.5px; font-weight:700; color:#123E86; }
+  .nom-pie .firma{ text-align:right; font-weight:700; color:#1F2A44; font-size:12px; }
+  .nom-pie .firma small{ display:block; font-size:10px; color:#A0A9BD; font-weight:600; }
+  @media (max-width:640px){
+    .nom-quien{ flex-wrap:wrap; } .nom-datos{ margin-left:0; width:100%; } .nom-datos div{ flex:1; }
+    .nom-cols{ grid-template-columns:1fr; } .nom-sem b{ font-size:12px; } .nom-cab-t b{ font-size:16px; }
+    .nom-barra select{ max-width:40vw; }
+  }
+  .btn-nominas{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; margin-top:12px; padding:13px 15px; border-radius:18px; background:linear-gradient(135deg,#FFFFFF,#F3F8FF); border:2px solid rgba(30,99,201,.18); color:var(--tinta); box-shadow:0 4px 16px rgba(30,70,140,.08); transition:transform .15s; }
+  .btn-nominas:active{ transform:scale(.98); }
+  .btn-nominas > span{ font-size:26px; width:46px; height:46px; border-radius:14px; background:#EAF3FF; display:flex; align-items:center; justify-content:center; flex:none; }
+  .btn-nominas b{ display:block; font-size:15px; color:var(--azul-osc); } .btn-nominas small{ font-size:12.5px; color:var(--gris); }
+  .btn-nominas i{ margin-left:auto; font-style:normal; font-size:22px; color:var(--gris); }
+  @media print{
+    @page{ size:A4 portrait; margin:9mm; }
+    html, body, body.nom-abierta{ background:#fff !important; zoom:1 !important; overflow:visible !important; }
+    body.nom-abierta::before, body.nom-abierta::after{ display:none !important; }
+    body.nom-abierta > *:not(.nom-vista){ display:none !important; }
+    .nom-barra, .nom-info{ display:none !important; }
+    .nom-vista{ position:static !important; overflow:visible !important; background:#fff !important; }
+    .nom-hojas{ max-width:none; margin:0; padding:0; display:block; }
+    .nomina{ box-shadow:none !important; border:1.5px solid #D5DFEE; border-radius:14px; break-inside:avoid; page-break-inside:avoid; margin:0 0 6mm; padding:5mm 6mm 4mm; }
+    .nom-hojas:not(.dos) .nomina{ break-after:page; page-break-after:always; }
+    .nom-hojas.dos .nomina{ zoom:.8; margin-bottom:4mm; }
+    .nom-hojas.dos .nomina:nth-child(2n){ break-after:page; page-break-after:always; }
+    .nom-cols{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+    .nom-quien{ flex-wrap:nowrap !important; } .nom-datos{ margin-left:auto !important; width:auto !important; }
+  }
 </style>
 </head>
 <body>
@@ -1792,7 +1875,7 @@ let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-17-consola';
+const APP_VER = '2026-12-17-nominas';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -1815,7 +1898,7 @@ let S = { pin: localStorage.getItem('lluvi_pin') || '', estado: null, tab: 'nino
 /* ============================ API ============================ */
 // carga: texto para la pantalla de carga (acciones grandes: borrar, pagar…). Sin texto, las escrituras
 // enseñan una pastilla pequeña de "Guardando…". Las lecturas no enseñan nada.
-const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar', 'adminHay', 'imagen'];
+const SOLO_LEER = ['estado', 'historial', 'diario', 'familia', 'login', 'papelera', 'lluvi', 'lluviCalentar', 'adminHay', 'imagen', 'nominas'];
 async function api(action, data = {}, carga) {
   const fin = SOLO_LEER.includes(action) ? null : carga ? pantallaCarga(carga) : guardando();
   try {
@@ -2507,7 +2590,7 @@ function tabSueldo() {
   const pendientes = E.ninos.filter(n => !pagadoSem(n) && !n.sinSueldo && n.dias);
   const total = pendientes.reduce((a, n) => a + pagoDe(n), 0), totIcl = pendientes.reduce((a, n) => a + iclDe(n), 0);
   return `<div class="titulo ${A(0)}">💧 Sueldo de la semana</div>
-    <div class="sub">El máximo son <b>${5 * pd} LM a la semana</b> (si viene menos días, menos: 3 días ${3 * pd}, 2 días ${2 * pd}). Tú decides cuánto se lleva cada uno: escribe la cantidad o usa − y +.</div>
+    <div class="sub">El máximo son <b>${5 * pd} LM a la semana</b> (si viene menos días, menos: 3 días ${3 * pd}, 2 días ${2 * pd}). Tú decides cuánto se lleva cada uno: usa − y + (van de ${pd} en ${pd}) o escribe la cantidad.</div>
     ${S.estado.horario !== undefined ? cajaHorario(1) : ''}
     ${pctIcl() ? `<div class="icl-info ${A(1)}">🏛️ <b>ICL · Impuesto Colaborativo Lluvia (${pctIcl()}%)</b>: de cada sueldo se quita el ${pctIcl()}% y va al <b>Bote Común</b>. ${[100, 80, 60, 40, 20].map(x => `<span>${x} → ${Math.round(x * pctIcl() / 100)}</span>`).join('')}</div>` : ''}
     <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn l" onclick="marcarTodos(true)">Marcar todos</button><button class="btn l" onclick="marcarTodos(false)">Ninguno</button>
@@ -2527,6 +2610,7 @@ function tabSueldo() {
       </label>`;
     }).join('')}</div>
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de la semana</button>
+    <button class="btn-nominas" onclick="abrirNominas('', 0)"><span>🧾</span><div><b>Nóminas de la semana</b><small>Un extracto bonito por niño (sueldo, ICL, pluses, multas y gastos) para imprimir y entregar el viernes</small></div><i>›</i></button>
     ${E.ninos.some(pagadoSem) ? `<button class="btn-mantener deshacer-sueldo ${A(E.ninos.length + 3)}" id="btnDeshacerSueldo"><span class="relleno"></span><span class="txt">↩️ Mantén pulsado para deshacer el sueldo de esta semana</span></button>
       <div class="nota-deshacer">Quita lo que se ha pagado esta semana (sueldo e ICL) para volver a pagarlo. Úsalo si os habéis equivocado.</div>` : ''}`;
 }
@@ -2559,14 +2643,14 @@ function escribirPago(id, inp) {
   if (v < 0) { v = 0; inp.value = 0; }
   n.pago = v; pintarFilaSueldo(n, true);
 }
-// − y + de 1 en 1; si lo mantienes pulsado va solo (cada vez más rápido)
+// − y + de 20 en 20 (un día de sueldo); si lo mantienes pulsado va solo
 let pagoRep = null;
 function pulsarPago(ev, id, delta) {
   ev.preventDefault();
   clearTimeout(pagoRep);
   cambiarPago(id, delta);
   let vel = 300, pasos = 0;
-  const seguir = () => { pagoRep = setTimeout(() => { cambiarPago(id, delta, true); pasos++; vel = pasos > 8 ? 40 : 90; seguir(); }, vel); };
+  const seguir = () => { pagoRep = setTimeout(() => { cambiarPago(id, delta, true); pasos++; vel = 260; seguir(); }, vel); };
   seguir();
   const parar = () => { clearTimeout(pagoRep); removeEventListener('pointerup', parar); removeEventListener('pointercancel', parar); ev.target.removeEventListener('pointerleave', parar); };
   addEventListener('pointerup', parar); addEventListener('pointercancel', parar); ev.target.addEventListener('pointerleave', parar);
@@ -2626,7 +2710,9 @@ function repintarDias(n) {
 }
 function cambiarPago(id, delta, repetido) {
   const n = S.estado.ninos.find(x => x.id === id); if (!n) return;
-  const nuevo = Math.max(0, Math.min(maxSueldo(n), (n.pago ?? maxSueldo(n)) + delta));
+  // salta de un día de sueldo en un día (20 LM): 100 → 80 → 60…; si iba en un número suelto, va al siguiente redondo
+  const paso = Math.max(1, Number(S.estado.sueldoDiario) || 20), actual = n.pago ?? maxSueldo(n);
+  const nuevo = Math.max(0, Math.min(maxSueldo(n), delta > 0 ? (Math.floor(actual / paso) + 1) * paso : (Math.ceil(actual / paso) - 1) * paso));
   if (nuevo === n.pago) { clearTimeout(pagoRep); if (!repetido) { sonar('error'); if (delta > 0) toast(`El máximo de ${n.nombre} es ${maxSueldo(n)} LM`, 'o'); } return; }
   n.pago = nuevo; if (!repetido) sonar(delta > 0 ? 'tecla' : 'clic');
   pintarFilaSueldo(n);
@@ -2681,6 +2767,7 @@ function tabResumen() {
   const maxSaldo = Math.max(1, ...E.ninos.map(n => n.saldo));
   return `<div class="titulo ${A(0)}">📊 Resumen de la semana</div>
     <div class="sub">Desde el lunes. Total en cuentas: <b>${total} LM</b></div>
+    <button class="btn-nominas ${A(1)}" onclick="abrirNominas('', 0)"><span>🧾</span><div><b>Nóminas de la semana</b><small>Saca el extracto de cada niño para imprimir</small></div><i>›</i></button>
     <div class="res-grid"><div class="card ${A(1)}"><table class="res"><tr><th>Niño</th><th style="text-align:right">Ganado</th><th style="text-align:right">Multas</th><th style="text-align:right">Gastado</th><th style="text-align:right">Saldo</th></tr>
       ${E.ninos.map((n, i) => `<tr class="${A(i + 2)}" onclick="abrirNino('${n.id}')"><td>${esc(n.nombre)}<div class="mini-barra"><div data-w="${Math.round(100 * n.saldo / maxSaldo)}" style="width:${ANIM ? 0 : Math.round(100 * n.saldo / maxSaldo)}%"></div></div></td><td class="n pos">+${n.semana.ganado}</td><td class="n neg">${n.semana.multas ? '−' + n.semana.multas : 0}</td><td class="n" style="color:var(--oro-osc)">${n.semana.gastado ? '−' + n.semana.gastado : 0}</td><td class="s">${n.saldo}</td></tr>`).join('')}
     </table></div>
@@ -2807,7 +2894,7 @@ const AYUDA = [
       m: 'Toca su nombre en la lista o pulsa <b>Escanear tarjeta</b> y acércala a la parte de atrás del móvil (solo Android con Chrome). En iPhone acerca la tarjeta al móvil, se abre su página y pulsa <b>✏️ Apuntar</b>.', dm: 'scan',
       p: 'Haz clic en su nombre en la lista. Para ir rápido pulsa <b>/</b>, escribe las primeras letras del nombre y pulsa <b>Enter</b>. La ficha se abre a la derecha. Las tarjetas no se pueden leer desde el ordenador.' },
     { ic: '⭐', t: 'Pluses', d: 'Suman Lluvimonedas: limpieza, orden, buenos modales, compañerismo… Un toque y la moneda vuela al saldo. ¡Pruébalo!', demo: 'plus' },
-    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">leves −1</span>, <span style="color:#D9661F;font-weight:700">graves −3</span> y <span style="color:#C73636;font-weight:700">muy graves −5</span>. Quedan a criterio del profe presente. La cuenta nunca baja de 0.', demo: 'multa' },
+    { ic: '⚠️', t: 'Multas', d: 'Restan como un semáforo: <span style="color:#B98600;font-weight:700">leves −5</span>, <span style="color:#D9661F;font-weight:700">graves −10</span> y <span style="color:#C73636;font-weight:700">muy graves −15</span>. Quedan a criterio del profe presente. La cuenta nunca baja de 0.', demo: 'multa' },
     { ic: '🚨', t: 'Incidencia', d: 'Está en las multas rojas. El niño se queda <b>sin sueldo toda la semana</b>: se le quita lo que cobró desde el lunes y no cobra más hasta el lunes siguiente. En la pestaña Sueldo sale marcado.' },
     { ic: '✏️', t: 'Multa personalizada', d: 'Al final de las multas: escribe el motivo y cuántas LM quitas, y pulsa <b>Multar</b>.' },
     { ic: '🙏', t: 'Retirar una multa', d: 'En <b>✏️ Más</b> salen sus multas de las últimas 2 semanas. Si ha corregido la actitud, pulsa <b>Retirar</b> y se le devuelve.' },
@@ -2856,7 +2943,7 @@ function demoHTML(k) {
   const pruebalo = '<span class="pruebalo">👆 Pruébalo</span>';
   switch (k) {
     case 'plus':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="bt plus demo-bt" onclick="demoAccion(this,'plus')"><span class="e">🧽</span><span class="c">Plus de limpieza</span><span class="i">+1</span></button>${pruebalo}</div>`;
-    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>20</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−1</span></button>${pruebalo}</div>`;
+    case 'multa':    return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>20</b><small>LM</small></div><button class="bt multa m1 demo-bt" onclick="demoAccion(this,'multa')"><span class="e">🤬</span><span class="c">Palabrota</span><span class="i">−5</span></button>${pruebalo}</div>`;
     case 'tienda':   return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>40</b><small>LM</small></div><button class="bt tienda demo-bt" onclick="demoAccion(this,'tienda')"><span class="e">🥤</span><span class="c">Vaso extra de refresco</span><span class="i">−15</span></button>${pruebalo}</div>`;
     case 'bote':     return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>10</b><small>LM</small></div><button class="btn o demo-bt" onclick="demoAccion(this,'bote')">🏆 Meter 2 en el Bote</button>${pruebalo}</div>`;
     case 'deshacer': return `<div class="demo-zona"><div class="demo-saldo"><b data-demo-saldo>11</b><small>LM</small></div><button class="btn l demo-bt" onclick="demoAccion(this,'deshacer')">↩️ Deshacer el último</button>${pruebalo}</div>`;
@@ -2879,7 +2966,7 @@ function demoAccion(btn, tipo) {
   const v = sd ? +sd.textContent : 0;
   const [sx, sy] = sd ? centro(sd) : [bx, by];
   if (tipo === 'plus') { sonar('vuela'); monedaVuela(bx, by, sx, sy, () => { sonar('moneda'); chispas(sx, sy, 14); pon(v + 1, 'sube'); }); }
-  else if (tipo === 'multa') { sonar('multa'); flotar(-1, bx, by); pon(Math.max(0, v - 1), 'baja'); }
+  else if (tipo === 'multa') { sonar('multa'); flotar(-5, bx, by); pon(Math.max(0, v - 5), 'baja'); }
   else if (tipo === 'tienda') { if (v < 15) { sonar('error'); toast('En la app real no te dejaría: no le llega 😉', 'o'); return; } sonar('compra'); for (let k = 0; k < 5; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); setTimeout(() => chispas(bx, by, 16), 700); pon(v - 15, 'baja'); }
   else if (tipo === 'bote') { if (v < 2) { sonar('error'); return; } sonar('bote'); for (let k = 0; k < 2; k++) setTimeout(() => monedaVuela(sx, sy, bx, by), k * 90); pon(v - 2, 'baja'); }
   else if (tipo === 'deshacer') { sonar('deshacer'); pon(v > 10 ? v - 1 : 11, v > 10 ? 'baja' : 'sube'); }
@@ -3329,9 +3416,9 @@ function demoInit() {
   const nombres = ['Lucía','Hugo','Martina','Leo','Sofía','Mateo','Valeria','Daniel','Alma','Pablo','Julia','Álex','Noa','Marco'];
   const cat = [
     ['plus','Plus de limpieza',1,'🧽'],['plus','Plus orden',1,'📦'],['plus','Plus buenos modales',1,'🙋'],['plus','Plus hacer caso a la primera',1,'👂'],['plus','Plus merienda',1,'🍎'],['plus','Plus compañerismo',2,'🤝'],['plus','Plus esfuerzo',3,'💪'],['plus','Plus semana limpia',5,'🌈'],['plus','Insignia conseguida',3,'🏅'],['plus','Reto de la semana',2,'🎯'],['plus','Lluvi-reparación',1,'🔄'],
-    ['multa','Palabrota',-1,'🤬'],['multa','No cumplir una norma',-1,'📏'],['multa','Mal uso del agua',-1,'🚰'],['multa','Correr dentro del centro',-1,'🏃'],['multa','Estar en el centro con juguetes sin permiso',-1,'🧸'],['multa','No lavarse las manos con jabón',-1,'🧼'],['multa','Gritar en la hora de deberes',-1,'📢'],['multa','Jugar con la comida o tirarla',-1,'🍞'],
-    ['multa','No traer agenda o deberes',-3,'🎒'],['multa','Coger cosas de otro sin permiso',-3,'👜'],['multa','Insultar a un compañero',-3,'🗯️'],['multa','Burlarse de un compañero',-3,'🤭'],['multa','Mal uso del baño',-3,'🚽'],['multa','Faltar al respeto a un educador',-3,'🙅'],['multa','No hacer la tarea',-3,'📝'],['multa','Salir de la sala sin permiso',-3,'🚪'],['multa','Romper material',-3,'🔨'],
-    ['multa','Empujar o pegar a un compañero',-5,'✋'],['multa','Tirar cosas a alguien',-5,'🥏'],['multa','Incidencia: toda la semana sin sueldo',0,'🚨'],
+    ['multa','Palabrota',-5,'🤬'],['multa','No cumplir una norma',-5,'📏'],['multa','Mal uso del agua',-5,'🚰'],['multa','Correr dentro del centro',-5,'🏃'],['multa','Estar en el centro con juguetes sin permiso',-5,'🧸'],['multa','No lavarse las manos con jabón',-5,'🧼'],['multa','Gritar en la hora de deberes',-5,'📢'],['multa','Jugar con la comida o tirarla',-5,'🍞'],
+    ['multa','No traer agenda o deberes',-10,'🎒'],['multa','Coger cosas de otro sin permiso',-10,'👜'],['multa','Insultar a un compañero',-10,'🗯️'],['multa','Burlarse de un compañero',-10,'🤭'],['multa','Mal uso del baño',-10,'🚽'],['multa','Faltar al respeto a un educador',-10,'🙅'],['multa','No hacer la tarea',-10,'📝'],['multa','Salir de la sala sin permiso',-10,'🚪'],['multa','Romper material',-10,'🔨'],
+    ['multa','Empujar o pegar a un compañero',-15,'✋'],['multa','Tirar cosas a alguien',-15,'🥏'],['multa','Incidencia: toda la semana sin sueldo',0,'🚨'],
     ['tienda','Chuche sorpresa',-15,'🍬'],['tienda','Vaso extra de refresco',-15,'🥤'],['tienda','Dado de la suerte',-15,'🍀'],['tienda','Pegatina brillante',-15,'⭐'],['tienda','Dibujo para colorear',-15,'🖍️'],['tienda','Elegir juego de mesa',-15,'🎲'],['tienda','Carta del comodín',-15,'🃏'],
     ['tienda','Traer un juguete un viernes',-30,'🧸'],['tienda','El próximo sorteo del mando te toca a ti',-30,'🎮'],['tienda','Ir delante en el coche',-30,'🚗'],['tienda','Nota para casa',-30,'✉️'],['tienda','Escribir en la pizarra',-30,'🖊️'],['tienda','10 minutos extra de juego',-30,'⏱️'],['tienda','Juego especial del armario',-30,'🧩'],['tienda','Deberes con un amigo',-30,'👥'],['tienda','Repartir la merienda',-30,'🧃'],
     ['tienda','Cofre misterioso',-35,'🎁'],['salida','Excursión a la playa',-60,'🚌']
@@ -3418,6 +3505,16 @@ function demoApi(action, d) {
     case 'historial': return { movimientos: propios(d.id).slice(0, 60) };
     case 'fotos': return { fotos: { ...(DB.fotos || {}) } };
     case 'foto': { DB.fotos = DB.fotos || {}; if (d.foto) DB.fotos[d.id] = d.foto; else delete DB.fotos[d.id]; return { estado: demoApi('estado', {}), fotos: { ...DB.fotos } }; }
+    case 'nominas': {
+      const lun = new Date(); lun.setHours(0, 0, 0, 0); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7) - 7 * (d.atras || 0));
+      const fin = new Date(lun); fin.setDate(lun.getDate() + 7);
+      const ninos = DB.ninos.filter(n => n.activo !== false).map(n => {
+        const suyos = DB.movs.filter(m => m.id === n.id), ini = suyos.filter(m => new Date(m.fecha) < lun).reduce((s, m) => s + m.importe, 0);
+        const sem = suyos.filter(m => new Date(m.fecha) >= lun && new Date(m.fecha) < fin).sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+        return { id: n.id, nombre: n.nombre, diasSem: n.diasSem ?? 'LMXJV'.slice(0, n.dias ?? 5), saldoInicio: ini, saldoFin: ini + sem.reduce((s, m) => s + m.importe, 0), movs: sem.map(m => ({ f: m.fecha, t: m.tipo, c: m.concepto, e: m.emoji, i: m.importe })) };
+      });
+      return { desde: lun.toISOString(), hasta: new Date(fin - 1).toISOString(), atras: d.atras || 0, centro: 'Centro Lluvia', icl: 5, ninos };
+    }
     case 'diario': { const dias = Math.max(1, Math.min(60, d.dias || 7)); const desde = new Date(); desde.setHours(0, 0, 0, 0); desde.setDate(desde.getDate() - (dias - 1));
       const nom = id => id === 'BOTE' ? 'Bote Común' : (DB.ninos.find(n => n.id === id) || {}).nombre || '?';
       return { diario: DB.movs.filter(m => new Date(m.fecha) >= desde).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).map(m => ({ f: m.fecha, id: m.id, n: nom(m.id), t: m.tipo, c: m.concepto, e: m.emoji, i: m.importe })), dias, hayMas: DB.movs.some(m => new Date(m.fecha) < desde) }; }
@@ -3899,7 +3996,7 @@ async function demoLluvi(d) {
     return { texto: `Ahora mismo van así 🏆\n- ${top.map(n => `**${n.nombre}**: ${n.saldo} LM`).join('\n- ')}`, propuestas: [] };
   }
   if (nino) return { texto: `**${nino.nombre}** tiene **${nino.saldo} LM**. Esta semana ha ganado ${nino.semana.ganado}, multas ${nino.semana.multas} y ha gastado ${nino.semana.gastado} 💧`, propuestas: [] };
-  if (/agua/.test(q)) return { texto: 'Jugar o gastar agua es una **multa leve: −1 LM** 🚰. Si es la primera vez, podéis avisar antes de multar.', propuestas: [] };
+  if (/agua/.test(q)) return { texto: 'Jugar o gastar agua es una **multa leve: −5 LM** 🚰. Si es la primera vez, podéis avisar antes de multar.', propuestas: [] };
   if (/reto/.test(q)) return { texto: 'Reto de la semana: **«Cazadores de gracias»** 🙏\nCada niño tiene que dar las gracias de verdad a 3 compañeros distintos. Quien lo consiga, +2 de Reto de la semana. ¡Y si lo consigue todo el grupo, +10 al Bote!', propuestas: [] };
   if (/pele|conflict|discut/.test(q)) return { texto: 'Prueba así:\n- Separa con calma y que cada uno cuente su versión sin interrumpir.\n- Pregunta: «¿Cómo lo podemos arreglar?» y deja que propongan ellos.\n- Si lo arreglan bien, ¡Lluvi-reparación +1 para los dos! 🔄', propuestas: [] };
   return { texto: 'Esto es la **demo**, así que aquí no tengo IA de verdad 💧 En la app real te contesto a todo: normas, saldos, ideas… Prueba a escribirme «Ponle un plus a ' + (E.ninos[0] || {}).nombre + '».', propuestas: [] };
@@ -5938,6 +6035,117 @@ pintarPanel = function (anim) {
   if (ADM.token && S.estado && cerradaPor('panel') && !document.querySelector('.aviso-cerrada')) document.querySelector('.panel-head')?.insertAdjacentHTML('afterend', '<div class="aviso-app aviso-cerrada">🚧 La app está cerrada para los profes. Tú la ves porque tienes el modo admin abierto.</div>');
   setTimeout(() => { if (S.tab === 'ninos' && !S.abierto) avisosPopup('profes'); }, 900);
 };
+
+/* ============================ 🧾 NÓMINAS DE LA SEMANA ============================ */
+// Un extracto por niño (sueldo, ICL, pluses, multas y gastos de la semana) con un diseño para imprimir y
+// entregar los viernes. Se hace solo al darle al botón: se puede imprimir o guardar como PDF.
+let NOM = { atras: 0, id: '', dos: true, cache: {} };
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function textoSemana(desde, hasta) {
+  const a = new Date(desde), b = new Date(hasta);
+  // la nómina va de lunes a viernes (los días que abre el centro)
+  const vie = new Date(a); vie.setDate(a.getDate() + 4);
+  const fin = vie < b ? vie : b;
+  return a.getMonth() === fin.getMonth()
+    ? `del ${a.getDate()} al ${fin.getDate()} de ${MESES[a.getMonth()]}`
+    : `del ${a.getDate()} de ${MESES[a.getMonth()]} al ${fin.getDate()} de ${MESES[fin.getMonth()]}`;
+}
+function clasificarMov(m) {
+  if (m.t === 'tienda' || m.t === 'salida') return 'gas';
+  if (m.t === 'multa' || (m.t === 'sueldo' && /^ICL/.test(m.c)) || m.i < 0) return 'qui';
+  return 'gan';
+}
+async function abrirNominas(id = '', atras) {
+  if (atras !== undefined) NOM.atras = atras;
+  NOM.id = id;
+  let v = document.querySelector('.nom-vista');
+  if (!v) {
+    v = document.createElement('div'); v.className = 'nom-vista';
+    document.body.appendChild(v); document.body.classList.add('nom-abierta');
+    sonar('abrir');
+  }
+  v.innerHTML = nomBarra() + '<div class="nom-cargando"><span class="gir"></span> Preparando las nóminas…</div>';
+  try {
+    if (!NOM.cache[NOM.atras]) NOM.cache[NOM.atras] = await api('nominas', { atras: NOM.atras }, '🧾 Preparando las nóminas');
+    pintarNominas();
+  } catch (e) {
+    sonar('error'); toast(e.message, 'r');
+    v.querySelector('.nom-cargando').textContent = '⚠️ No se han podido preparar: ' + e.message;
+  }
+}
+function cerrarNominas() {
+  document.querySelector('.nom-vista')?.remove();
+  document.body.classList.remove('nom-abierta');
+  sonar('cerrar');
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.nom-vista') && !document.querySelector('.overlay')) cerrarNominas(); });
+function nomBarra() {
+  const ninos = (S.estado && S.estado.ninos) || [];
+  const semanas = [[0, 'Esta semana'], [1, 'La semana pasada'], [2, 'Hace 2 semanas'], [3, 'Hace 3 semanas'], [4, 'Hace 4 semanas']];
+  return `<div class="nom-barra">
+    <button class="nom-volver" onclick="cerrarNominas()">← Volver</button>
+    <div class="nom-tit">🧾 Nóminas</div>
+    <select onchange="abrirNominas(NOM.id, +this.value)" aria-label="Semana">${semanas.map(([k, t]) => `<option value="${k}" ${NOM.atras === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select onchange="NOM.id=this.value;pintarNominas()" aria-label="Niño"><option value="">👧 Todos (${ninos.length})</option>${ninos.map(n => `<option value="${n.id}" ${NOM.id === n.id ? 'selected' : ''}>${esc(n.nombre)}</option>`).join('')}</select>
+    <label class="nom-dos"><input type="checkbox" ${NOM.dos ? 'checked' : ''} onchange="NOM.dos=this.checked;pintarNominas()"> 2 por folio</label>
+    <button class="nom-imprimir" onclick="imprimirNominas()">🖨️ Imprimir</button>
+  </div>`;
+}
+function pintarNominas() {
+  const v = document.querySelector('.nom-vista'), D = NOM.cache[NOM.atras];
+  if (!v || !D) return;
+  const lista = D.ninos.filter(n => !NOM.id || n.id === NOM.id);
+  v.innerHTML = nomBarra() + `<div class="nom-info">${lista.length} ${lista.length === 1 ? 'nómina' : 'nóminas'} · semana ${textoSemana(D.desde, D.hasta)}. Dale a <b>🖨️ Imprimir</b> (o elige «Guardar como PDF» en la ventana de imprimir).</div>
+    <div class="nom-hojas ${NOM.dos ? 'dos' : ''}">${lista.map(n => nomina(n, D)).join('') || '<div class="nom-cargando">No hay niños.</div>'}</div>`;
+}
+function imprimirNominas() {
+  sonar('clic');
+  const t = document.title; document.title = 'Nóminas ' + (NOM.cache[NOM.atras] ? textoSemana(NOM.cache[NOM.atras].desde, NOM.cache[NOM.atras].hasta) : '');
+  setTimeout(() => { print(); document.title = t; }, 50);
+}
+function nomina(n, D) {
+  const grupos = { gan: [], qui: [], gas: [] };
+  n.movs.forEach(m => grupos[clasificarMov(m)].push(m));
+  const suma = l => l.reduce((s, m) => s + m.i, 0);
+  const gan = suma(grupos.gan), qui = suma(grupos.qui), gas = suma(grupos.gas);
+  const multas = grupos.qui.filter(m => m.t === 'multa');
+  const icl = grupos.qui.filter(m => /^ICL/.test(m.c)).reduce((s, m) => s - m.i, 0);
+  const sueldo = grupos.gan.filter(m => m.t === 'sueldo' && !/^(Asistencia|ICL)/.test(m.c)).reduce((s, m) => s + m.i, 0);
+  const dia = f => { const d = new Date(f); return `${DIAS_CORTOS[d.getDay()]} ${d.getDate()}`; };
+  const sig = i => (i > 0 ? '+' : i < 0 ? '−' : '') + Math.abs(i);
+  const fila = m => `<div class="nom-fila"><span class="nd">${dia(m.f)}</span><span class="ne">${esc(m.e || '•')}</span><span class="nc">${esc(m.c.replace(/ · Impuesto Colaborativo Lluvia/, ''))}</span><b>${sig(m.i)}</b></div>`;
+  const sec = (cls, tit, l, vacio, tot) => `<section class="nom-sec ${cls}"><h4>${tit}</h4><div class="nom-lista">${l.length ? l.map(fila).join('') : `<div class="nom-vacio">${vacio}</div>`}</div><div class="nom-tot"><span>Total</span><b>${sig(tot)} LM</b></div></section>`;
+  const ds = n.diasSem || '';
+  const foto = fotoDe(((S.estado && S.estado.ninos) || []).find(x => x.id === n.id));
+  const cambio = n.saldoFin - n.saldoInicio;
+  const msg = !multas.length && n.movs.length ? '🌟 ¡Semana sin multas! ¡Enhorabuena!'
+    : cambio > 0 ? `📈 ¡Esta semana has ahorrado ${cambio} LM!`
+    : !n.movs.length ? '💧 Esta semana no ha habido movimientos.'
+    : '💪 ¡A por una semana todavía mejor!';
+  return `<article class="nomina">
+    <header class="nom-cab"><img src="${LOGO}" alt=""><div class="nom-cab-t"><b>Nómina semanal</b><small>${esc(D.centro)} · Lluvibanco</small></div>
+      <div class="nom-sem"><small>Semana</small><b>${textoSemana(D.desde, D.hasta)}</b><small>${new Date(D.desde).getFullYear()}</small></div></header>
+    <div class="nom-quien">
+      <div class="nom-av">${foto ? `<img src="${foto}" alt="">` : esc((n.nombre[0] || '?').toUpperCase())}</div>
+      <div class="nom-nombre"><small>Para</small><b>${esc(n.nombre)}</b><span class="nom-dias">${'LMXJV'.split('').map(l => `<i class="${ds.includes(l) ? 'si' : ''}">${l}</i>`).join('')}</span></div>
+      <div class="nom-datos"><div><small>Sueldo</small><b>${sueldo} LM</b></div><div><small>ICL al Bote</small><b>${icl} LM</b></div><div><small>Multas</small><b>${multas.length}</b></div></div>
+    </div>
+    <div class="nom-cols">
+      ${sec('gan', '💧 Lo que ha ganado', grupos.gan, 'Esta semana no ha ganado nada todavía', gan)}
+      ${sec('qui', '⚠️ Lo que se le ha quitado', grupos.qui, '¡Nada! Ni una multa 🌟', qui)}
+      ${sec('gas', '🛍️ Lo que ha gastado', grupos.gas, 'No ha gastado nada', gas)}
+    </div>
+    <div class="nom-cuenta">
+      <div><small>Empezó con</small><b>${n.saldoInicio}</b></div><i>+</i>
+      <div class="v"><small>Ganado</small><b>${gan}</b></div><i>−</i>
+      <div class="r"><small>Quitado</small><b>${Math.abs(qui)}</b></div><i>−</i>
+      <div class="a"><small>Gastado</small><b>${Math.abs(gas)}</b></div><i>=</i>
+      <div class="fin"><small>Tiene ahora</small><b>${n.saldoFin} <span>LM</span></b></div>
+    </div>
+    <footer class="nom-pie"><span>${msg}</span><span class="firma">El equipo del ${esc(D.centro)} 💧<small>Hecho el ${new Date().toLocaleDateString('es-ES')}</small></span></footer>
+  </article>`;
+}
 
 /* ============================ ARRANQUE ============================ */
 // Va al final del todo: así todo el código (Lluvi, Historial, fotos…) ya está cargado cuando se pinta la app
