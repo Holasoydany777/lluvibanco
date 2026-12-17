@@ -186,8 +186,10 @@ function manejar_(d) {
 
   // Lo único que se puede pedir sin PIN: la ficha de UN niño con su código secreto.
   if (accion === 'familia') return familia_(d.t);
+  if (accion === 'imagen') return imagen_(String(d.k || ''));
 
   comprobarPin_(d.pin);
+  if (ESCRIBEN.indexOf(accion) >= 0) { const m = mant_('panel'); if (m && !adminValido_(d.adm)) throw new Error('🚧 ' + m); }
   switch (accion) {
     case 'login':      return { centro: conf_('NOMBRE_CENTRO') };
     case 'estado':     return estado_();
@@ -216,7 +218,11 @@ function manejar_(d) {
     case 'adminSalir': return adminSalir_(d.adm);
     case 'adminDatos': comprobarAdmin_(d.adm); return conLock_(() => adminDatos_());
     case 'adminGuardar': comprobarAdmin_(d.adm); return conLock_(() => { const r = adminGuardar_(d.cambios, d.huellas); invalidar_(); return Object.assign(r, { estado: estado_(), datos: adminDatos_() }); });
-    case 'adminCodigo': comprobarAdmin_(d.adm); return adminCodigo_(d.nuevo);
+    case 'adminCodigo': comprobarAdmin_(d.adm); const rc = adminCodigo_(d.nuevo); logAdmin_('🔑 Código', 'Se cambió el código de administrador'); return rc;
+    case 'adminImagen': comprobarAdmin_(d.adm); return conLock_(() => { guardarImagen_(String(d.k || ''), d.data); invalidar_(); return { img: imgHuellas_(), estado: estado_() }; });
+    case 'adminCopia':  comprobarAdmin_(d.adm); return conLock_(() => { const id = hacerCopia_(String(d.motivo || 'Manual')); logAdmin_('💾 Copia', 'Copia hecha a mano: ' + id); return { id: id, copias: copiasLista_() }; });
+    case 'adminVolver': comprobarAdmin_(d.adm); return conLock_(() => { const antes = restaurarCopia_(d.id); invalidar_(); return { antes: antes, estado: estado_(), datos: adminDatos_() }; });
+    case 'adminBorrarCopia': comprobarAdmin_(d.adm); return conLock_(() => { borrarCopia_(d.id); return { copias: copiasLista_() }; });
   }
   throw new Error('Acción desconocida');
 }
@@ -231,7 +237,7 @@ function version_() { return CacheService.getScriptCache().get('ver') || '0'; }
 
 function invalidar_() {
   CacheService.getScriptCache().put('ver', Date.now() + '-' + Math.random().toString(36).slice(2, 8), 21600);
-  delete MEMO.ninos; delete MEMO.movs; delete MEMO.conf; delete MEMO.cat;
+  delete MEMO.ninos; delete MEMO.movs; delete MEMO.conf; delete MEMO.cat; delete MEMO.extra;
 }
 
 function conCache_(clave, fn) {
@@ -246,6 +252,9 @@ function conCache_(clave, fn) {
 
 // Tras apuntar algo, devuelve también el estado y el historial: así la app hace una sola llamada.
 function tras_(resultado, id) {
+  const dadas = revisarInsignias_();
+  if (dadas && resultado && !resultado.aviso) resultado.aviso = dadas === 1 ? '🏅 ¡Insignia nueva conseguida!' : '🏅 ¡' + dadas + ' insignias nuevas!';
+  copiaAuto_();
   invalidar_();
   const r = Object.assign({}, resultado, { estado: estado_() });
   if (id) r.movimientos = historial_(id).movimientos;
@@ -288,9 +297,9 @@ function conf_(clave) {
 // Guarda (o crea) una fila de la pestaña Config
 function setConf_(clave, valor, descripcion) {
   const sh = hoja_(HOJA_CONF), filas = sh.getDataRange().getValues();
-  for (let i = 1; i < filas.length; i++) if (String(filas[i][0]) === clave) { sh.getRange(i + 1, 2).setValue(valor); delete MEMO.conf; return; }
+  for (let i = 1; i < filas.length; i++) if (String(filas[i][0]) === clave) { sh.getRange(i + 1, 2).setValue(valor); delete MEMO.conf; delete MEMO.extra; return; }
   sh.appendRow([clave, valor, descripcion || '']);
-  delete MEMO.conf;
+  delete MEMO.conf; delete MEMO.extra;
 }
 
 // HORARIOS: en Navidad, Carnavales, Semana Santa y Verano todos los niños vienen los 5 días
@@ -419,6 +428,8 @@ function buscarNino_(id) {
 function familia_(t) {
   t = String(t || '');
   if (!/^[a-z0-9]{6,20}$/i.test(t)) throw new Error('Tarjeta no reconocida');
+  const cerrada = mant_('familias');
+  if (cerrada) return { mant: cerrada, centro: conf_('NOMBRE_CENTRO'), app: appAjustes_(), img: imgHuellas_() };
   const r = conCache_('fam_' + t, () => {
     const n = ninos_().find(x => x.token === t);
     return n ? familiaDatos_(n) : { noExiste: true };
@@ -440,6 +451,11 @@ function familiaDatos_(n) {
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     app: appAjustes_(),
+    img: imgHuellas_(),
+    avisos: avisosPara_('familias'),
+    dia: diaEspecial_(),
+    retos: (() => { const hechos = retosHechos_(movs.filter(m => m.id === n.id)); return extra_().retos.filter(x => x.activo).map(x => ({ nombre: x.nombre, emoji: x.emoji, texto: x.texto, premio: x.premio, hecho: hechos.indexOf(x.nombre) >= 0 })); })(),
+    insignias: insigniasFamilia_(movs.filter(m => m.id === n.id)),
   };
 }
 
@@ -463,6 +479,9 @@ function estadoDatos_() {
     horario: horario_(),
     lluvi: !!lluviKey_(),
     app: appAjustes_(),
+    extra: extraPanel_(),
+    img: imgHuellas_(),
+    dia: diaEspecial_(),
     bote: saldo_(movs, ID_BOTE),
     metaBote: Number(conf_('META_BOTE')) || 400,
     catalogo: catalogo,
@@ -471,6 +490,7 @@ function estadoDatos_() {
       saldo: saldo_(movs, n.id), semana: semana_(movs, n.id), pagadoHoy: !!pagadosHoy[n.id], sinSueldo: conIncidencia_(movs, n.id),
       dias: n.dias, diasSem: n.diasSem, diasSemCurso: n.diasSemCurso, cobradoSemana: cobradoSemana_(movs, n.id), pagadoSemana: pagadoSemana_(movs, n.id),
       fotoV: n.foto ? huellaFoto_(n.foto) : '',
+      ins: insigniasDe_(movs.filter(m => m.id === n.id)),
     })),
   };
 }
@@ -505,6 +525,22 @@ function movimiento_(d) {
   const movsAhora = movs_();
   const actual = saldo_(movsAhora, n.id);
   let aviso = '';
+  const L = limites_(), hoy = hoyStr_(new Date()), lun = lunes_();
+  const deEse = movsAhora.filter(m => m.id === n.id);
+  if (tipo === 'multa' && importe < 0 && L.multasDia && deEse.filter(m => m.tipo === 'multa' && m.importe < 0 && hoyStr_(m.fecha) === hoy).length >= L.multasDia)
+    throw new Error(n.nombre + ' ya tiene ' + L.multasDia + (L.multasDia === 1 ? ' multa' : ' multas') + ' hoy (es el máximo)');
+  if (tipo === 'tienda' && L.comprasDia && deEse.filter(m => m.tipo === 'tienda' && m.importe < 0 && hoyStr_(m.fecha) === hoy).length >= L.comprasDia)
+    throw new Error(n.nombre + ' ya ha comprado ' + L.comprasDia + (L.comprasDia === 1 ? ' vez' : ' veces') + ' hoy (es el máximo)');
+  if (tipo === 'tienda' && L.comprasSemana && deEse.filter(m => m.tipo === 'tienda' && m.importe < 0 && m.fecha >= lun).length >= L.comprasSemana)
+    throw new Error(n.nombre + ' ya ha comprado ' + L.comprasSemana + (L.comprasSemana === 1 ? ' vez' : ' veces') + ' esta semana (es el máximo)');
+  if (tipo === 'plus' && ES_RETO.test(concepto) && deEse.some(m => m.concepto === concepto && m.fecha >= lun))
+    throw new Error(n.nombre + ' ya ha conseguido este reto esta semana');
+  if (tipo === 'multa' && L.multaMax && importe < -L.multaMax) { importe = -L.multaMax; aviso = 'Como mucho se quitan ' + L.multaMax + ' LM por multa'; }
+  if (tipo === 'plus' && L.plusMax && importe > L.plusMax) { importe = L.plusMax; aviso = 'Como mucho se dan ' + L.plusMax + ' LM por plus'; }
+  if ((tipo === 'plus' || tipo === 'ajuste') && importe > 0 && L.saldoMax && actual + importe > L.saldoMax) {
+    if (actual >= L.saldoMax) throw new Error(n.nombre + ' ya tiene el máximo: ' + L.saldoMax + ' LM');
+    importe = L.saldoMax - actual; aviso = n.nombre + ' ha llegado al máximo de ' + L.saldoMax + ' LM';
+  }
   if (tipo === 'multa' && esIncidencia_(concepto)) {
     // Incidencia: se quita el sueldo ya cobrado esta semana y no cobra más hasta el lunes
     importe = -sueldoSemana_(movsAhora, n.id);
@@ -533,6 +569,7 @@ function pagadoSemana_(movs, id) {
 }
 function sueldo_(pagos) {
   const porDia = Number(conf_('SUELDO_DIARIO')) || 20;
+  const especial = diaEspecial_(), mult = especial.sueldo || 1, L = limites_();
   const plusAsis = plusAsistencia_();
   const pct = icl_();
   const movs = movs_();
@@ -547,10 +584,11 @@ function sueldo_(pagos) {
     if (movs.some(m => m.id === id && m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto) && m.fecha >= lunes_())) { yaPagados.push(n.nombre); return; }
     if (!dias) return;
     // el máximo (días × sueldo diario) es si la semana ha sido perfecta; el monitor puede pagar menos
-    const max = dias * porDia;
+    const max = Math.round(dias * porDia * mult);
     const pedido = typeof p === 'object' && p.importe !== undefined && p.importe !== null ? Number(p.importe) : max;
-    const importe = Math.max(0, Math.min(max, Math.round(pedido) || 0));
-    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo de la semana (' + dias + (dias === 1 ? ' día)' : ' días)') + (importe < max ? ' · de ' + max : ''), '💧', importe);
+    let importe = Math.max(0, Math.min(max, Math.round(pedido) || 0));
+    if (L.saldoMax) importe = Math.max(0, Math.min(importe, L.saldoMax - saldo_(movs, n.id)));
+    anotar_(n.id, n.nombre, 'sueldo', 'Sueldo de la semana (' + dias + (dias === 1 ? ' día)' : ' días)') + (importe < max ? ' · de ' + max : '') + (mult > 1 ? ' · ×' + mult + ' ' + especial.nombres[0] : ''), '💧', importe);
     // ICL: el 5 % del sueldo va al Bote Común (100 → 5, 80 → 4, 60 → 3…)
     const icl = Math.round(importe * pct / 100);
     if (icl > 0) { anotar_(n.id, n.nombre, 'sueldo', 'ICL · Impuesto Colaborativo Lluvia (' + pct + '%)', '🏛️', -icl); totalIcl += icl; }
@@ -596,7 +634,8 @@ function deshacer_(id) {
   const sh = hoja_(HOJA_MOV);
   const filas = sh.getDataRange().getValues();
   for (let i = filas.length - 1; i >= 1; i--) {
-    if (String(filas[i][1]) === String(id)) {
+    // las insignias se dan solas: «Deshacer» se salta su apunte y quita lo último que apuntó el profe
+    if (String(filas[i][1]) === String(id) && !/^I/.test(String(filas[i][7]))) {
       const mid = String(filas[i][7]);
       const concepto = String(filas[i][4]);
       sh.deleteRow(i + 1);
@@ -1531,7 +1570,7 @@ function adminDatos_() {
   const catFilas = hoja_(HOJA_CAT).getDataRange().getValues().slice(1).filter(f => f[1] !== '');
   const catalogo = catFilas.map(f => ({ tipo: String(f[0]), concepto: String(f[1]), lm: Math.abs(Number(f[2]) || 0), emoji: String(f[3]) }));
   const config = hoja_(HOJA_CONF).getDataRange().getValues().slice(1)
-    .filter(f => f[0] !== '' && String(f[0]) !== 'APP')
+    .filter(f => f[0] !== '' && ['APP', 'EXTRA', 'IMG'].indexOf(String(f[0])) < 0)
     .map(f => ({ clave: String(f[0]), valor: f[1] instanceof Date ? f[1].toISOString() : String(f[1]), para: String(f[2] || '') }));
   // Movimientos: a los que no tengan ID se les pone uno para poder editarlos
   const shM = hoja_(HOJA_MOV), fm = shM.getDataRange().getValues();
@@ -1547,6 +1586,8 @@ function adminDatos_() {
     ninos: ninos, catalogo: catalogo, config: config, app: appAjustes_(), movs: movs,
     papelera: pap ? Math.max(0, pap.getLastRow() - 1) : 0,
     huellas: { ninos: huellaNinos_(N.datos), cat: huellaCat_(catFilas) },
+    extra: extra_(), historial: historialAdmin_(), copias: copiasLista_(), img: imgHuellas_(),
+    ultimaCopia: Number(PropertiesService.getScriptProperties().getProperty('COPIA_ULTIMA') || 0),
   };
 }
 
@@ -1570,8 +1611,11 @@ function adminGuardar_(c, huellas) {
   if (c.config) pasos.push(['ajustes', adminConfig_(c.config)]);
   if (c.app) { const app = JSON.stringify(validarApp_(c.app)); pasos.push(['ajustes de la app', () => setConf_('APP', app, 'Ajustes de la app (los cambia el modo administrador)')]); }
   if (c.movs) pasos.push(['movimientos', adminMovs_(c.movs)]);
+  if (c.extra) { const ex = JSON.stringify(validarExtra_(c.extra)); pasos.push(['avisos, días, retos e insignias', () => setConf_('EXTRA', ex, 'Avisos, días especiales, retos e insignias (los cambia el modo administrador)')]); }
   let aviso = '';
   pasos.forEach(p => { const r = p[1](); if (r) aviso = r; });
+  if (pasos.length) logAdmin_('💾 Guardado', (Array.isArray(c.resumen) && c.resumen.length ? c.resumen : pasos.map(p => p[0])).map(String));
+  if (c.extra || c.movs || c.ninos) { invalidar_(); const dadas = revisarInsignias_(); if (dadas) aviso = (aviso ? aviso + ' · ' : '') + '🏅 ' + dadas + (dadas === 1 ? ' insignia repartida' : ' insignias repartidas'); }
   return { hechos: pasos.map(p => p[0]), aviso: aviso };
 }
 
@@ -1644,7 +1688,7 @@ function adminConfig_(cambios) {
   const fila = {}; for (let i = 1; i < filas.length; i++) fila[String(filas[i][0])] = i + 1;
   const escribir = [];
   Object.keys(cambios).forEach(k => {
-    if (k === 'APP' || !fila[k]) throw new Error('Ese ajuste no existe: ' + k);
+    if (k === 'APP' || k === 'EXTRA' || k === 'IMG' || !fila[k]) throw new Error('Ese ajuste no existe: ' + k);
     const e = CONF_ESPECIALES[k] || { tipo: 'libre' };
     let v = cambios[k];
     if (e.tipo === 'pin') {
@@ -1724,3 +1768,277 @@ function adminMovs_(c) {
   return faltan.length ? 'Se guardó todo menos ' + faltan.length + ' movimiento(s) que ya no existían (alguien los deshizo).' : '';
   };
 }
+
+/* ===================== MÁS COSAS DEL MODO ADMINISTRADOR ===================== */
+// Avisos, días especiales, retos, insignias, límites, cerrar la app, historial, copias e imágenes.
+// Lo que es una lista (avisos, días especiales, retos, insignias) se guarda como JSON en la fila EXTRA de Config.
+// Lo que es un ajuste suelto (límites, cerrar la app, aspecto, copias) va en la fila APP, como el resto de ajustes.
+
+const HOJA_IMG = 'Imágenes';
+const HOJA_HIST = 'Historial admin';
+const INS_TIPOS = {
+  saldo: 'Tener ahorradas', pluses_semana: 'Pluses en una semana', pluses_total: 'Pluses en total',
+  ganado_total: 'Ganado en total', bote_total: 'Metido en el Bote', compras_total: 'Compras en la tienda',
+  retos_total: 'Retos conseguidos', semanas_sin_multa: 'Semanas seguidas sin multas',
+};
+const ES_INSIGNIA = /^Insignia: /;
+const ES_RETO = /^Reto: /;
+
+function extraVacio_() { return { avisos: [], dias: [], retos: [], insignias: [] }; }
+function extra_() {
+  if (MEMO.extra) return MEMO.extra;
+  const v = conf_('EXTRA'), r = extraVacio_();
+  if (v) { try { const o = JSON.parse(String(v)); Object.keys(r).forEach(k => { if (Array.isArray(o[k])) r[k] = o[k]; }); } catch (e) {} }
+  return MEMO.extra = r;
+}
+const idOk_ = v => /^[a-z0-9]{1,20}$/i.test(String(v || '')) ? String(v) : Utilities.getUuid().replace(/-/g, '').slice(0, 10);
+const diaOk_ = (v, que) => { const s = String(v || ''); if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) throw new Error('Falta la fecha de ' + que); return s; };
+function validarExtra_(o) {
+  if (!o || typeof o !== 'object') throw new Error('Datos no válidos');
+  const r = extraVacio_();
+  const lista = (k, max) => { const l = Array.isArray(o[k]) ? o[k] : []; if (l.length > max) throw new Error('Demasiados elementos en ' + k); return l; };
+  r.avisos = lista('avisos', 40).map(a => ({
+    id: idOk_(a.id), emoji: String(a.emoji || '📣').slice(0, 8), titulo: textoOk_(a.titulo, 60, 'el título de un aviso'),
+    texto: String(a.texto || '').slice(0, 600), para: ['profes', 'familias', 'todos'].indexOf(a.para) >= 0 ? a.para : 'todos',
+    importante: !!a.importante, fecha: String(a.fecha || new Date().toISOString()).slice(0, 30), hasta: a.hasta ? diaOk_(a.hasta, 'fin de un aviso') : '',
+  }));
+  r.dias = lista('dias', 60).map(x => {
+    const nombre = textoOk_(x.nombre, 40, 'el nombre de un día especial');
+    const desde = diaOk_(x.desde, '«' + nombre + '»'), hasta = x.hasta ? diaOk_(x.hasta, '«' + nombre + '»') : desde;
+    if (hasta < desde) throw new Error('«' + nombre + '» termina antes de empezar');
+    return {
+      id: idOk_(x.id), nombre: nombre, emoji: String(x.emoji || '🎉').slice(0, 8), desde: desde, hasta: hasta,
+      sueldo: [1, 1.5, 2, 3].indexOf(Number(x.sueldo)) >= 0 ? Number(x.sueldo) : 1,
+      pluses: [1, 2, 3].indexOf(Number(x.pluses)) >= 0 ? Number(x.pluses) : 1,
+      tienda: enteroOk_(x.tienda || 0, 0, 90, 'El descuento de «' + nombre + '»'), nota: String(x.nota || '').slice(0, 160),
+    };
+  });
+  const nomRetos = {};
+  r.retos = lista('retos', 40).map(x => {
+    const nombre = textoOk_(x.nombre, 50, 'el nombre de un reto');
+    if (nomRetos[nombre.toLowerCase()]) throw new Error('Hay dos retos que se llaman «' + nombre + '»');
+    nomRetos[nombre.toLowerCase()] = true;
+    return { id: idOk_(x.id), nombre: nombre, emoji: String(x.emoji || '🎯').slice(0, 8), texto: String(x.texto || '').slice(0, 200), premio: enteroOk_(x.premio || 0, 0, 500, 'El premio de «' + nombre + '»'), activo: x.activo !== false };
+  });
+  r.insignias = lista('insignias', 40).map(x => {
+    const nombre = textoOk_(x.nombre, 40, 'el nombre de una insignia');
+    if (!INS_TIPOS[x.tipo]) throw new Error('«' + nombre + '»: elige cómo se gana');
+    return { id: idOk_(x.id), nombre: nombre, emoji: String(x.emoji || '🏅').slice(0, 8), tipo: x.tipo, n: enteroOk_(x.n, 1, 100000, 'La meta de «' + nombre + '»'), premio: enteroOk_(x.premio || 0, 0, 500, 'El premio de «' + nombre + '»'), activa: x.activa !== false, texto: String(x.texto || '').slice(0, 160) };
+  });
+  const s = JSON.stringify(r);
+  if (s.length > 45000) throw new Error('Los avisos, días, retos e insignias ocupan demasiado: borra alguno viejo');
+  return r;
+}
+
+/* ---------- días especiales ---------- */
+function diaEspecial_(fecha) {
+  const hoy = hoyStr_(fecha || new Date()), r = { sueldo: 1, pluses: 1, tienda: 0, nombres: [] };
+  extra_().dias.forEach(x => {
+    if (hoy < x.desde || hoy > x.hasta) return;
+    r.sueldo = Math.max(r.sueldo, Number(x.sueldo) || 1); r.pluses = Math.max(r.pluses, Number(x.pluses) || 1); r.tienda = Math.max(r.tienda, Number(x.tienda) || 0);
+    r.nombres.push((x.emoji ? x.emoji + ' ' : '') + x.nombre);
+  });
+  return r;
+}
+
+/* ---------- límites (fila APP: lim_*) ---------- */
+function limites_() {
+  const a = appAjustes_(), n = k => Math.max(0, Math.round(Number(a[k]) || 0));
+  return { multasDia: n('lim_multas_dia'), comprasDia: n('lim_compras_dia'), comprasSemana: n('lim_compras_semana'), saldoMax: n('lim_saldo_max'), plusMax: n('lim_plus_max'), multaMax: n('lim_multa_max') };
+}
+
+/* ---------- cerrar la app un rato (fila APP: mant_*) ---------- */
+function mant_(cual) {
+  const a = appAjustes_();
+  if (a['mant_' + cual] !== true) return '';
+  if (a.mant_hasta) { const h = new Date(a.mant_hasta); if (!isNaN(h.getTime()) && h < new Date()) return ''; }
+  return String(a.mant_texto || 'La app está cerrada un rato por mantenimiento. ¡Vuelve en un ratito! 💧');
+}
+function adminValido_(token) { token = String(token || ''); return /^[a-f0-9]{64}$/.test(token) && !!CacheService.getScriptCache().get('adm_' + token); }
+const ESCRIBEN = ['foto', 'movimiento', 'sueldo', 'deshacerSueldo', 'deshacer', 'bote', 'nino', 'catalogo', 'horario', 'limpiar', 'recuperar', 'vaciar', 'cambio'];
+
+/* ---------- insignias que se ganan solas ---------- */
+function valorInsignia_(x, mm, lun) {
+  const pluses = mm.filter(m => m.tipo === 'plus' && m.importe > 0 && !ES_INSIGNIA.test(m.concepto));
+  switch (x.tipo) {
+    case 'saldo': return mm.reduce((s, m) => s + m.importe, 0);
+    case 'pluses_semana': return pluses.filter(m => m.fecha >= lun).length;
+    case 'pluses_total': return pluses.length;
+    case 'ganado_total': return mm.filter(m => (m.tipo === 'sueldo' || m.tipo === 'plus') && m.importe > 0 && !ES_INSIGNIA.test(m.concepto)).reduce((s, m) => s + m.importe, 0);
+    case 'bote_total': return mm.filter(m => m.tipo === 'bote' && m.importe < 0).reduce((s, m) => s - m.importe, 0);
+    case 'compras_total': return mm.filter(m => m.tipo === 'tienda' && m.importe < 0).length;
+    case 'retos_total': return mm.filter(m => ES_RETO.test(m.concepto)).length;
+    case 'semanas_sin_multa': {
+      let k = 0;
+      for (let w = 1; w <= 60; w++) {
+        const ini = new Date(lun.getTime() - w * 7 * 864e5), fin = new Date(lun.getTime() - (w - 1) * 7 * 864e5);
+        const sem = mm.filter(m => m.fecha >= ini && m.fecha < fin);
+        if (!sem.some(m => m.tipo === 'sueldo' && /^Sueldo de la semana/.test(m.concepto)) || sem.some(m => m.tipo === 'multa' && m.importe < 0)) break;
+        k++;
+      }
+      return k;
+    }
+  }
+  return 0;
+}
+const tieneInsignia_ = (mm, x) => mm.some(m => m.mid.indexOf('I' + x.id + '-') === 0);
+// Da las insignias a los niños que ya las cumplen (con su premio). Devuelve cuántas ha dado.
+function revisarInsignias_() {
+  const ins = extra_().insignias.filter(x => x.activa);
+  if (!ins.length) return 0;
+  const movs = movs_(), lun = lunes_(), max = limites_().saldoMax;
+  let dadas = 0;
+  ninos_().forEach(k => {
+    const mm = movs.filter(m => m.id === k.id);
+    let saldo = mm.reduce((s, m) => s + m.importe, 0);
+    ins.forEach(x => {
+      if (tieneInsignia_(mm, x) || valorInsignia_(x, mm, lun) < x.n) return;
+      const premio = max ? Math.max(0, Math.min(x.premio || 0, max - saldo)) : (x.premio || 0);
+      saldo += premio;
+      anotar_(k.id, k.nombre, 'plus', 'Insignia: ' + x.nombre, x.emoji || '🏅', premio, 'I' + x.id + '-' + Utilities.getUuid().slice(0, 6));
+      dadas++;
+    });
+  });
+  return dadas;
+}
+function insigniasDe_(mm) { return extra_().insignias.filter(x => tieneInsignia_(mm, x)).map(x => x.id); }
+function insigniasFamilia_(mm) {
+  const lun = lunes_();
+  return extra_().insignias.filter(x => x.activa || tieneInsignia_(mm, x)).map(x => ({
+    id: x.id, nombre: x.nombre, emoji: x.emoji, tipo: x.tipo, n: x.n, premio: x.premio, texto: x.texto,
+    ok: tieneInsignia_(mm, x), valor: Math.max(0, Math.min(x.n, valorInsignia_(x, mm, lun))),
+  }));
+}
+function retosHechos_(mm) {
+  const lun = lunes_(), r = {};
+  mm.forEach(m => { if (m.fecha >= lun && ES_RETO.test(m.concepto)) r[m.concepto.replace(ES_RETO, '')] = true; });
+  return Object.keys(r);
+}
+function avisosPara_(quien) {
+  const hoy = hoyStr_(new Date());
+  return extra_().avisos.filter(a => (a.para === 'todos' || a.para === quien) && (!a.hasta || a.hasta >= hoy));
+}
+// Lo que necesitan ver los profes en el panel
+function extraPanel_() {
+  const e = extra_(), hoy = hoyStr_(new Date());
+  return { avisos: avisosPara_('profes'), dias: e.dias.filter(x => x.hasta >= hoy), retos: e.retos.filter(x => x.activo), insignias: e.insignias.map(x => ({ id: x.id, nombre: x.nombre, emoji: x.emoji, tipo: x.tipo, n: x.n, premio: x.premio, activa: x.activa })) };
+}
+
+/* ---------- imágenes (fondo y logo), troceadas en la pestaña Imágenes ---------- */
+const IMG_CLAVES = ['fondo', 'logo'];
+function imgHuellas_() { const v = conf_('IMG'); if (!v) return {}; try { return JSON.parse(String(v)) || {}; } catch (e) { return {}; } }
+function imagen_(k) {
+  if (IMG_CLAVES.indexOf(k) < 0) throw new Error('Imagen no válida');
+  const sh = hoja_(HOJA_IMG); if (!sh) return { k: k, data: '', h: '' };
+  const partes = sh.getDataRange().getValues().slice(1).filter(f => String(f[0]) === k).sort((a, b) => Number(a[1]) - Number(b[1])).map(f => String(f[2]));
+  return { k: k, data: partes.join(''), h: imgHuellas_()[k] || '' };
+}
+function guardarImagen_(k, data) {
+  if (IMG_CLAVES.indexOf(k) < 0) throw new Error('Imagen no válida');
+  data = String(data || '');
+  if (data && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(data)) throw new Error('Esa imagen no vale');
+  if (data.length > 900000) throw new Error('La imagen es demasiado grande');
+  const sh = crearHoja_(SpreadsheetApp.getActiveSpreadsheet(), HOJA_IMG, ['Clave', 'Parte', 'Datos (los pone la app)']);
+  const quedan = sh.getDataRange().getValues().slice(1).filter(f => f[0] !== '' && String(f[0]) !== k).map(f => [f[0], f[1], f[2]]);
+  for (let i = 0; i < data.length; i += 45000) quedan.push([k, i / 45000, data.slice(i, i + 45000)]);
+  const ultima = sh.getLastRow();
+  if (ultima > 1) sh.getRange(2, 1, ultima - 1, 3).clearContent();
+  if (quedan.length) sh.getRange(2, 1, quedan.length, 3).setValues(quedan);
+  const h = imgHuellas_();
+  if (data) h[k] = huellaFoto_(data); else delete h[k];
+  setConf_('IMG', JSON.stringify(h), 'Huella de las imágenes de la app (la pone el modo administrador)');
+  logAdmin_(data ? '🖼️ Imagen' : '🖼️ Imagen quitada', k === 'fondo' ? 'Foto de fondo' : 'Logo');
+}
+
+/* ---------- historial de lo que se cambia en el modo admin ---------- */
+function logAdmin_(que, detalle) {
+  try {
+    const sh = crearHoja_(SpreadsheetApp.getActiveSpreadsheet(), HOJA_HIST, ['Fecha', 'Qué', 'Detalle']);
+    const filas = (Array.isArray(detalle) ? detalle : [detalle]).slice(0, 300).map(t => [new Date(), String(que).slice(0, 60), String(t || '').slice(0, 300)]);
+    if (filas.length) sh.getRange(sh.getLastRow() + 1, 1, filas.length, 3).setValues(filas);
+  } catch (e) {}
+}
+function historialAdmin_() {
+  const sh = hoja_(HOJA_HIST); if (!sh) return [];
+  const n = sh.getLastRow() - 1; if (n < 1) return [];
+  const desde = Math.max(2, sh.getLastRow() - 399);
+  return sh.getRange(desde, 1, sh.getLastRow() - desde + 1, 3).getValues().filter(f => f[1] !== '')
+    .map(f => ({ f: f[0] instanceof Date ? f[0].toISOString() : String(f[0]), q: String(f[1]), d: String(f[2]) })).reverse();
+}
+
+/* ---------- copias de seguridad dentro de la misma hoja (pestañas ocultas «Copia · …») ---------- */
+const HOJAS_COPIA = [HOJA_NINOS, HOJA_MOV, HOJA_CAT, HOJA_CONF];
+const RE_COPIA = /^Copia · (\d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}) · (.+)$/;
+function copiasInfo_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('COPIAS_INFO') || '{}') || {}; } catch (e) { return {}; } }
+function copiasHojas_() {
+  const g = {};
+  SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(sh => {
+    const m = sh.getName().match(RE_COPIA);
+    if (m) (g[m[1]] = g[m[1]] || {})[m[2]] = sh;
+  });
+  return g;
+}
+function copiasLista_() {
+  const g = copiasHojas_(), info = copiasInfo_();
+  return Object.keys(g).sort().reverse().map(id => ({ id: id, motivo: (info[id] || {}).motivo || '', movs: (info[id] || {}).movs || 0, ninos: (info[id] || {}).ninos || 0, completa: HOJAS_COPIA.every(h => g[id][h]) }));
+}
+function hacerCopia_(motivo) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), props = PropertiesService.getScriptProperties();
+  const id = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm.ss');
+  HOJAS_COPIA.forEach(n => {
+    const sh = hoja_(n); if (!sh) return;
+    const c = sh.copyTo(ss);
+    c.setName('Copia · ' + id + ' · ' + n);
+    c.hideSheet();
+  });
+  const info = copiasInfo_();
+  info[id] = { motivo: String(motivo || '').slice(0, 60), movs: Math.max(0, (hoja_(HOJA_MOV).getLastRow() || 1) - 1), ninos: ninos_().length };
+  // se quedan solo las más nuevas
+  const guardar = Math.max(2, Math.min(30, Math.round(Number(appAjustes_().copias_guardar) || 8)));
+  const g = copiasHojas_();
+  Object.keys(g).sort().reverse().slice(guardar).forEach(viejo => { Object.keys(g[viejo]).forEach(n => ss.deleteSheet(g[viejo][n])); delete info[viejo]; });
+  props.setProperties({ COPIAS_INFO: JSON.stringify(info), COPIA_ULTIMA: String(Date.now()) });
+  return id;
+}
+// Copia automática: se hace sola cuando alguien apunta algo y ya toca (por defecto, una vez por semana)
+function copiaAuto_() {
+  try {
+    const cache = CacheService.getScriptCache();
+    if (cache.get('copia_chk')) return;
+    cache.put('copia_chk', '1', 1800);
+    const a = appAjustes_(), cada = Math.max(0, Number(a.copias_cada) || 0); // 0 = apagada (se enciende en el modo admin)
+    if (!cada) return;
+    const ultima = Number(PropertiesService.getScriptProperties().getProperty('COPIA_ULTIMA') || 0);
+    if (Date.now() - ultima < cada * 864e5) return;
+    const id = hacerCopia_('Automática');
+    logAdmin_('💾 Copia automática', id);
+  } catch (e) {}
+}
+function restaurarCopia_(id) {
+  const g = copiasHojas_()[String(id || '')];
+  if (!g || !HOJAS_COPIA.every(h => g[h])) throw new Error('Esa copia no existe o está incompleta');
+  const pin = String(conf_('PIN'));
+  const antes = hacerCopia_('Antes de volver a la del ' + id);
+  HOJAS_COPIA.forEach(n => {
+    const vivo = hoja_(n), copia = g[n];
+    vivo.clearContents();
+    const r = copia.getDataRange();
+    r.copyTo(vivo.getRange(1, 1, r.getNumRows(), r.getNumColumns()), { contentsOnly: false });
+  });
+  MEMO.conf = null; delete MEMO.conf; delete MEMO.ninos; delete MEMO.movs; delete MEMO.extra;
+  setConf_('PIN', pin, 'PIN del panel de educadores (de 4 a 8 números)');
+  hoja_(HOJA_CONF).getRange('B2').setNumberFormat('@');
+  logAdmin_('♻️ Vuelta a una copia', 'Se volvió a la copia del ' + id + ' (antes se guardó la del ' + antes + ')');
+  return antes;
+}
+function borrarCopia_(id) {
+  const g = copiasHojas_()[String(id || '')];
+  if (!g) throw new Error('Esa copia no existe');
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  Object.keys(g).forEach(n => ss.deleteSheet(g[n]));
+  const info = copiasInfo_(); delete info[id];
+  PropertiesService.getScriptProperties().setProperty('COPIAS_INFO', JSON.stringify(info));
+  logAdmin_('🗑️ Copia borrada', id);
+}
+// Ejecutar a mano desde el editor si quieres una copia ya
+function hacerCopiaAhora() { Logger.log('Copia hecha: ' + hacerCopia_('Desde el editor')); }
