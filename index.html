@@ -1859,6 +1859,24 @@
     .nom-cols{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
     .nom-quien{ flex-wrap:nowrap !important; } .nom-datos{ margin-left:auto !important; width:auto !important; }
   }
+
+  .nom-ctrl{ display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .nom-ctrl label{ display:flex; flex-direction:column; gap:3px; }
+  .nom-ctrl label small{ font-size:11px; font-weight:800; color:var(--gris); text-transform:uppercase; letter-spacing:.04em; padding-left:4px; }
+  .nom-ctrl select{ font:inherit; font-size:14px; font-weight:700; color:var(--azul-osc); background:#fff; border:none; border-radius:14px; padding:10px 12px; box-shadow:0 2px 10px rgba(30,70,140,.08); min-width:150px; }
+  .nom-ctrl .nom-dos{ flex-direction:row; align-items:center; padding:10px 4px; }
+  .nom-ctrl .btn{ padding:10px 14px; }
+  .nom-ctrl .nom-imprimir{ margin-left:auto; padding:12px 18px; font-size:15px; }
+  .nom-resumen-tab{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:14px; }
+  .nom-resumen-tab div{ background:#fff; border-radius:16px; padding:10px; text-align:center; box-shadow:0 2px 12px rgba(30,70,140,.07); }
+  .nom-resumen-tab b{ display:block; font-size:20px; color:var(--azul-osc); font-variant-numeric:tabular-nums; }
+  .nom-resumen-tab small{ font-size:11.5px; color:var(--gris); font-weight:600; }
+  .nom-info.tab{ margin:12px 2px 0; padding:0; max-width:none; }
+  .nom-hojas.tab{ max-width:none; margin:12px 0 30px; padding:0; }
+  .nom-error{ margin-top:16px; padding:14px 16px; border-radius:16px; background:#FFF4F4; color:#B42323; font-size:14px; line-height:1.5; }
+  .nom-error small{ color:var(--gris); }
+  @media screen{ .nom-vista.solo-imprimir{ display:none; } }
+  @media (max-width:640px){ .nom-resumen-tab{ grid-template-columns:repeat(3,minmax(0,1fr)); } .nom-resumen-tab div:nth-child(n+4){ grid-column:span 1; } .nom-ctrl .nom-imprimir{ width:100%; margin-left:0; } .nom-ctrl label{ flex:1 1 calc(50% - 5px); } .nom-ctrl select{ min-width:0; width:100%; } .nom-ctrl .btn{ flex:1 1 calc(50% - 5px); } .nom-ctrl .nom-dos{ justify-content:center; background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(30,70,140,.08); } }
 </style>
 </head>
 <body>
@@ -1875,7 +1893,7 @@ let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-17-nominas';
+const APP_VER = '2026-12-17-nominas2';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -2362,11 +2380,11 @@ async function recargar() { setEstado(await api('estado')); if (S.abierto) pinta
 
 let ANIM = true;
 const A = (i, cls = 'aparece') => ANIM ? `${cls}" style="--i:${i}` : '';
-const TABS_TODAS = ['ninos', 'sueldo', 'resumen', 'historial', 'tarjetas', 'papelera', 'ayuda'];
+const TABS_TODAS = ['ninos', 'sueldo', 'resumen', 'nominas', 'historial', 'tarjetas', 'papelera', 'ayuda'];
 let TABS = TABS_TODAS.slice(); // las que se ven (el admin puede ocultar algunas y añade la suya)
-const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], historial: ['📜', 'Historial'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'], admin: ['🛠️', 'Admin'] };
+const TAB_INFO = { ninos: ['👧', 'Niños'], sueldo: ['💧', 'Sueldo'], resumen: ['📊', 'Resumen'], nominas: ['🧾', 'Nóminas'], historial: ['📜', 'Historial'], tarjetas: ['💳', 'Tarjetas'], papelera: ['🗑️', 'Papelera'], ayuda: ['❓', 'Ayuda'], admin: ['🛠️', 'Admin'] };
 const tabInfo = k => [appVal('emo_tab_' + k) || TAB_INFO[k][0], appVal('txt_tab_' + k) || TAB_INFO[k][1]];
-const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, historial: tabHistorial, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda, admin: tabAdmin })[k]();
+const tabHTML = k => ({ ninos: tabNinos, sueldo: tabSueldo, resumen: tabResumen, nominas: tabNominas, historial: tabHistorial, tarjetas: tabTarjetas, papelera: tabPapelera, ayuda: tabAyuda, admin: tabAdmin })[k]();
 function pintarPanel(anim = true) {
   document.body.classList.add('panel');
   aplicarApp(S.estado && S.estado.app);
@@ -2400,6 +2418,7 @@ function despuesDeTab() {
   if (S.tab === 'ayuda') guardar('vioAyuda', true);
   if (S.tab === 'papelera') cargarPapelera();
   if (S.tab === 'historial') cargarDiario();
+  if (S.tab === 'nominas') cargarNominasTab(true);
   if (S.tab === 'admin') admAlEntrar();
   if (S.tab === 'sueldo') montarMantener(document.getElementById('btnDeshacerSueldo'), deshacerSueldo);
   if (S.tab === 'ayuda') { delete SEGLUZ.ayuda; montarSegLuz(document.querySelector('.ay-modo'), 'ayuda'); }
@@ -2610,7 +2629,7 @@ function tabSueldo() {
       </label>`;
     }).join('')}</div>
     <button class="btn g big" onclick="pagarSueldo(this)">💧 Pagar sueldo de la semana</button>
-    <button class="btn-nominas" onclick="abrirNominas('', 0)"><span>🧾</span><div><b>Nóminas de la semana</b><small>Un extracto bonito por niño (sueldo, ICL, pluses, multas y gastos) para imprimir y entregar el viernes</small></div><i>›</i></button>
+    <button class="btn-nominas" onclick="NOM.atras=0;NOM.id='';cambiarTab('nominas')"><span>🧾</span><div><b>Nóminas de la semana</b><small>Un extracto bonito por niño (sueldo, ICL, pluses, multas y gastos) para imprimir y entregar el viernes</small></div><i>›</i></button>
     ${E.ninos.some(pagadoSem) ? `<button class="btn-mantener deshacer-sueldo ${A(E.ninos.length + 3)}" id="btnDeshacerSueldo"><span class="relleno"></span><span class="txt">↩️ Mantén pulsado para deshacer el sueldo de esta semana</span></button>
       <div class="nota-deshacer">Quita lo que se ha pagado esta semana (sueldo e ICL) para volver a pagarlo. Úsalo si os habéis equivocado.</div>` : ''}`;
 }
@@ -2767,7 +2786,7 @@ function tabResumen() {
   const maxSaldo = Math.max(1, ...E.ninos.map(n => n.saldo));
   return `<div class="titulo ${A(0)}">📊 Resumen de la semana</div>
     <div class="sub">Desde el lunes. Total en cuentas: <b>${total} LM</b></div>
-    <button class="btn-nominas ${A(1)}" onclick="abrirNominas('', 0)"><span>🧾</span><div><b>Nóminas de la semana</b><small>Saca el extracto de cada niño para imprimir</small></div><i>›</i></button>
+    <button class="btn-nominas ${A(1)}" onclick="NOM.atras=0;NOM.id='';cambiarTab('nominas')"><span>🧾</span><div><b>Nóminas de la semana</b><small>Saca el extracto de cada niño para imprimir</small></div><i>›</i></button>
     <div class="res-grid"><div class="card ${A(1)}"><table class="res"><tr><th>Niño</th><th style="text-align:right">Ganado</th><th style="text-align:right">Multas</th><th style="text-align:right">Gastado</th><th style="text-align:right">Saldo</th></tr>
       ${E.ninos.map((n, i) => `<tr class="${A(i + 2)}" onclick="abrirNino('${n.id}')"><td>${esc(n.nombre)}<div class="mini-barra"><div data-w="${Math.round(100 * n.saldo / maxSaldo)}" style="width:${ANIM ? 0 : Math.round(100 * n.saldo / maxSaldo)}%"></div></div></td><td class="n pos">+${n.semana.ganado}</td><td class="n neg">${n.semana.multas ? '−' + n.semana.multas : 0}</td><td class="n" style="color:var(--oro-osc)">${n.semana.gastado ? '−' + n.semana.gastado : 0}</td><td class="s">${n.saldo}</td></tr>`).join('')}
     </table></div>
@@ -3672,7 +3691,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (S.abierto) return;
-  if (['1', '2', '3', '4', '5', '6', '7'].includes(e.key)) { cambiarTab(TABS[+e.key - 1]); return; }
+  if (['1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key) && TABS[+e.key - 1]) { cambiarTab(TABS[+e.key - 1]); return; }
   if (e.key === '?') { cambiarTab('ayuda'); return; }
   if (e.key === '/') { e.preventDefault(); if (S.tab !== 'ninos') cambiarTab('ninos'); setTimeout(() => document.querySelector('.buscar')?.focus(), 60); }
 });
@@ -4977,7 +4996,7 @@ function abrirOpciones() {
 // Todo lo que se toca aquí es un BORRADOR: solo se guarda al darle a «💾 Guardar». «✖ No guardar» lo deshace todo.
 
 // ---------- Ajustes de la app (funciones, textos, colores) ----------
-const TAB_NOMBRES = { sueldo: 'Sueldo', resumen: 'Resumen', historial: 'Historial', tarjetas: 'Tarjetas', papelera: 'Papelera', ayuda: 'Ayuda' };
+const TAB_NOMBRES = { sueldo: 'Sueldo', resumen: 'Resumen', nominas: 'Nóminas', historial: 'Historial', tarjetas: 'Tarjetas', papelera: 'Papelera', ayuda: 'Ayuda' };
 const APP_DEF = [
   ...Object.keys(TAB_NOMBRES).map(k => ({ k: 'tab_' + k, g: 'f', t: `Pestaña ${TAB_INFO[k][0]} ${TAB_NOMBRES[k]}`, h: 'Si la apagas, no sale en el menú', d: true })),
   { k: 'lluvi', g: 'f', t: 'Botón de Lluvi (la IA)', h: 'El botón redondo de abajo a la derecha', d: true, css: 'lluvi' },
@@ -6145,6 +6164,69 @@ function nomina(n, D) {
     </div>
     <footer class="nom-pie"><span>${msg}</span><span class="firma">El equipo del ${esc(D.centro)} 💧<small>Hecho el ${new Date().toLocaleDateString('es-ES')}</small></span></footer>
   </article>`;
+}
+
+
+// ---------- la pestaña 🧾 Nóminas ----------
+const SEMANAS_NOM = [[0, 'Esta semana'], [1, 'La semana pasada'], [2, 'Hace 2 semanas'], [3, 'Hace 3 semanas'], [4, 'Hace 4 semanas']];
+function tabNominas() {
+  const ninos = (S.estado && S.estado.ninos) || [];
+  return `<div class="titulo ${A(0)}">🧾 Nóminas</div>
+    <div class="sub ${A(1)}">El extracto de la semana de cada niño: <b>sueldo, ICL, pluses, multas y gastos</b>, con cuánto empezó y cuánto tiene ahora. Para imprimir y entregarlo los viernes.</div>
+    <div class="nom-ctrl ${A(2)}">
+      <label><small>Semana</small><select onchange="NOM.atras=+this.value;cargarNominasTab()">${SEMANAS_NOM.map(([k, t]) => `<option value="${k}" ${NOM.atras === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label><small>Niño</small><select onchange="NOM.id=this.value;pintarNominasTab()"><option value="">👧 Todos (${ninos.length})</option>${ninos.map(n => `<option value="${n.id}" ${NOM.id === n.id ? 'selected' : ''}>${esc(n.nombre)}</option>`).join('')}</select></label>
+      <label class="nom-dos"><input type="checkbox" ${NOM.dos ? 'checked' : ''} onchange="NOM.dos=this.checked;pintarNominasTab()"> 2 por folio</label>
+      <button class="btn l" onclick="cargarNominasTab(true)" title="Volver a leer los movimientos">↻ Actualizar</button>
+      <button class="nom-imprimir" onclick="imprimirNominasTab()">🖨️ Imprimir</button>
+    </div>
+    <div id="nomTab" class="${A(3)}"><div class="nom-cargando"><span class="gir"></span> Preparando las nóminas…</div></div>`;
+}
+async function cargarNominasTab(forzar) {
+  const c = document.getElementById('nomTab'); if (!c) return;
+  if (forzar) delete NOM.cache[NOM.atras];
+  if (!NOM.cache[NOM.atras]) {
+    c.innerHTML = '<div class="nom-cargando"><span class="gir"></span> Preparando las nóminas…</div>';
+    try { NOM.cache[NOM.atras] = await api('nominas', { atras: NOM.atras }, '🧾 Preparando las nóminas'); }
+    catch (e) {
+      const c2 = document.getElementById('nomTab'); if (!c2) return;
+      c2.innerHTML = `<div class="nom-error">⚠️ No se han podido preparar las nóminas: <b>${esc(e.message)}</b>${/desconocida/i.test(e.message) ? '<br><small>Falta publicar la versión nueva del servidor: en Apps Script, <b>Implementar → Gestionar implementaciones → ✏️ → Versión nueva → Implementar</b>.</small>' : ''}</div>`;
+      return;
+    }
+  }
+  pintarNominasTab();
+}
+function nominasElegidas() {
+  const D = NOM.cache[NOM.atras];
+  return D ? D.ninos.filter(n => !NOM.id || n.id === NOM.id) : [];
+}
+function pintarNominasTab() {
+  const c = document.getElementById('nomTab'), D = NOM.cache[NOM.atras];
+  if (!c || !D) return;
+  const l = nominasElegidas();
+  let sueldo = 0, icl = 0, multas = 0, pluses = 0;
+  l.forEach(n => n.movs.forEach(m => {
+    if (m.t === 'sueldo' && /^ICL/.test(m.c)) icl -= m.i;
+    else if (m.t === 'sueldo' && !/^Asistencia/.test(m.c)) sueldo += m.i;
+    else if (m.t === 'multa') multas++;
+    else if (m.t === 'plus') pluses += m.i;
+  }));
+  c.innerHTML = `<div class="nom-resumen-tab"><div><b>${l.length}</b><small>${l.length === 1 ? 'nómina' : 'nóminas'}</small></div><div><b>${sueldo}</b><small>LM de sueldo</small></div><div><b>${icl}</b><small>LM de ICL al Bote</small></div><div><b>+${pluses}</b><small>LM en pluses</small></div><div><b>${multas}</b><small>${multas === 1 ? 'multa' : 'multas'}</small></div></div>
+    <div class="nom-info tab">Semana ${textoSemana(D.desde, D.hasta)}. Al darle a <b>🖨️ Imprimir</b> puedes elegir la impresora o «Guardar como PDF».</div>
+    <div class="nom-hojas tab">${l.map(n => nomina(n, D)).join('') || '<div class="nom-cargando">No hay niños.</div>'}</div>`;
+}
+async function imprimirNominasTab() {
+  if (!NOM.cache[NOM.atras]) await cargarNominasTab();
+  const D = NOM.cache[NOM.atras]; if (!D) return;
+  sonar('clic');
+  document.querySelector('.nom-vista')?.remove();
+  const v = document.createElement('div'); v.className = 'nom-vista solo-imprimir';
+  v.innerHTML = `<div class="nom-hojas ${NOM.dos ? 'dos' : ''}">${nominasElegidas().map(n => nomina(n, D)).join('')}</div>`;
+  document.body.appendChild(v); document.body.classList.add('nom-abierta');
+  const t = document.title; document.title = 'Nóminas ' + textoSemana(D.desde, D.hasta);
+  const fin = () => { v.remove(); document.body.classList.remove('nom-abierta'); document.title = t; removeEventListener('afterprint', fin); };
+  addEventListener('afterprint', fin);
+  setTimeout(() => { print(); setTimeout(() => { if (document.body.contains(v) && !matchMedia('print').matches) fin(); }, 1500); }, 80);
 }
 
 /* ============================ ARRANQUE ============================ */
