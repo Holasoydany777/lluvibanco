@@ -1952,6 +1952,62 @@
   html.oscuro .mas-hoja{ background:#16233B; } html.oscuro .mas-grid button{ background:#1E2E4B; color:#E6EEFF; } html.oscuro .mas-grid b{ color:#CFE0FF; }
   html.quieto .mas-hoja, html.quieto .mas-fondo{ transition:none; }
   @media (min-width: 900px){ .mas-hoja, .mas-fondo{ display:none; } }
+
+  /* ===== modo admin en el móvil ===== */
+  html.consola .cs-movil, html.consola .cs-menu-cab, html.consola .cs-menu-acc{ display:none; }
+  @media (max-width:820px){
+    html.consola body.panel #tab{ padding:0 14px 150px !important; }
+    html.consola .cs-top, html.consola #tab .cs-menu-bt, html.consola .cs-titulo{ display:none !important; }
+    html.consola .cs-movil{ display:flex; align-items:center; gap:8px; position:sticky; top:0; z-index:40; margin:0 -14px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px; background:#0A0C0A !important; border-bottom:1px solid var(--linea2) !important; }
+    html.consola #tab .cs-movil button{ padding:10px 12px !important; font-size:16px !important; min-height:44px; }
+    html.consola #tab .cs-movil button::before, html.consola #tab .cs-movil button::after{ content:none !important; }
+    html.consola #tab .cs-m-menu{ font-size:22px !important; padding:6px 14px !important; color:var(--cs) !important; border-color:var(--cs) !important; }
+    html.consola #tab .cs-m-tit{ flex:1; min-width:0; display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left; border:none !important; color:var(--cs) !important; font-weight:700 !important; }
+    html.consola #tab .cs-m-tit span{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--cs) !important; }
+    html.consola #tab .cs-m-tit i{ font-style:normal; color:var(--dim) !important; }
+    html.consola #tab .cs-m-app{ color:var(--txt) !important; }
+    html.consola .cs-info{ font-size:12px !important; margin:10px 0 8px !important; }
+    html.consola #tab .adm-buscar{ margin-bottom:10px; }
+    /* el menú: un panel que tapa la pantalla, con botones grandes */
+    html.consola .cs-menu{ position:fixed !important; inset:0; z-index:95; overflow-y:auto; -webkit-overflow-scrolling:touch; margin:0 !important; border:none !important;
+      padding:calc(10px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom)) !important; background:#0A0C0A !important; }
+    html.consola #tab .cs-menu, html.consola #tab .cs-movil{ background-color:#0A0C0A !important; }
+    html.consola .cs-menu-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 0 12px; border-bottom:1px solid var(--linea2) !important; margin-bottom:12px; font-size:14px; }
+    html.consola #tab .cs-m-x{ font-size:20px !important; padding:6px 14px !important; min-height:44px; } html.consola #tab .cs-m-x::before, html.consola #tab .cs-m-x::after{ content:none !important; }
+    html.consola .cs-menu-acc{ display:flex; gap:8px; margin-bottom:16px; } html.consola #tab .cs-menu .cs-menu-acc button{ flex:1; padding:12px 8px !important; font-size:14.5px !important; text-align:center; border:1px solid var(--linea2) !important; color:var(--cs) !important; }
+    html.consola #tab .cs-menu .cs-menu-acc button:last-child{ color:var(--cs-rojo) !important; border-color:rgba(255,100,100,.45) !important; }
+    html.consola #tab .cs-menu .cs-m-x{ border:1px solid var(--linea2) !important; color:var(--txt) !important; width:auto; }
+    html.consola .cs-grupo{ margin-bottom:16px; }
+    html.consola .cs-gt{ font-size:12.5px !important; margin-bottom:6px; }
+    html.consola #tab .cs-menu .cs-grupo button{ padding:13px 12px !important; font-size:17px !important; border-bottom:1px solid var(--linea) !important; }
+    html.cs-menu-abierto, html.cs-menu-abierto body{ overflow:hidden; }
+    html.cs-menu-abierto .adm-barra{ display:none !important; }
+    /* campos más cómodos para el dedo */
+    html.consola #tab input, html.consola #tab select{ min-height:44px; font-size:16px !important; }
+    html.consola #tab .adm-mover button, html.consola #tab .adm-x{ min-width:44px; min-height:44px; }
+    html.consola #tab .adm-dias button{ width:40px; height:40px; }
+    /* movimientos: cada uno en 3 líneas ordenadas */
+    html.consola #tab .adm-mov .adm-fila{ display:grid !important; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px !important; }
+    html.consola #tab .adm-mov .adm-fila > *{ min-width:0 !important; width:auto !important; }
+    html.consola #tab .adm-mov .adm-campo.fecha{ grid-column:span 6; }
+    html.consola #tab .adm-mov .adm-fila:first-child .adm-campo:not(.fecha){ grid-column:span 3; }
+    html.consola #tab .adm-mov .adm-campo.grande{ grid-column:span 6; order:-1; }
+    html.consola #tab .adm-mov .adm-campo.emo{ grid-column:span 1; }
+    html.consola #tab .adm-mov .adm-campo.num{ grid-column:span 3; }
+    html.consola #tab .adm-mov .adm-x{ grid-column:span 2; }
+    html.consola #tab .adm-campo select, html.consola #tab .adm-campo input{ width:100%; }
+    /* catálogo y ajustes */
+    html.consola #tab .adm-cat .adm-campo.grande{ flex-basis:calc(100% - 66px); }
+    html.consola #tab .adm-ajuste{ flex-wrap:wrap; } html.consola #tab .adm-ajuste .adm-aj-t{ flex-basis:100%; }
+    html.consola #tab .adm-ajuste .adm-campo:not(.color){ flex:1; }
+    /* terminal: el texto se ajusta a la pantalla */
+    .term-out{ white-space:pre-wrap; word-break:break-word; height:48vh; }
+    .term-out .tl.ban{ white-space:pre; overflow:hidden; }
+    .term-in{ font-size:14px; } .term-in input{ min-width:0; flex:1; }
+    html.consola #tab .term-rap{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    html.consola #tab .term-rap button{ padding:10px 2px !important; text-align:center; }
+    html.consola #tab .term-rap button::before, html.consola #tab .term-rap button::after{ content:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1968,7 +2024,7 @@ let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-18-menu-movil';
+const APP_VER = '2026-12-18-admin-movil';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -5468,8 +5524,10 @@ acceso denegado: hace falta el código de administrador.</pre>
   return `<div class="cs-top"><div class="cs-prompt"><span class="cs-u">root@lluvibanco</span>:<span class="cs-d">~/admin/${rutaSec(ADM.sec)}</span>$ <span class="cs-cursor">█</span></div>
       <div class="cs-acc"><button onclick="cambiarTab('ninos')" title="Vuelve a la app (sigues siendo admin)">volver a la app</button><button onclick="admSalir()" title="Cierra el modo administrador">cerrar admin</button></div></div>
     <button class="cs-menu-bt" onclick="admMenu()" aria-expanded="${ADM.menu ? 'true' : 'false'}">≡ ${ADM.menu ? 'cerrar menú' : 'menú'} <span>· ${esc(sec[2].toLowerCase())}</span></button>
+    <div class="cs-movil"><button class="cs-m-menu" onclick="admMenu()" aria-label="Menú del admin">≡</button><button class="cs-m-tit" onclick="admMenu()"><span># ${esc(sec[2].toLowerCase())}</span><i>▾</i></button><button class="cs-m-app" onclick="cambiarTab('ninos')" aria-label="Volver a la app">← app</button></div>
     <div class="cs-cuerpo">
-      <nav class="adm-secs cs-menu ${ADM.menu ? 'abierto' : ''}">${ADM_GRUPOS.map(([g, ks]) => `<div class="cs-grupo"><div class="cs-gt">${g}</div>${ks.map(k => { const s = ADM_SECS.find(x => x[0] === k); return s ? `<button class="${ADM.sec === k ? 'on' : ''}" onclick="admIrSec('${k}')">${ADM.sec === k ? '&gt; ' : ''}${s[2].toLowerCase()}</button>` : ''; }).join('')}</div>`).join('')}</nav>
+      <nav class="adm-secs cs-menu ${ADM.menu ? 'abierto' : ''}"><div class="cs-menu-cab"><span><span class="cs-u">root@lluvibanco</span>:<span class="cs-d">~/admin</span>$ ls</span><button class="cs-m-x" onclick="admMenu()" aria-label="Cerrar el menú">✕</button></div>
+        <div class="cs-menu-acc"><button onclick="cambiarTab('ninos')">volver a la app</button><button onclick="admSalir()">cerrar admin</button></div>${ADM_GRUPOS.map(([g, ks]) => `<div class="cs-grupo"><div class="cs-gt">${g}</div>${ks.map(k => { const s = ADM_SECS.find(x => x[0] === k); return s ? `<button class="${ADM.sec === k ? 'on' : ''}" onclick="admIrSec('${k}')">${ADM.sec === k ? '&gt; ' : ''}${s[2].toLowerCase()}</button>` : ''; }).join('')}</div>`).join('')}</nav>
       <div class="cs-main">
         <h2 class="cs-titulo"># ${esc(sec[2].toLowerCase())}</h2>
         <div class="cs-info"><span id="admContador">${ADM.draft ? `<b>${admContar().toLocaleString('es-ES')}</b><small>cosas para tocar</small>` : ''}</span> · los cambios no cuentan hasta GUARDAR</div>
@@ -5479,8 +5537,8 @@ acceso denegado: hace falta el código de administrador.</pre>
     </div>`;
 }
 const ADM_GRUPOS = [['datos', ['ninos', 'movs', 'grupo', 'cat', 'stats']], ['comunicar', ['avisos', 'dias', 'retos']], ['reglas', ['limites', 'ajustes', 'f', 'cerrar']], ['aspecto', ['t', 'c', 'aspecto']], ['sistema', ['copias', 'hist', 'sistema']]];
-function admMenu() { ADM.menu = !ADM.menu; sonar('clic'); const t = document.getElementById('tab'); if (t) { ANIM = false; t.innerHTML = tabAdmin(); } }
-function admIrSec(k) { ADM.sec = k; ADM.q = ''; ADM.menu = false; sonar('clic'); const t = document.getElementById('tab'); if (t) { ANIM = false; t.innerHTML = tabAdmin(); } scrollTo(0, 0); }
+function admMenu() { ADM.menu = !ADM.menu; sonar('clic'); document.documentElement.classList.toggle('cs-menu-abierto', ADM.menu); const t = document.getElementById('tab'); if (t) { ANIM = false; t.innerHTML = tabAdmin(); } if (ADM.menu) document.querySelector('.cs-menu button.on')?.scrollIntoView({ block: 'center' }); }
+function admIrSec(k) { ADM.sec = k; ADM.q = ''; ADM.menu = false; document.documentElement.classList.remove('cs-menu-abierto'); sonar('clic'); const t = document.getElementById('tab'); if (t) { ANIM = false; t.innerHTML = tabAdmin(); } scrollTo(0, 0); }
 function admPintar() {
   if (S.tab !== 'admin') return;
   const s = document.getElementById('admSec');
@@ -6301,7 +6359,7 @@ function tPintar() {
 }
 function admSecTerm() {
   if (!TERM.lineas.length) { tLog(BANNER, 'ban'); tLog('Escribe «help» para ver todos los comandos. «help dar» explica uno. Flechas arriba/abajo = comandos anteriores, Tab = completar.', 'dim'); tLog('Truco: Ctrl+K abre un comando rápido desde cualquier sección del admin.', 'dim'); }
-  setTimeout(() => { tPintar(); document.getElementById('termIn')?.focus(); }, 0);
+  setTimeout(() => { tPintar(); if (!matchMedia('(pointer: coarse)').matches) document.getElementById('termIn')?.focus(); }, 0); // en el móvil no se abre el teclado solo
   return `<div class="term" onclick="if(!getSelection().toString())document.getElementById('termIn')?.focus()"><div class="term-out" id="termOut"></div>
     <div class="term-in"><span class="cs-u">root@lluvibanco</span>:<span class="cs-d">~</span>$&nbsp;<input id="termIn" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" enterkeyhint="send" onkeydown="termTecla(event)" aria-label="Comando"></div></div>
     <div class="adm-filtros term-rap">${['help', 'ninos', 'top', 'stats', 'cambios', 'status', 'sorteo', 'cal'].map(c => `<button class="adm-mini" onclick="termCorre('${c}')">${c}</button>`).join('')}</div>`;
