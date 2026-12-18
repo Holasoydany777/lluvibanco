@@ -1919,6 +1919,39 @@
   .nom-error small{ color:var(--gris); }
   @media screen{ .nom-vista.solo-imprimir{ display:none; } }
   @media (max-width:640px){ .nom-resumen-tab{ grid-template-columns:repeat(3,minmax(0,1fr)); } .nom-resumen-tab div:nth-child(n+4){ grid-column:span 1; } .nom-ctrl .nom-imprimir{ width:100%; margin-left:0; } .nom-ctrl label{ flex:1 1 calc(50% - 5px); } .nom-ctrl select{ min-width:0; width:100%; } .nom-ctrl .btn{ flex:1 1 calc(50% - 5px); } .nom-ctrl .nom-dos{ justify-content:center; background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(30,70,140,.08); } }
+
+  /* ===== barra de abajo del móvil: menos pestañas y más grandes ===== */
+  .nav .nav-mas{ display:none; }
+  @media (max-width: 899px){
+    .nav button.extra{ display:none !important; }
+    .nav button, body.nav-8 .nav button{ flex:1; max-width:none; font-size:11.5px; letter-spacing:0; padding:9px 2px 10px; gap:3px; }
+    .nav button i, body.nav-8 .nav button i{ font-size:23px; }
+    .nav button.nav-mas{ display:flex; flex-direction:column; align-items:center; background:none; color:var(--gris); font-weight:700; position:relative; z-index:1; }
+    .nav button.nav-mas span{ max-width:74px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .nav button.nav-mas.on{ color:var(--azul); }
+    .mas-ico{ font-style:normal; height:30px; display:flex; align-items:center; justify-content:center; gap:4px; }
+    .mas-ico b{ width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .nav button.nav-mas.on .mas-ico b{ background:var(--azul); }
+  }
+  .mas-fondo{ position:fixed; inset:0; z-index:28; background:rgba(15,30,70,0); transition:background .25s; }
+  .mas-fondo.ver{ background:rgba(15,30,70,.32); }
+  .mas-hoja{ position:fixed; left:10px; right:10px; z-index:29; bottom:calc(78px + env(safe-area-inset-bottom)); background:#fff; border-radius:26px; padding:8px 14px 16px;
+    box-shadow:0 18px 50px rgba(10,25,70,.28); transform:translateY(calc(100% + 100px)); transition:transform .32s cubic-bezier(.2,.9,.3,1.05); }
+  .mas-hoja.ver{ transform:translateY(0); }
+  body.mas-abierto .lluvi-fab{ display:none !important; }
+  html.apple .mas-hoja{ background:rgba(255,255,255,.94); -webkit-backdrop-filter:blur(24px) saturate(1.6); backdrop-filter:blur(24px) saturate(1.6); border:1px solid rgba(255,255,255,.9); }
+  .mas-asa{ width:40px; height:5px; border-radius:3px; background:#D5DDEA; margin:2px auto 6px; }
+  .mas-tit{ font-size:13px; font-weight:800; color:var(--gris); text-transform:uppercase; letter-spacing:.06em; margin:2px 4px 10px; }
+  .mas-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .mas-grid button{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; padding:12px 13px; border-radius:18px; background:#F2F6FD; color:var(--tinta); border:2px solid transparent; transition:transform .15s; }
+  .mas-grid button:active{ transform:scale(.96); }
+  .mas-grid button.on{ border-color:var(--azul); background:#EAF3FF; }
+  .mas-grid i{ font-style:normal; font-size:28px; line-height:1.1; margin-bottom:4px; }
+  .mas-grid b{ font-size:15px; color:var(--azul-osc); }
+  .mas-grid small{ font-size:12px; color:var(--gris); line-height:1.3; }
+  html.oscuro .mas-hoja{ background:#16233B; } html.oscuro .mas-grid button{ background:#1E2E4B; color:#E6EEFF; } html.oscuro .mas-grid b{ color:#CFE0FF; }
+  html.quieto .mas-hoja, html.quieto .mas-fondo{ transition:none; }
+  @media (min-width: 900px){ .mas-hoja, .mas-fondo{ display:none; } }
 </style>
 </head>
 <body>
@@ -1935,7 +1968,7 @@ let LOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 const LOGO_DEF = LOGO;
 const DEMO = !API_URL;
 // Versión de la web: si en GitHub hay una más nueva, la app se recarga sola (así nunca se queda la vieja en el móvil)
-const APP_VER = '2026-12-17-terminal';
+const APP_VER = '2026-12-18-menu-movil';
 async function comprobarVersion() {
   if (DEMO || location.protocol === 'file:') return;
   try {
@@ -2441,7 +2474,7 @@ function pintarPanel(anim = true) {
   ${appVal('txt_aviso') ? `<div class="aviso-app">📣 ${esc(appVal('txt_aviso'))}</div>` : ''}
   <div class="wrap" id="tab">${tabHTML(S.tab)}</div>
   <div class="fondo-nav" aria-hidden="true"></div><nav class="nav" role="tablist"><div class="nav-pill" aria-hidden="true"></div><div class="nav-fantasma" aria-hidden="true"></div><div class="nav-marca"><img src="${LOGO}" alt=""><b>${esc(appVal('txt_marca') || 'Lluvibanco')}</b></div>${TABS.map(k =>
-    `<button role="tab" data-tab="${k}" class="${S.tab===k?'on':''}" onclick="cambiarTab('${k}')"><i>${esc(tabInfo(k)[0])}</i>${esc(tabInfo(k)[1])}</button>`).join('')}</nav>`;
+    `<button role="tab" data-tab="${k}" class="${S.tab===k?'on':''} ${tabsMovil().extra.includes(k) ? 'extra' : ''}" onclick="cambiarTab('${k}')"><i>${esc(tabInfo(k)[0])}</i>${esc(tabInfo(k)[1])}</button>`).join('')}${tabsMovil().extra.length ? `<button class="nav-mas ${tabsMovil().extra.includes(S.tab) ? 'on' : ''}" onclick="abrirMas()" aria-label="Más pestañas"><i class="mas-ico"><b></b><b></b><b></b></i><span>${tabsMovil().extra.includes(S.tab) ? esc(tabInfo(S.tab)[1]) : 'Más'}</span></button>` : ''}</nav>`;
   despuesDeTab();
   montarNav();
   montarDeslizar();
@@ -2474,7 +2507,8 @@ function saludoHora() {
 function cambiarTab(k, dir) {
   if (navIgnorarClic) { navIgnorarClic = false; return; }
   if (!TABS.includes(k)) return;
-  if (k === S.tab) { moverPill(TABS.indexOf(k)); return; }
+  cerrarMas();
+  if (k === S.tab) { moverPill(idxNav(k)); return; }
   const viejo = TABS.indexOf(S.tab), nuevo = TABS.indexOf(k);
   dir = dir || (nuevo > viejo ? 1 : -1);
   S.tab = k; sonar('clic');
@@ -2485,7 +2519,8 @@ function cambiarTab(k, dir) {
   tab.classList.remove('desde-der', 'desde-izq', 'desde-abajo', 'desde-arriba'); void tab.offsetWidth;
   if (!QUIETO) tab.classList.add(esMovilNav() ? (dir > 0 ? 'desde-der' : 'desde-izq') : (dir > 0 ? 'desde-abajo' : 'desde-arriba'));
   document.querySelectorAll('.nav button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === k));
-  moverPill(nuevo);
+  marcarMas(k);
+  moverPill(idxNav(k));
   despuesDeTab();
   window.scrollTo({ top: 0, behavior: QUIETO ? 'auto' : 'smooth' });
 }
@@ -2493,7 +2528,9 @@ function cambiarTab(k, dir) {
 /* ---------- la barra de abajo: tocar o arrastrar la lupa de cristal ---------- */
 let navIgnorarClic = false;
 const esMovilNav = () => innerWidth < 900;
-function botonesNav() { return [...document.querySelectorAll('.nav button[data-tab]')]; }
+// los botones que se ven: en el móvil, las pestañas principales + «Más»; en el ordenador, todas
+function botonesNav() { return [...document.querySelectorAll('.nav button[data-tab], .nav button.nav-mas')].filter(b => b.offsetParent !== null || b.getClientRects().length); }
+function idxNav(k) { const b = botonesNav(); const i = b.findIndex(x => x.dataset.tab === k); return i >= 0 ? i : b.findIndex(x => x.classList.contains('nav-mas')); }
 // En el móvil la lupa va de lado a lado; en el ordenador, por el menú lateral de arriba abajo
 const ejeNav = () => esMovilNav() ? { pos: 'offsetLeft', tam: 'offsetWidth', cp: 'clientX', vp: '--x', vt: '--w' } : { pos: 'offsetTop', tam: 'offsetHeight', cp: 'clientY', vp: '--y', vt: '--h' };
 function colocarPill(p, t, instantaneo, el) {
@@ -2514,7 +2551,7 @@ function moverPill(i, instantaneo) {
 function montarNav() {
   const nav = document.querySelector('.nav'); const pill = document.querySelector('.nav-pill');
   if (!nav || !pill) return;
-  moverPill(TABS.indexOf(S.tab), true);
+  moverPill(idxNav(S.tab), true);
   // ordenador: una sombra suave sigue al ratón por el menú
   const fantasma = nav.querySelector('.nav-fantasma');
   if (fantasma) {
@@ -2535,10 +2572,10 @@ function montarNav() {
   nav.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     const ej = ejeNav();
-    const actual = botonesNav()[TABS.indexOf(S.tab)];
+    const actual = botonesNav()[idxNav(S.tab)]; if (!actual) return;
     // en el ordenador solo se arrastra si coges la pastilla
     if (!esMovilNav() && e.target.closest('button[data-tab]') !== actual) return;
-    d = { c0: e[ej.cp], start: actual[ej.pos], t: actual[ej.tam], movido: false, id: e.pointerId, ultimo: TABS.indexOf(S.tab) };
+    d = { c0: e[ej.cp], start: actual[ej.pos], t: actual[ej.tam], movido: false, id: e.pointerId, ultimo: idxNav(S.tab) };
   });
   nav.addEventListener('pointermove', e => {
     if (!d || e.pointerId !== d.id) return;
@@ -2561,13 +2598,56 @@ function montarNav() {
     botonesNav().forEach(b => b.classList.remove('cerca'));
     if (!fue.movido) return; // fue un toque normal: lo gestiona el onclick del botón
     navIgnorarClic = true; setTimeout(() => navIgnorarClic = false, 60);
-    const k = TABS[fue.ultimo];
+    const bt = botonesNav()[fue.ultimo], k = bt && bt.dataset.tab;
+    if (!k) { moverPill(idxNav(S.tab)); if (bt && !tabsMovil().extra.includes(S.tab)) abrirMas(); return; }
     if (k === S.tab) moverPill(fue.ultimo); else { navIgnorarClic = false; cambiarTab(k); navIgnorarClic = true; setTimeout(() => navIgnorarClic = false, 60); }
   };
   nav.addEventListener('pointerup', soltar);
   nav.addEventListener('pointercancel', soltar);
 }
-addEventListener('resize', () => { if (document.querySelector('.nav-pill')) moverPill(TABS.indexOf(S.tab), true); });
+addEventListener('resize', () => { if (document.querySelector('.nav-pill')) moverPill(idxNav(S.tab), true); });
+
+
+/* ---------- la barra de abajo del móvil: 4 pestañas principales + «Más» ---------- */
+const TABS_PRINCIPALES = ['ninos', 'sueldo', 'historial', 'nominas'];
+const TAB_DESC = { ninos: 'Apuntar pluses, multas y compras', sueldo: 'Pagar el sueldo de la semana', resumen: 'La semana de un vistazo', nominas: 'Extractos para imprimir los viernes', historial: 'Todo lo apuntado, día a día', tarjetas: 'Códigos y enlaces de las familias', papelera: 'Recuperar lo que se ha borrado', ayuda: 'Cómo funciona todo', admin: 'Modo administrador' };
+function tabsMovil() {
+  if (TABS.length <= 5) return { prin: TABS.slice(), extra: [] };
+  const prin = TABS_PRINCIPALES.filter(k => TABS.includes(k));
+  for (const k of TABS) { if (prin.length >= 4) break; if (!prin.includes(k)) prin.push(k); }
+  prin.sort((a, b) => TABS.indexOf(a) - TABS.indexOf(b));
+  return { prin, extra: TABS.filter(k => !prin.includes(k)) };
+}
+function marcarMas(k) {
+  const m = document.querySelector('.nav-mas'); if (!m) return;
+  const enMas = tabsMovil().extra.includes(k);
+  m.classList.toggle('on', enMas);
+  m.querySelector('span').textContent = enMas ? tabInfo(k)[1] : 'Más';
+}
+function abrirMas() {
+  if (navIgnorarClic) { navIgnorarClic = false; return; }
+  if (document.querySelector('.mas-hoja')) return cerrarMas();
+  sonar('abrir');
+  const extra = tabsMovil().extra;
+  const f = document.createElement('div'); f.className = 'mas-fondo'; f.onclick = cerrarMas;
+  const h = document.createElement('div'); h.className = 'mas-hoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-label', 'Más pestañas');
+  h.innerHTML = `<div class="mas-asa"></div><div class="mas-tit">Más</div><div class="mas-grid">${extra.map(k => `<button class="${S.tab === k ? 'on' : ''}" onclick="cambiarTab('${k}')"><i>${esc(tabInfo(k)[0])}</i><b>${esc(tabInfo(k)[1])}</b><small>${esc(TAB_DESC[k] || '')}</small></button>`).join('')}
+    <button onclick="cerrarMas();abrirOpciones()"><i>⚙️</i><b>Opciones</b><small>Fondo, sonido, Navidad…</small></button></div>`;
+  document.body.append(f, h);
+  void h.offsetWidth; f.classList.add('ver'); h.classList.add('ver'); document.body.classList.add('mas-abierto');
+  // arrastrar hacia abajo para cerrar
+  let y0 = null;
+  h.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  h.addEventListener('touchmove', e => { if (y0 === null) return; const dy = Math.max(0, e.touches[0].clientY - y0); h.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  h.addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; h.style.transform = ''; if (dy > 70) cerrarMas(); }, { passive: true });
+}
+function cerrarMas() {
+  const f = document.querySelector('.mas-fondo'), h = document.querySelector('.mas-hoja');
+  if (!h) return;
+  f.classList.remove('ver'); h.classList.remove('ver'); document.body.classList.remove('mas-abierto');
+  setTimeout(() => { f.remove(); h.remove(); }, QUIETO ? 0 : 260);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') cerrarMas(); });
 
 /* ---------- deslizar el contenido con el dedo para cambiar de pestaña ---------- */
 function montarDeslizar() {
