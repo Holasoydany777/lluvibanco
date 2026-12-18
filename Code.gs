@@ -211,6 +211,7 @@ function manejar_(d) {
   if (accion === 'imagen') return imagen_(String(d.k || ''));
 
   comprobarPin_(d.pin);
+  aplicarProgramados_();
   if (ESCRIBEN.indexOf(accion) >= 0) { const m = mant_('panel'); if (m && !adminValido_(d.adm)) throw new Error('🚧 ' + m); }
   switch (accion) {
     case 'login':      return { centro: conf_('NOMBRE_CENTRO') };
@@ -220,6 +221,10 @@ function manejar_(d) {
     case 'foto':       return conLock_(() => { guardarFoto_(d.id, d.foto); invalidar_(); return { estado: estado_(), fotos: fotos_().fotos }; });
     case 'diario':     return diario_(d.dias);
     case 'nominas':    return nominas_(d.atras);
+    case 'version':    return { servidor: SERVIDOR_VER };
+    case 'grupo':      return conLock_(() => grupo_(d));
+    case 'adminSesiones': comprobarAdmin_(d.adm); return { sesiones: sesionesAdmin_(d.adm) };
+    case 'adminEchar': comprobarAdmin_(d.adm); return { echados: echarAdmins_(d.adm), sesiones: sesionesAdmin_(d.adm) };
     case 'movimiento': return conLock_(() => tras_(movimiento_(d), d.id));
     case 'sueldo':     return conLock_(() => tras_(sueldo_(d.pagos || d.ids || []), null));
     case 'deshacerSueldo': return conLock_(() => tras_(deshacerSueldoSemana_(d.id), null));
@@ -237,7 +242,7 @@ function manejar_(d) {
     case 'lluviClave': return lluviClave_(d.clave);
     case 'lluviCalentar': lluviSistema_(''); lluviKey_(); return { listo: true };
     case 'adminHay':   return adminHay_();
-    case 'adminEntrar': return adminEntrar_(d.codigo);
+    case 'adminEntrar': return adminEntrar_(d.codigo, d.aparato);
     case 'adminSalir': return adminSalir_(d.adm);
     case 'adminDatos': comprobarAdmin_(d.adm); return conLock_(() => adminDatos_());
     case 'adminGuardar': comprobarAdmin_(d.adm); return conLock_(() => { const r = adminGuardar_(d.cambios, d.huellas); invalidar_(); return Object.assign(r, { estado: estado_(), datos: adminDatos_() }); });
@@ -1512,7 +1517,7 @@ function nuevaSesionAdmin_() {
   return token;
 }
 
-function adminEntrar_(codigo) {
+function adminEntrar_(codigo, aparato) {
   codigo = String(codigo || '').trim();
   if (!/^\d{6,12}$/.test(codigo)) throw new Error('El código de administrador tiene de 6 a 12 números');
   const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
@@ -1532,7 +1537,9 @@ function adminEntrar_(codigo) {
     }
   } finally { lock.releaseLock(); }
   cache.remove('adm_fallos');
-  return { token: nuevaSesionAdmin_(), primera: primera, segundos: ADMIN_SEG };
+  const tk = nuevaSesionAdmin_();
+  try { apuntarSesion_(tk, aparato); } catch (e) {}
+  return { token: tk, primera: primera, segundos: ADMIN_SEG };
 }
 
 function comprobarAdmin_(token) {
@@ -1595,7 +1602,7 @@ function adminDatos_() {
   const catFilas = hoja_(HOJA_CAT).getDataRange().getValues().slice(1).filter(f => f[1] !== '');
   const catalogo = catFilas.map(f => ({ tipo: String(f[0]), concepto: String(f[1]), lm: Math.abs(Number(f[2]) || 0), emoji: String(f[3]) }));
   const config = hoja_(HOJA_CONF).getDataRange().getValues().slice(1)
-    .filter(f => f[0] !== '' && ['APP', 'EXTRA', 'IMG', 'CODIGO'].indexOf(String(f[0])) < 0)
+    .filter(f => f[0] !== '' && ['APP', 'EXTRA', 'IMG', 'CODIGO', 'PROGRAMADOS'].indexOf(String(f[0])) < 0)
     .map(f => ({ clave: String(f[0]), valor: f[1] instanceof Date ? f[1].toISOString() : String(f[1]), para: String(f[2] || '') }));
   // Movimientos: a los que no tengan ID se les pone uno para poder editarlos
   const shM = hoja_(HOJA_MOV), fm = shM.getDataRange().getValues();
@@ -1608,7 +1615,7 @@ function adminDatos_() {
   }));
   const pap = hoja_(HOJA_PAPELERA);
   return {
-    ninos: ninos, catalogo: catalogo, config: config, app: appAjustes_(), movs: movs,
+    ninos: ninos, catalogo: catalogo, config: config, app: appAjustes_(), movs: movs, programados: programados_(), servidor: SERVIDOR_VER,
     papelera: pap ? Math.max(0, pap.getLastRow() - 1) : 0,
     huellas: { ninos: huellaNinos_(N.datos), cat: huellaCat_(catFilas) },
     extra: extra_(), historial: historialAdmin_(), copias: copiasLista_(), img: imgHuellas_(), codigo: codigo_(),
@@ -1637,6 +1644,7 @@ function adminGuardar_(c, huellas) {
   if (c.app) { const app = JSON.stringify(validarApp_(c.app)); pasos.push(['ajustes de la app', () => setConf_('APP', app, 'Ajustes de la app (los cambia el modo administrador)')]); }
   if (c.movs) pasos.push(['movimientos', adminMovs_(c.movs)]);
   if (c.codigo) { const co = JSON.stringify(validarCodigo_(c.codigo)); pasos.push(['código propio', () => setConf_('CODIGO', co, 'CSS, JS y HTML propios de la app (los cambia el modo administrador)')]); }
+  if (c.programados) { const pr = JSON.stringify(validarProgramados_(c.programados)); pasos.push(['cambios programados', () => setConf_('PROGRAMADOS', pr, 'Cambios programados (los prepara el modo administrador y se aplican solos a su hora)')]); }
   if (c.extra) { const ex = JSON.stringify(validarExtra_(c.extra)); pasos.push(['avisos, días, retos e insignias', () => setConf_('EXTRA', ex, 'Avisos, días especiales, retos e insignias (los cambia el modo administrador)')]); }
   let aviso = '';
   pasos.forEach(p => { const r = p[1](); if (r) aviso = r; });
@@ -1881,7 +1889,7 @@ function mant_(cual) {
   return String(a.mant_texto || 'La app está cerrada un rato por mantenimiento. ¡Vuelve en un ratito! 💧');
 }
 function adminValido_(token) { token = String(token || ''); return /^[a-f0-9]{64}$/.test(token) && !!CacheService.getScriptCache().get('adm_' + token); }
-const ESCRIBEN = ['foto', 'movimiento', 'sueldo', 'deshacerSueldo', 'deshacer', 'bote', 'nino', 'catalogo', 'horario', 'limpiar', 'recuperar', 'vaciar', 'cambio'];
+const ESCRIBEN = ['grupo', 'foto', 'movimiento', 'sueldo', 'deshacerSueldo', 'deshacer', 'bote', 'nino', 'catalogo', 'horario', 'limpiar', 'recuperar', 'vaciar', 'cambio'];
 
 /* ---------- insignias que se ganan solas ---------- */
 function valorInsignia_(x, mm, lun) {
@@ -2117,4 +2125,97 @@ function cerrarPorMantenimiento() {
   setConf_('APP', JSON.stringify(validarApp_(app)), 'Ajustes de la app (los cambia el modo administrador)');
   invalidar_();
   Logger.log('App cerrada (profes y familias) hasta ' + new Date(app.mant_hasta).toString());
+}
+
+
+/* ============================ VERSIÓN, SESIONES, PROGRAMADOS Y GRUPOS (dic 2026) ============================ */
+// Cambia este texto cada vez que se publica una versión nueva del servidor: la web avisa si no cuadra.
+const SERVIDOR_VER = '2026-12-19';
+
+// --- sesiones del modo admin: se apuntan para poder verlas y echarlas ---
+function sesionesGuardadas_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('ADMIN_SES') || '[]'); } catch (e) { return []; } }
+function guardarSesiones_(l) { PropertiesService.getScriptProperties().setProperty('ADMIN_SES', JSON.stringify(l.slice(-30))); }
+function apuntarSesion_(token, quien) {
+  const ahora = Date.now(), l = sesionesGuardadas_().filter(s => s.exp > ahora);
+  l.push({ t: token, ini: ahora, exp: ahora + ADMIN_SEG * 1000, q: String(quien || '').slice(0, 60) });
+  guardarSesiones_(l);
+}
+function sesionesAdmin_(mia) {
+  const ahora = Date.now(), cache = CacheService.getScriptCache();
+  const l = sesionesGuardadas_().filter(s => s.exp > ahora && cache.get('adm_' + s.t));
+  guardarSesiones_(l);
+  return l.map(s => ({ id: s.t.slice(0, 6), ini: new Date(s.ini).toISOString(), exp: new Date(s.exp).toISOString(), aparato: s.q, esta: s.t === mia }));
+}
+function echarAdmins_(mia) {
+  const cache = CacheService.getScriptCache(), l = sesionesGuardadas_();
+  let n = 0;
+  l.forEach(s => { if (s.t !== mia && cache.get('adm_' + s.t)) { cache.remove('adm_' + s.t); n++; } });
+  guardarSesiones_(l.filter(s => s.t === mia));
+  logAdmin_('🚪 Sesiones cerradas', [n + ' sesiones de admin cerradas']);
+  return n;
+}
+
+// --- cambios programados: se guardan en Config (PROGRAMADOS) y se aplican solos en cuanto alguien usa la app pasada la hora ---
+function programados_() { try { const l = JSON.parse(String(conf_('PROGRAMADOS') || '[]')); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function validarProgramados_(l) {
+  if (!Array.isArray(l) || l.length > 100) throw new Error('Lista de cambios programados no válida');
+  return l.map(p => {
+    const cuando = new Date(p.cuando);
+    if (isNaN(cuando.getTime())) throw new Error('Fecha no válida en un cambio programado');
+    const o = { id: String(p.id || Utilities.getUuid().slice(0, 8)).slice(0, 12), cuando: cuando.toISOString(), txt: String(p.txt || '').slice(0, 160), tipo: String(p.tipo || '') };
+    if (o.tipo === 'precio') { o.concepto = textoOk_(p.concepto, 60, 'la cosa del catálogo'); o.lm = enteroOk_(p.lm, 0, 100000, 'El precio'); }
+    else if (o.tipo === 'mov') {
+      o.ids = (Array.isArray(p.ids) ? p.ids : []).map(String).slice(0, 200); if (!o.ids.length) throw new Error('Un cambio programado no tiene niños');
+      o.mtipo = ['plus', 'multa', 'ajuste'].indexOf(p.mtipo) >= 0 ? p.mtipo : 'ajuste';
+      o.concepto = textoOk_(p.concepto, 80, 'el motivo'); o.emoji = String(p.emoji || '⏰').slice(0, 8); o.importe = enteroOk_(p.importe, -10000, 10000, 'La cantidad');
+    } else if (o.tipo === 'app') {
+      o.k = String(p.k || ''); if (!/^[a-z0-9_]{1,40}$/.test(o.k)) throw new Error('Ajuste programado no válido');
+      o.v = typeof p.v === 'boolean' || typeof p.v === 'number' ? p.v : String(p.v == null ? '' : p.v).slice(0, 300);
+    } else throw new Error('Tipo de cambio programado no válido: ' + o.tipo);
+    return o;
+  });
+}
+function aplicarProgramados_() {
+  const l = programados_();
+  if (!l.length) return;
+  const ahora = new Date(), toca = l.filter(p => new Date(p.cuando) <= ahora);
+  if (!toca.length) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return;
+  try {
+    delete MEMO.conf;
+    const lista = programados_(), ya = lista.filter(p => new Date(p.cuando) <= new Date());
+    if (!ya.length) return;
+    const hechos = [];
+    ya.forEach(p => {
+      try {
+        if (p.tipo === 'precio') {
+          const sh = hoja_(HOJA_CAT), f = sh.getDataRange().getValues();
+          for (let i = 1; i < f.length; i++) if (String(f[i][1]).toLowerCase() === p.concepto.toLowerCase()) { sh.getRange(i + 1, 3).setValue(signoCat_(String(f[i][0]), p.lm)); hechos.push(p.txt || p.concepto + ' → ' + p.lm); break; }
+        } else if (p.tipo === 'mov') {
+          p.ids.forEach(id => { try { const n = buscarNino_(id); anotar_(n.id, n.nombre, p.mtipo, p.concepto, p.emoji, p.importe); } catch (e) {} });
+          hechos.push(p.txt || p.concepto);
+        } else if (p.tipo === 'app') {
+          const app = appAjustes_(); app[p.k] = p.v; setConf_('APP', JSON.stringify(validarApp_(app)), 'Ajustes de la app (los cambia el modo administrador)');
+          hechos.push(p.txt || p.k);
+        }
+      } catch (e) { hechos.push('✖ ' + (p.txt || p.tipo) + ': ' + e.message); }
+    });
+    setConf_('PROGRAMADOS', JSON.stringify(lista.filter(p => ya.indexOf(p) < 0)), 'Cambios programados (los prepara el modo administrador y se aplican solos a su hora)');
+    invalidar_();
+    logAdmin_('⏰ Cambios programados aplicados', hechos);
+  } finally { lock.releaseLock(); }
+}
+
+// --- apuntar lo mismo a varios niños de una vez (desde el panel) ---
+function grupo_(d) {
+  const ids = (Array.isArray(d.ids) ? d.ids : []).map(String).slice(0, 100);
+  if (!ids.length) throw new Error('No has elegido niños');
+  const avisos = [], hechos = [];
+  ids.forEach(id => {
+    try { const r = movimiento_(Object.assign({}, d, { id: id })); hechos.push(id); if (r && r.aviso) avisos.push(r.aviso); }
+    catch (e) { avisos.push(e.message); }
+  });
+  invalidar_();
+  return { estado: estado_(), hechos: hechos.length, aviso: avisos.slice(0, 4).join(' · ') };
 }
