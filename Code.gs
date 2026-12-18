@@ -2104,3 +2104,17 @@ function validarCodigo_(o) {
   if (r.css.length + r.js.length + r.html.length > 45000) throw new Error('El código propio es demasiado largo (máximo 45.000 letras entre CSS, JS y HTML)');
   return r;
 }
+
+/* ---------- mantenimiento: cerrar todo hasta una hora ---------- */
+// Cierra el panel de los profes y la cuenta de las familias con un aviso, y se vuelve a abrir sola a la hora puesta.
+// (Lo mismo que «Cerrar la app» en el modo admin, pero de una vez.) El admin sigue pudiendo entrar y apuntar.
+function cerrarPorMantenimiento() {
+  const app = appAjustes_();
+  app.mant_panel = true;
+  app.mant_familias = true;
+  app.mant_texto = '🛠️ Estamos de mantenimiento y actualización. ¡Volvemos mañana sábado a las 11:00 con un montón de novedades! 💧';
+  app.mant_hasta = '2026-12-19T11:00:00Z'; // 11:00 hora de Canarias (12:00 en la Península)
+  setConf_('APP', JSON.stringify(validarApp_(app)), 'Ajustes de la app (los cambia el modo administrador)');
+  invalidar_();
+  Logger.log('App cerrada (profes y familias) hasta ' + new Date(app.mant_hasta).toString());
+}
